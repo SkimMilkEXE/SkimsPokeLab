@@ -440,7 +440,8 @@ Builder and helpers grow together, so there's something usable at every step. **
 - [x] Bundled dex data (forms, per-game Pokédexes, encounters, evolutions) and the sprite sheet (`npm run build-data`, output in `src/assets/data/`, credits in `THIRD-PARTY-NOTICES.md`)
 
 **2. Core builder (all modes)**
-- [ ] My teams (grouped by mode and format/game, folders, search, duplicate, delete); mode picker on New team
+- [x] My teams (grouped by mode and format/game, folders, search, duplicate, delete); mode picker on New team
+  - The Competitive format is a typed Showdown id until the `@pkmn/sim` format picker (milestone 3). The game picker lists playthrough games only (no Japan-only releases, Colosseum/XD, DLC entries or Champions). Opening a team waits for the Team screen.
 - [ ] Team screen with six cards; Pokédex with filters
 - [ ] Editor: moves picker, ability, nature, item, EVs/IVs with limits and presets, live stats; advanced fields hidden outside Competitive
 - [ ] Showdown import/export; backup/restore

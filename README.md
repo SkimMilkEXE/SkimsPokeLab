@@ -41,6 +41,8 @@ npm run tauri dev    # run the desktop app
 npm start            # run the UI only in a browser
 npm test             # unit tests
 npm run lint         # lint with angular-eslint
+npm run build-data   # rebuild bundled dex data and sprite sheet from PokéAPI
+npm run test:scripts # tests for the data build script
 npm run tauri build  # build the NSIS installer
 ```
 
@@ -48,14 +50,18 @@ npm run tauri build  # build the NSIS installer
 
 - [Angular](https://angular.dev/) 22 with standalone components, signals and SCSS
 - [Tauri](https://v2.tauri.app/) 2 desktop shell (Rust)
-- Unit tests with [Vitest](https://vitest.dev/)
+- SQLite through [tauri-plugin-sql](https://v2.tauri.app/plugin/sql/), with numbered migrations
+- Dex data, encounters and sprites from [PokéAPI](https://pokeapi.co/), prebuilt at a pinned commit; sprite sheet packed with [sharp](https://sharp.pixelplumbing.com/)
+- Unit tests with [Vitest](https://vitest.dev/) for the app and `node:test` for the data build script
 
 ```
-src/app/     angular app
+src/app/     angular app (core/ pure logic, data/ repositories and migrations)
+src/assets/  bundled dex data and sprite sheet (generated)
+scripts/     build-data.mjs, the pokeapi data build
 src-tauri/   tauri shell, config and capabilities
 docs/        plans and design notes
 ```
 
 ## License
 
-[MIT](LICENSE). Pokémon is © Nintendo, Game Freak and The Pokémon Company. This is a free, non-commercial fan project.
+[MIT](LICENSE). Pokémon is © Nintendo, Game Freak and The Pokémon Company. This is a free, non-commercial fan project. Bundled PokéAPI data and sprites are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

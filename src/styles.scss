@@ -1,1 +1,107 @@
-/* You can add global styles to this file, and also import other style files */
+// design tokens. mode colors come from the app icon: great ball blue, reagent teal, poke ball red
+:root {
+  --specimen: #eef3f1; // page background
+  --glass: #ffffff; // panels
+  --ink: #17282b;
+  --ink-muted: #56696c;
+  --line: #cbdad7;
+  --reagent: #17a097; // focus and highlights
+
+  --mode-competitive: #2f6bd8;
+  --mode-normal: #17a097;
+  --mode-nuzlocke: #e3350d;
+  --danger: #c12d0b;
+
+  --font-label: 'Bahnschrift', 'DIN Alternate', 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--specimen);
+  color: var(--ink);
+  font: 15px/1.5 var(--font-body);
+}
+
+h1,
+h2,
+h3,
+button,
+legend {
+  font-family: var(--font-label);
+}
+
+button,
+input,
+select {
+  font-size: inherit;
+  color: inherit;
+}
+
+input,
+select {
+  font-family: var(--font-body);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+}
+
+button {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid transparent;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--glass);
+}
+
+.quiet {
+  background: transparent;
+  color: var(--ink-muted);
+
+  &:hover:not(:disabled) {
+    color: var(--ink);
+    border-color: var(--line);
+  }
+}
+
+.danger {
+  background: var(--danger);
+  color: var(--glass);
+}
+
+:focus-visible {
+  outline: 2px solid var(--reagent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

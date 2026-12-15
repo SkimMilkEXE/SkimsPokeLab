@@ -1,0 +1,100 @@
+import { Team, TeamMode } from './models';
+
+// list logic for the My teams screen: modes, game picker options, search, grouping, new and duplicate
+
+export interface ModeInfo {
+  mode: TeamMode;
+  label: string;
+  description: string;
+  available: boolean;
+}
+
+export const MODES: ModeInfo[] = [
+  { mode: 'competitive', label: 'Competitive', description: 'Showdown formats, EVs, IVs and legality', available: true },
+  { mode: 'normal', label: 'Normal run', description: 'A playthrough team for one game', available: true },
+  { mode: 'nuzlocke', label: 'Nuzlocke', description: 'Track a run and its level caps (version 2)', available: false },
+];
+
+// the shape of a version in assets/data/games.json that the picker needs
+export interface GameVersion {
+  key: string;
+  name: string;
+  versionGroup: string;
+  generation: number;
+  pokedexes: string[];
+}
+
+// japan-only releases, spin-offs without a dex, dlc (planned inside its base game) and non-story games
+const NOT_PLAYTHROUGHS = new Set([
+  'red-green-japan', 'blue-japan', 'colosseum', 'xd', 'the-isle-of-armor', 'the-crown-tundra',
+  'the-teal-mask', 'the-indigo-disk', 'mega-dimension', 'champions',
+]);
+
+export function playthroughGames(versions: GameVersion[]): GameVersion[] {
+  return versions.filter((v) => v.pokedexes.length > 0 && !NOT_PLAYTHROUGHS.has(v.versionGroup));
+}
+
+// matches the team name or any member's species or nickname, case-insensitive. folderId null means all folders
+export function filterTeams(teams: Team[], query: string, folderId: string | null): Team[] {
+  const q = query.trim().toLowerCase();
+  return teams.filter((team) => {
+    if (folderId !== null && team.folderId !== folderId) return false;
+    if (!q) return true;
+    return (
+      team.name.toLowerCase().includes(q) ||
+      team.members.some((m) => m.species.toLowerCase().includes(q) || m.nickname?.toLowerCase().includes(q))
+    );
+  });
+}
+
+export interface ModeGroup {
+  mode: ModeInfo;
+  groups: { label: string; teams: Team[] }[];
+}
+
+// mode first (in MODES order), then format or game name, teams newest first. empty modes are left out
+export function groupTeams(teams: Team[], gameName: (key: string) => string): ModeGroup[] {
+  return MODES.map((mode) => {
+    const byLabel = new Map<string, Team[]>();
+    for (const team of teams.filter((t) => t.mode === mode.mode)) {
+      const label = mode.mode === 'competitive'
+        ? (team.format ?? 'No format')
+        : team.game ? gameName(team.game) : 'No game';
+      byLabel.set(label, [...(byLabel.get(label) ?? []), team]);
+    }
+    const groups = [...byLabel]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([label, list]) => ({ label, teams: list.sort((a, b) => b.updatedAt - a.updatedAt) }));
+    return { mode, groups };
+  }).filter((g) => g.groups.length > 0);
+}
+
+export interface NewTeamOptions {
+  id: string;
+  name: string;
+  mode: TeamMode;
+  format: string | null;
+  game: string | null;
+  folderId: string | null;
+  now: number;
+}
+
+// an empty team. competitive teams keep a format and no game, the other modes the reverse
+export function createTeam(o: NewTeamOptions): Team {
+  const competitive = o.mode === 'competitive';
+  return {
+    id: o.id,
+    name: o.name.trim() || 'Untitled team',
+    mode: o.mode,
+    format: competitive ? o.format?.trim() || null : null,
+    game: competitive ? null : o.game,
+    folderId: o.folderId,
+    createdAt: o.now,
+    updatedAt: o.now,
+    members: [],
+  };
+}
+
+export function duplicateTeam(team: Team, id: string, now: number): Team {
+  return { ...structuredClone(team), id, name: `${team.name} (copy)`, createdAt: now, updatedAt: now };
+}

@@ -1,0 +1,188 @@
+<div class="layout">
+  <aside class="rail">
+    <p class="brand">Skim's PokeLab</p>
+
+    <nav class="folders" aria-label="Folders">
+      <button type="button" class="folder" [class.active]="folderId() === null" (click)="folderId.set(null)">
+        <span>All teams</span>
+        <span class="count">{{ teams().length }}</span>
+      </button>
+      @for (folder of folders(); track folder.id) {
+        <button type="button" class="folder" [class.active]="folderId() === folder.id" (click)="folderId.set(folder.id)">
+          <span>{{ folder.name }}</span>
+          <span class="count">{{ folderCounts().get(folder.id) ?? 0 }}</span>
+        </button>
+      }
+    </nav>
+
+    @if (addingFolder()) {
+      <input
+        id="new-folder"
+        class="folder-input"
+        aria-label="Folder name"
+        placeholder="Folder name"
+        [(ngModel)]="folderName"
+        (keydown.enter)="saveFolder()"
+        (keydown.escape)="cancelFolder()"
+        (blur)="saveFolder()"
+      />
+    } @else {
+      <button type="button" class="quiet add-folder" (click)="startFolder()">New folder</button>
+    }
+  </aside>
+
+  <main class="main">
+    <header class="bar">
+      <h1>{{ currentFolder()?.name ?? 'All teams' }}</h1>
+      <input
+        type="search"
+        class="search"
+        aria-label="Search teams"
+        placeholder="Search by team or Pokémon"
+        [(ngModel)]="query"
+      />
+      @if (currentFolder(); as folder) {
+        <button type="button" class="quiet" (click)="deleteFolder(folder)">Delete folder</button>
+      }
+      <button type="button" class="primary" (click)="openNewTeam()" [disabled]="creating()">New team</button>
+    </header>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    @if (creating()) {
+      <section class="new-team" aria-labelledby="new-team-title">
+        <h2 id="new-team-title">New team</h2>
+
+        <fieldset class="mode-picker">
+          <legend>What is this team for?</legend>
+          @for (m of modes; track m.mode) {
+            <label class="mode-option" [attr.data-mode]="m.mode" [class.selected]="draftMode() === m.mode" [class.unavailable]="!m.available">
+              <input
+                type="radio"
+                name="mode"
+                [value]="m.mode"
+                [checked]="draftMode() === m.mode"
+                [disabled]="!m.available"
+                (change)="draftMode.set(m.mode)"
+              />
+              <span class="mode-name">{{ m.label }}</span>
+              <span class="mode-desc">{{ m.description }}</span>
+            </label>
+          }
+        </fieldset>
+
+        <div class="fields">
+          <label>
+            <span>Name</span>
+            <input [(ngModel)]="draftName" placeholder="Untitled team" (keydown.enter)="saveNewTeam()" />
+          </label>
+
+          @if (draftMode() === 'competitive') {
+            <label>
+              <span>Showdown format</span>
+              <input [(ngModel)]="draftFormat" placeholder="gen9ou" spellcheck="false" />
+              <small>Type a Showdown format id for now. A format list with legality checks comes later.</small>
+            </label>
+          } @else {
+            <label>
+              <span>Game</span>
+              <select [(ngModel)]="draftGame">
+                <option value="">Choose later</option>
+                @for (gen of gamesByGeneration(); track gen.generation) {
+                  <optgroup [label]="'Generation ' + gen.generation">
+                    @for (game of gen.games; track game.key) {
+                      <option [value]="game.key">{{ game.name }}</option>
+                    }
+                  </optgroup>
+                }
+              </select>
+            </label>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="primary" (click)="saveNewTeam()">Create team</button>
+          <button type="button" class="quiet" (click)="creating.set(false)">Cancel</button>
+        </div>
+      </section>
+    }
+
+    @for (modeGroup of visible(); track modeGroup.mode.mode) {
+      <section class="mode-section" [attr.data-mode]="modeGroup.mode.mode">
+        <h2 class="mode-heading">{{ modeGroup.mode.label }}</h2>
+
+        @for (group of modeGroup.groups; track group.label) {
+          <h3 class="group-heading">
+            {{ group.label }} <span class="count">{{ group.teams.length }}</span>
+          </h3>
+          <ul class="team-list">
+            @for (team of group.teams; track team.id) {
+              <li class="team-row">
+                @if (renamingId() === team.id) {
+                  <input
+                    class="rename"
+                    [id]="'rename-' + team.id"
+                    aria-label="Team name"
+                    [(ngModel)]="renameText"
+                    (keydown.enter)="saveRename(team)"
+                    (keydown.escape)="cancelRename(team)"
+                    (blur)="saveRename(team)"
+                  />
+                } @else {
+                  <div class="team-title">
+                    <span class="team-name">{{ team.name }}</span>
+                    <time class="updated" [attr.datetime]="team.updatedAt | date: 'yyyy-MM-dd'">
+                      Edited {{ team.updatedAt | date: 'mediumDate' }}
+                    </time>
+                  </div>
+                }
+
+                <ol class="rack" [attr.aria-label]="team.members.length + ' of 6 members'">
+                  @for (slot of slots; track slot) {
+                    @let member = memberAt(team, slot);
+                    <li class="cell" [class.empty]="!member" [attr.title]="member?.species">{{ member?.nickname || member?.species }}</li>
+                  }
+                </ol>
+
+                <div class="row-actions" [class.confirming]="confirmDeleteId() === team.id">
+                  @if (confirmDeleteId() === team.id) {
+                    <span class="confirm-text">Delete this team?</span>
+                    <button type="button" class="danger" (click)="confirmDelete(team)">Delete</button>
+                    <button type="button" class="quiet" (click)="confirmDeleteId.set(null)">Keep</button>
+                  } @else {
+                    <button type="button" class="quiet" (click)="startRename(team)">Rename</button>
+                    <button type="button" class="quiet" (click)="duplicate(team)">Duplicate</button>
+                    <select #folderSelect class="move" aria-label="Folder" (change)="moveToFolder(team, folderSelect.value)">
+                      <option value="" [selected]="!team.folderId">No folder</option>
+                      @for (folder of folders(); track folder.id) {
+                        <option [value]="folder.id" [selected]="team.folderId === folder.id">{{ folder.name }}</option>
+                      }
+                    </select>
+                    <button type="button" class="quiet" (click)="confirmDeleteId.set(team.id)">Delete</button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    } @empty {
+      @if (!creating()) {
+        <div class="empty-state">
+          @if (teams().length === 0) {
+            <h2>No teams yet</h2>
+            <p>Start one with <strong>New team</strong>. Pick Competitive to build for a Showdown format, or Normal run to plan a playthrough of one game.</p>
+          } @else if (query().trim()) {
+            <h2>No teams match “{{ query().trim() }}”</h2>
+            <p>Search looks at team names, species and nicknames.</p>
+          } @else {
+            <h2>This folder is empty</h2>
+            <p>Move a team here with the folder menu on its row, or create a new team while this folder is open.</p>
+          }
+        </div>
+      }
+    }
+  </main>
+</div>

@@ -1,0 +1,112 @@
+<main class="page">
+  <a class="back" [routerLink]="['/team', teamId]">Back to team</a>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="muted">Loading team…</p>
+    }
+    @case ('missing') {
+      <div>
+        <h1>Team not found</h1>
+        <p class="muted">It may have been deleted. Go back to <a routerLink="/">My teams</a> to pick another one.</p>
+      </div>
+    }
+    @case ('ready') {
+      @if (team(); as team) {
+        <header class="head">
+          <h1>{{ team.name }}</h1>
+          <p class="muted">Analysis with the Gen {{ gen() }} type chart</p>
+        </header>
+
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        @if (!members().length) {
+          <p class="muted">Add Pokémon on the team screen to see their matchups.</p>
+        } @else if (grid().length) {
+          <!-- type matchups -->
+          <section class="panel" aria-labelledby="matchups-title">
+            <h2 id="matchups-title">Type matchups</h2>
+            <p class="muted small">Damage each attacking type does to each member, counting abilities like Levitate. Blank is neutral.</p>
+            <div class="table-wrap">
+              <table class="grid">
+                <thead>
+                  <tr>
+                    <th scope="col">Attack</th>
+                    @for (m of members(); track m.member.slot) {
+                      <th scope="col" class="mon-col">
+                        <app-sprite [index]="m.entry.sprite" [label]="m.name" [size]="40" />
+                        <span class="visually-hidden">{{ m.name }}</span>
+                      </th>
+                    }
+                    <th scope="col">Weak</th>
+                    <th scope="col">Resist</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of grid(); track row.attack) {
+                    <tr [class.gap]="row.weak >= 3 && row.weak > row.resist">
+                      <th scope="row"><app-type-chip [type]="row.attack" /></th>
+                      @for (m of row.multipliers; track $index) {
+                        <td class="cell" [class.weak]="m > 1" [class.resist]="m < 1 && m > 0" [class.immune]="m === 0">{{ label(m) }}</td>
+                      }
+                      <td class="count" [class.bad]="row.weak >= 3">{{ row.weak || '' }}</td>
+                      <td class="count">{{ row.resist || '' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- attack coverage -->
+          <section class="panel" aria-labelledby="coverage-title">
+            <h2 id="coverage-title">Attack coverage</h2>
+            <p class="muted small">
+              Your damaging moves hit {{ coveredCount() }} of {{ coverage().length }} types super-effectively.
+              @if (!attackTypes().length) {
+                Add attacking moves in the editor to see coverage.
+              }
+            </p>
+            <ul class="coverage">
+              @for (c of coverage(); track c.defending) {
+                <li [class.uncovered]="c.best <= 1">
+                  <app-type-chip [type]="c.defending" />
+                  <span class="small">
+                    @if (c.best > 1) {
+                      {{ label(c.best) }} with {{ c.superEffective.join(', ') }}
+                    } @else if (c.best === 1) {
+                      Neutral at best
+                    } @else if (attackTypes().length) {
+                      Resisted
+                    } @else {
+                      No attacks
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
+
+          <!-- speed order -->
+          <section class="panel" aria-labelledby="speed-title">
+            <h2 id="speed-title">Speed order</h2>
+            <p class="muted small">Final Speed with each member's level, nature, EVs and IVs, before items and boosts.</p>
+            <ol class="speeds">
+              @for (s of speeds(); track $index) {
+                <li>
+                  <app-sprite [index]="s.sprite" [label]="s.species" [size]="40" />
+                  <span class="speed-name">{{ s.name }}</span>
+                  <span class="bar" aria-hidden="true"><span [style.width.%]="s.percent"></span></span>
+                  <span class="speed-value">{{ s.speed }}</span>
+                  <span class="muted small">base {{ s.base }}</span>
+                </li>
+              }
+            </ol>
+          </section>
+        }
+      }
+    }
+  }
+</main>

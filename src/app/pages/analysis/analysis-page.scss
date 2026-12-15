@@ -1,0 +1,205 @@
+.page {
+  max-width: 72rem;
+  padding: 1.25rem 2rem 3rem;
+}
+
+.back {
+  color: var(--ink-muted);
+  font: 500 0.95rem var(--font-label);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.error {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--danger);
+  background: var(--glass);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.head {
+  margin: 0.75rem 0 1.25rem;
+
+  h1 {
+    margin: 0;
+    font: 600 1.7rem/1.2 var(--font-label);
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}
+
+.panel {
+  margin-bottom: 1.5rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--glass);
+
+  h2 {
+    margin: 0;
+    font: 600 1.2rem var(--font-label);
+  }
+
+  > p {
+    margin: 0.25rem 0 0.9rem;
+  }
+}
+
+// ---------- type matchups ----------
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.grid {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 0.2rem 0.35rem;
+    text-align: center;
+  }
+
+  thead th {
+    color: var(--ink-muted);
+    font: 500 0.8rem var(--font-label);
+    vertical-align: bottom;
+  }
+
+  tbody th {
+    text-align: left;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--line);
+  }
+
+  // three or more members weak to one type is the gap worth fixing
+  tr.gap th {
+    box-shadow: inset 3px 0 0 var(--danger);
+  }
+}
+
+.mon-col {
+  width: 3.5rem;
+}
+
+.cell {
+  width: 3.5rem;
+  font: 600 0.9rem var(--font-label);
+}
+
+.cell.weak {
+  background: #f7d8d0;
+  color: var(--danger);
+}
+
+.cell.resist {
+  background: #d3eeeb;
+  color: #0f6f68;
+}
+
+.cell.immune {
+  background: var(--ink);
+  color: #fff;
+}
+
+.count {
+  width: 3.5rem;
+  color: var(--ink-muted);
+  font: 600 0.9rem var(--font-label);
+}
+
+.count.bad {
+  color: var(--danger);
+}
+
+// ---------- coverage ----------
+
+.coverage {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.4rem 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  // types nothing hits hard stay visible but greyed out
+  li.uncovered {
+    color: var(--ink-muted);
+
+    app-type-chip {
+      filter: grayscale(1);
+      opacity: 0.55;
+    }
+  }
+}
+
+// ---------- speed ----------
+
+.speeds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 40px 10rem minmax(6rem, 1fr) 3rem 4.5rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+
+.speed-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  height: 0.5rem;
+  background: var(--specimen);
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--reagent);
+  }
+}
+
+.speed-value {
+  font: 600 1.05rem var(--font-label);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

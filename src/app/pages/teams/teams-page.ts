@@ -182,7 +182,7 @@ export class TeamsPage implements OnInit {
     await this.run('The backup could not be saved.', async () => {
       const date = new Date().toISOString().slice(0, 10);
       const text = exportBackup(this.teams(), this.folders(), this.games());
-      if (await this.files.saveText(`PokeLab backup ${date}.txt`, text, BACKUP_FILES)) {
+      if (await this.files.saveFile(`PokeLab backup ${date}.txt`, text, BACKUP_FILES)) {
         this.notice.set({ text: `Saved a backup of ${this.teams().length} teams.`, problems: [] });
       }
     });

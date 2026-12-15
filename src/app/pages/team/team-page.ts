@@ -153,7 +153,7 @@ export class TeamPage implements OnInit {
     try {
       this.error.set(null);
       const text = exportBackup([team], [], this.games());
-      await this.files.saveText(teamFileName(team.name), text, [{ name: 'PokeLab team', extensions: ['team'] }]);
+      await this.files.saveFile(teamFileName(team.name), text, [{ name: 'PokeLab team', extensions: ['team'] }]);
     } catch (err) {
       console.error(err);
       this.error.set('The team file could not be saved. Check the folder can be written to and try again.');

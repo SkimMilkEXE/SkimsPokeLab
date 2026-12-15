@@ -6,15 +6,15 @@ export interface FileFilter {
   extensions: string[]; // without the dot
 }
 
-// save and open dialogs for text files. the desktop app uses tauri's dialog and fs plugins;
+// save dialogs for text and binary files, and an open dialog for text files. the desktop app uses tauri's dialog and fs plugins;
 // a plain browser (npm start) falls back to a download and a file input
 @Injectable({ providedIn: 'root' })
 export class FileService {
   // false when the user cancels the dialog
-  async saveText(fileName: string, text: string, filters: FileFilter[]): Promise<boolean> {
+  async saveFile(fileName: string, data: string | Uint8Array<ArrayBuffer>, filters: FileFilter[]): Promise<boolean> {
     if (!isTauri()) {
       const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+      link.href = URL.createObjectURL(new Blob([data]));
       link.download = fileName;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href)); // after the download has started
@@ -24,8 +24,8 @@ export class FileService {
     const path = await save({ defaultPath: fileName, filters });
     if (!path) return false;
     // the dialog adds the picked path to the fs scope, so no folder needs a standing permission
-    const { writeTextFile } = await import('@tauri-apps/plugin-fs');
-    await writeTextFile(path, text);
+    const { writeFile, writeTextFile } = await import('@tauri-apps/plugin-fs');
+    await (typeof data === 'string' ? writeTextFile(path, data) : writeFile(path, data));
     return true;
   }
 

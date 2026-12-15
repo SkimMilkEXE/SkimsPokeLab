@@ -43,6 +43,9 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
+# build-data download cache
+/scripts/.cache
+
 # Tauri / Rust
 /src-tauri/target
 /src-tauri/gen/schemas

@@ -1,0 +1,424 @@
+// builds the bundled dex data and sprite sheet in src/assets/data from pinned pokeapi csvs and sprites.
+// run with: npm run build-data (downloads are cached in scripts/.cache, so only the first run needs the network)
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import assert from 'node:assert/strict';
+
+// bump these to pull newer pokeapi data, then rerun and review the diff
+const POKEAPI_REF = '8ad646541e6b13fd4a51734ea7444bfd4da224be';
+const SPRITES_REF = 'd7b009d97244ac1454f6ef44ed808ad5b9f8edab';
+const CSV_URL = `https://raw.githubusercontent.com/PokeAPI/pokeapi/${POKEAPI_REF}/data/v2/csv`;
+const SPRITE_URL = `https://raw.githubusercontent.com/PokeAPI/sprites/${SPRITES_REF}/sprites/pokemon`;
+
+const ENGLISH = '9'; // pokeapi language id
+const SPRITE_SIZE = 96;
+const SHEET_COLUMNS = 32;
+const STAT_KEYS = { 1: 'hp', 2: 'atk', 3: 'def', 4: 'spa', 5: 'spd', 6: 'spe' };
+const REGIONS = ['alola', 'galar', 'hisui', 'paldea'];
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CACHE = path.join(ROOT, 'scripts', '.cache');
+const OUT = path.join(ROOT, 'src', 'assets', 'data');
+
+const CSV_FILES = [
+  'pokemon', 'pokemon_forms', 'pokemon_form_names', 'pokemon_species', 'pokemon_species_names',
+  'pokemon_types', 'pokemon_stats', 'pokemon_abilities', 'ability_names', 'types',
+  'versions', 'version_names', 'version_groups', 'pokedexes', 'pokedex_prose', 'pokedex_version_groups',
+  'pokemon_dex_numbers', 'regions', 'encounters', 'encounter_slots', 'encounter_methods',
+  'encounter_method_prose', 'encounter_condition_value_map', 'encounter_condition_values',
+  'location_areas', 'location_area_prose', 'location_names', 'pokemon_evolution', 'evolution_triggers',
+  'item_names', 'move_names',
+];
+
+// ---------- helpers ----------
+
+// csv reader for pokeapi files: quoted fields may hold commas, "" and newlines
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  text = text.replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') field += c;
+      else if (text[i + 1] === '"') field += text[++i];
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') {
+      row.push(field);
+      field = '';
+    } else if (c === '\n') {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else if (c !== '\r') field += c;
+  }
+  if (field || row.length) rows.push([...row, field]);
+  const [header, ...data] = rows;
+  return data.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ''])));
+}
+
+// one record per line, so git diffs of the generated files stay readable
+export function toLines(value, depth = 0) {
+  if (depth < 2 && Array.isArray(value)) {
+    return value.length ? `[\n${value.map((v) => toLines(v, 2)).join(',\n')}\n]` : '[]';
+  }
+  if (depth < 1 && value && typeof value === 'object') {
+    const entries = Object.entries(value).map(([k, v]) => `${JSON.stringify(k)}: ${toLines(v, depth + 1)}`);
+    return `{\n${entries.join(',\n')}\n}`;
+  }
+  return JSON.stringify(value);
+}
+
+const groupBy = (rows, key) => {
+  const map = new Map();
+  for (const r of rows) map.set(r[key], [...(map.get(r[key]) ?? []), r]);
+  return map;
+};
+const indexBy = (rows, key, value = (r) => r) => new Map(rows.map((r) => [r[key], value(r)]));
+const english = (rows, key, value = 'name') =>
+  indexBy(rows.filter((r) => r.local_language_id === ENGLISH), key, (r) => r[value]);
+const bySlot = (a, b) => Number(a.slot) - Number(b.slot);
+
+// ---------- transforms (pure, tested in build-data.test.mjs) ----------
+
+// every battle-distinct pokemon (base forms, megas, regional forms, gmax...). cosmetic forms share a row
+export function buildPokemon(t) {
+  const species = indexBy(t.pokemon_species, 'id');
+  const speciesNames = english(t.pokemon_species_names, 'pokemon_species_id');
+  const formNames = indexBy(t.pokemon_form_names.filter((r) => r.local_language_id === ENGLISH), 'pokemon_form_id');
+  const defaultForm = indexBy(t.pokemon_forms.filter((f) => f.is_default === '1'), 'pokemon_id');
+  const typeKeys = indexBy(t.types, 'id', (r) => r.identifier);
+  const abilityNames = english(t.ability_names, 'ability_id');
+  const types = groupBy(t.pokemon_types, 'pokemon_id');
+  const stats = groupBy(t.pokemon_stats, 'pokemon_id');
+  const abilities = groupBy(t.pokemon_abilities, 'pokemon_id');
+
+  return t.pokemon.map((p) => {
+    const s = species.get(p.species_id);
+    const form = defaultForm.get(p.id);
+    const formName = form ? formNames.get(form.id) : undefined;
+    return {
+      id: Number(p.id),
+      key: p.identifier,
+      name: formName?.pokemon_name || speciesNames.get(p.species_id),
+      form: formName?.form_name || null,
+      speciesId: Number(p.species_id), // also the national dex number
+      generation: Number(s.generation_id),
+      types: (types.get(p.id) ?? []).sort(bySlot).map((r) => typeKeys.get(r.type_id)),
+      stats: Object.fromEntries((stats.get(p.id) ?? []).map((r) => [STAT_KEYS[r.stat_id], Number(r.base_stat)])),
+      abilities: (abilities.get(p.id) ?? []).sort(bySlot).map((r) => ({
+        name: abilityNames.get(r.ability_id),
+        hidden: r.is_hidden === '1',
+      })),
+      isDefault: p.is_default === '1',
+      isMega: form?.is_mega === '1',
+      isGmax: p.identifier.endsWith('-gmax'),
+      region: REGIONS.find((r) => p.identifier.split('-').includes(r)) ?? null,
+      battleOnly: form?.is_battle_only === '1',
+      legendary: s.is_legendary === '1',
+      mythical: s.is_mythical === '1',
+      sprite: null, // set by the sprite sheet step
+    };
+  });
+}
+
+// every game version with its version group and pokedexes, in release order
+export function buildGames(t) {
+  const groups = indexBy(t.version_groups, 'id');
+  const versionNames = english(t.version_names, 'version_id');
+  const dexKeys = indexBy(t.pokedexes, 'id', (r) => r.identifier);
+  const dexesByGroup = groupBy(t.pokedex_version_groups, 'version_group_id');
+  const withEncounters = new Set(t.encounters.map((e) => e.version_id));
+  const methodNames = english(t.encounter_method_prose, 'encounter_method_id');
+
+  const versions = t.versions
+    .map((v) => {
+      const group = groups.get(v.version_group_id);
+      return {
+        key: v.identifier,
+        name: versionNames.get(v.id) ?? v.identifier,
+        versionGroup: group.identifier,
+        generation: Number(group.generation_id),
+        pokedexes: (dexesByGroup.get(v.version_group_id) ?? []).map((r) => dexKeys.get(r.pokedex_id)),
+        hasEncounters: withEncounters.has(v.id),
+        order: Number(group.order),
+      };
+    })
+    .sort((a, b) => a.order - b.order)
+    .map(({ order, ...v }) => v);
+
+  const encounterMethods = Object.fromEntries(
+    t.encounter_methods.map((m) => [m.identifier, methodNames.get(m.id) ?? m.identifier]),
+  );
+  return { versions, encounterMethods };
+}
+
+// main-series regional pokedexes, species ids in dex order
+export function buildDexes(t) {
+  const names = english(t.pokedex_prose, 'pokedex_id');
+  const regions = indexBy(t.regions, 'id', (r) => r.identifier);
+  const groupKeys = indexBy(t.version_groups, 'id', (r) => r.identifier);
+  const groups = groupBy(t.pokedex_version_groups, 'pokedex_id');
+  const entries = groupBy(t.pokemon_dex_numbers, 'pokedex_id');
+  return t.pokedexes
+    .filter((d) => d.is_main_series === '1')
+    .map((d) => ({
+      key: d.identifier,
+      name: names.get(d.id) ?? d.identifier,
+      region: regions.get(d.region_id) ?? null,
+      versionGroups: (groups.get(d.id) ?? []).map((r) => groupKeys.get(r.version_group_id)),
+      species: (entries.get(d.id) ?? [])
+        .sort((a, b) => Number(a.pokedex_number) - Number(b.pokedex_number))
+        .map((r) => Number(r.species_id)),
+    }));
+}
+
+const EVOLUTION_SKIP = new Set(['id', 'evolved_species_id', 'evolution_trigger_id']);
+const EVOLUTION_FLAGS = new Set(['is_default', 'needs_overworld_rain', 'turn_upside_down', 'needs_multiplayer', 'near_special_rock']);
+
+// one record per way a species evolves. pokeapi columns are kept generically (camelCased) so new
+// evolution conditions come through without code changes; id columns are swapped for names
+export function buildEvolutions(t) {
+  const species = indexBy(t.pokemon_species, 'id');
+  const triggers = indexBy(t.evolution_triggers, 'id', (r) => r.identifier);
+  const items = english(t.item_names, 'item_id');
+  const moves = english(t.move_names, 'move_id');
+  const locations = english(t.location_names, 'location_id');
+  const typeKeys = indexBy(t.types, 'id', (r) => r.identifier);
+  const regions = indexBy(t.regions, 'id', (r) => r.identifier);
+  const groupKeys = indexBy(t.version_groups, 'id', (r) => r.identifier);
+  const formKeys = indexBy(t.pokemon_forms, 'id', (r) => r.identifier);
+  const lookups = {
+    trigger_item_id: items, held_item_id: items, known_move_id: moves, used_move_id: moves,
+    location_id: locations, known_move_type_id: typeKeys, party_type_id: typeKeys, region_id: regions,
+    version_group_id: groupKeys, required_pokemon_form_id: formKeys, evolved_pokemon_form_id: formKeys,
+    gender_id: new Map([['1', 'female'], ['2', 'male']]),
+  };
+
+  return t.pokemon_evolution.map((row) => {
+    const s = species.get(row.evolved_species_id);
+    const record = {
+      species: Number(row.evolved_species_id),
+      from: Number(s.evolves_from_species_id),
+      chain: Number(s.evolution_chain_id),
+      trigger: triggers.get(row.evolution_trigger_id),
+    };
+    for (const [col, value] of Object.entries(row)) {
+      if (EVOLUTION_SKIP.has(col) || value === '') continue;
+      if (EVOLUTION_FLAGS.has(col)) {
+        if (value === '1') record[camel(col)] = true;
+        continue;
+      }
+      const lookup = lookups[col];
+      const key = camel(lookup ? col.replace(/_id$/, '') : col);
+      record[key] = lookup ? (lookup.get(value) ?? Number(value)) : Number.isNaN(Number(value)) ? value : Number(value);
+    }
+    return record;
+  });
+}
+
+const camel = (s) => s.replace(/_(\w)/g, (_, c) => c.toUpperCase());
+
+// area display name: the location name plus the sub-area from the area text, e.g. "Victory Road (B1F)".
+// the area text alone is unreliable (pokeapi has "Road 101" for route 101)
+export function areaName(locationName, areaText, identifier) {
+  const sub = areaText?.match(/\(([^)]+)\)$/)?.[1];
+  const base = locationName || areaText || identifier;
+  return sub && !base.endsWith(`(${sub})`) ? `${base} (${sub})` : base;
+}
+
+// encounters per game version, one row per pokemon + area + method.
+// slot rates are summed within one set of conditions; across condition sets (time, season, raid star
+// rating...) the conditions are merged into one list and rate is the best of them
+export function buildEncounters(t) {
+  const slots = indexBy(t.encounter_slots, 'id');
+  const methods = indexBy(t.encounter_methods, 'id', (r) => r.identifier);
+  const areas = indexBy(t.location_areas, 'id');
+  const areaNames = english(t.location_area_prose, 'location_area_id');
+  const locationNames = english(t.location_names, 'location_id');
+  const conditionKeys = indexBy(t.encounter_condition_values, 'id', (r) => r.identifier);
+  const conditions = groupBy(t.encounter_condition_value_map, 'encounter_id');
+  const versionKeys = indexBy(t.versions, 'id', (r) => r.identifier);
+
+  const byVersion = new Map();
+  for (const e of t.encounters) {
+    const slot = slots.get(e.encounter_slot_id);
+    const area = areas.get(e.location_area_id);
+    const conds = (conditions.get(e.id) ?? []).map((c) => conditionKeys.get(c.encounter_condition_value_id)).sort();
+    const row = {
+      pokemon: Number(e.pokemon_id),
+      area: areaName(locationNames.get(area.location_id), areaNames.get(area.id), area.identifier),
+      method: methods.get(slot.encounter_method_id),
+      minLevel: Number(e.min_level),
+      maxLevel: Number(e.max_level),
+      rate: Number(slot.rarity) || 0,
+      conditions: conds,
+    };
+    const version = versionKeys.get(e.version_id);
+    if (!byVersion.has(version)) byVersion.set(version, new Map());
+    const bySet = byVersion.get(version);
+    const key = [row.pokemon, row.area, row.method, conds.join('+')].join('|');
+    const existing = bySet.get(key);
+    if (!existing) bySet.set(key, row);
+    else {
+      existing.minLevel = Math.min(existing.minLevel, row.minLevel);
+      existing.maxLevel = Math.max(existing.maxLevel, row.maxLevel);
+      existing.rate += row.rate;
+    }
+  }
+
+  return new Map(
+    [...byVersion].map(([version, bySet]) => {
+      const merged = new Map();
+      for (const row of bySet.values()) {
+        const key = [row.pokemon, row.area, row.method].join('|');
+        const existing = merged.get(key);
+        if (!existing) {
+          merged.set(key, { ...row, conditions: [...row.conditions] });
+          continue;
+        }
+        existing.minLevel = Math.min(existing.minLevel, row.minLevel);
+        existing.maxLevel = Math.max(existing.maxLevel, row.maxLevel);
+        existing.rate = Math.max(existing.rate, row.rate);
+        existing.conditions = [...new Set([...existing.conditions, ...row.conditions])].sort();
+      }
+      const rows = [...merged.values()].map(({ conditions, ...r }) => (conditions.length ? { ...r, conditions } : r));
+      return [version, rows];
+    }),
+  );
+}
+
+// ---------- io ----------
+
+async function download(url, file, { allowMissing = false } = {}) {
+  if (existsSync(file)) return readFile(file);
+  const res = await fetch(url, { headers: { 'User-Agent': 'skims-pokelab-build-data' } });
+  if (allowMissing && res.status === 404) return null;
+  if (!res.ok) throw new Error(`download failed (${res.status}): ${url}`);
+  const bytes = Buffer.from(await res.arrayBuffer());
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, bytes);
+  return bytes;
+}
+
+// runs fn over items with at most `limit` in flight, keeping order
+async function mapLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: limit }, worker));
+  return results;
+}
+
+async function loadTables() {
+  const dir = path.join(CACHE, `pokeapi-${POKEAPI_REF.slice(0, 7)}`);
+  const tables = {};
+  await mapLimit(CSV_FILES, 8, async (name) => {
+    const bytes = await download(`${CSV_URL}/${name}.csv`, path.join(dir, `${name}.csv`));
+    tables[name] = parseCsv(bytes.toString('utf8'));
+  });
+  return tables;
+}
+
+// packs every available sprite into one png grid and records each pokemon's cell index
+async function buildSpriteSheet(pokemon) {
+  const { default: sharp } = await import('sharp');
+  const dir = path.join(CACHE, `sprites-${SPRITES_REF.slice(0, 7)}`);
+  const images = await mapLimit(pokemon, 16, (p) =>
+    download(`${SPRITE_URL}/${p.id}.png`, path.join(dir, `${p.id}.png`), { allowMissing: true }),
+  );
+
+  const tiles = [];
+  for (let i = 0; i < pokemon.length; i++) {
+    if (!images[i]) continue;
+    const index = tiles.length;
+    pokemon[i].sprite = index;
+    // a few sprites are not 96x96, so fit every one into the cell
+    const input = await sharp(images[i])
+      .resize(SPRITE_SIZE, SPRITE_SIZE, { fit: 'contain', kernel: 'nearest', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png()
+      .toBuffer();
+    tiles.push({ input, left: (index % SHEET_COLUMNS) * SPRITE_SIZE, top: Math.floor(index / SHEET_COLUMNS) * SPRITE_SIZE });
+  }
+
+  // forms without their own sprite (koraidon and miraidon ride forms) reuse their species' default sprite
+  const defaultSprite = new Map(pokemon.filter((p) => p.isDefault).map((p) => [p.speciesId, p.sprite]));
+  for (const p of pokemon) p.sprite ??= defaultSprite.get(p.speciesId) ?? null;
+  const missing = pokemon.filter((p) => p.sprite === null).length;
+
+  const rows = Math.ceil(tiles.length / SHEET_COLUMNS);
+  await sharp({
+    create: { width: SHEET_COLUMNS * SPRITE_SIZE, height: rows * SPRITE_SIZE, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .composite(tiles)
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(OUT, 'sprites.png'));
+  return { size: SPRITE_SIZE, columns: SHEET_COLUMNS, count: tiles.length, missing };
+}
+
+const write = (file, value) => writeFile(path.join(OUT, file), `${toLines(value)}\n`);
+
+// sanity checks on the real output, so a pokeapi format change fails loudly instead of shipping bad data
+function checkOutput(pokemon, games, dexes, encounters) {
+  const bulbasaur = pokemon.find((p) => p.key === 'bulbasaur');
+  assert.deepEqual(bulbasaur.stats, { hp: 45, atk: 49, def: 49, spa: 65, spd: 65, spe: 45 });
+  assert.deepEqual(bulbasaur.types, ['grass', 'poison']);
+  assert.equal(pokemon.find((p) => p.key === 'raichu-alola').region, 'alola');
+  assert.ok(pokemon.length > 1300, 'expected 1300+ pokemon');
+  for (const p of pokemon) {
+    assert.equal(Object.keys(p.stats).length, 6, `${p.key} stats`);
+    assert.ok(p.name && p.types.length, `${p.key} name/types`);
+  }
+  assert.equal(dexes.find((d) => d.key === 'kanto').species.length, 151);
+  assert.ok(games.versions.some((v) => v.key === 'scarlet'));
+  assert.ok(encounters.get('red').length > 0);
+  assert.ok(encounters.get('emerald').some((e) => e.area === 'Route 101'), 'area names use location names');
+}
+
+async function main() {
+  console.log(`pokeapi ${POKEAPI_REF.slice(0, 7)}, sprites ${SPRITES_REF.slice(0, 7)}`);
+  const t = await loadTables();
+  const pokemon = buildPokemon(t);
+  const games = buildGames(t);
+  const dexes = buildDexes(t);
+  const evolutions = buildEvolutions(t);
+  const encounters = buildEncounters(t);
+  checkOutput(pokemon, games, dexes, encounters);
+
+  await rm(OUT, { recursive: true, force: true });
+  await mkdir(path.join(OUT, 'encounters'), { recursive: true });
+  const sprites = await buildSpriteSheet(pokemon);
+
+  await write('pokemon.json', pokemon);
+  await write('games.json', games);
+  await write('dexes.json', dexes);
+  await write('evolutions.json', evolutions);
+  for (const [version, rows] of encounters) await write(`encounters/${version}.json`, rows);
+  await write('meta.json', {
+    sources: { pokeapi: POKEAPI_REF, sprites: SPRITES_REF },
+    sprites: { file: 'sprites.png', size: sprites.size, columns: sprites.columns },
+  });
+
+  console.log(
+    `${pokemon.length} pokemon (${sprites.missing} without sprite), ${games.versions.length} versions, ` +
+      `${dexes.length} pokedexes, ${evolutions.length} evolutions, encounters for ${encounters.size} versions`,
+  );
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

@@ -448,7 +448,10 @@ Builder and helpers grow together, so there's something usable at every step. **
 - [x] Editor: moves picker, ability, nature, item, EVs/IVs with limits and presets, live stats; advanced fields hidden outside Competitive
   - Move pools, abilities and items come from `@pkmn/sim`, lazy-loaded by `ShowdownService` (its own chunk, so the app still opens fast). The generation comes from the format (`gen9ou`) or the run's game. Normal run teams use Showdown's learnsets for that generation, which list how each move is learned but not which game of the generation; transfer-only moves and per-game TM lists wait for milestone 3.
   - Stat formulas, natures, EV/IV limits (252 per stat, 510 total) and presets live in `core/stats.ts` with tests against known numbers. Tera type shows only for Gen 9 Competitive teams. Mistyped items are refused with a message instead of saved.
-- [ ] Showdown import/export; backup/restore
+- [x] Showdown import/export (single team, paste and copy)
+  - `core/showdown-text.ts` reads and writes Showdown's text itself, so the 6.6 MB `@pkmn/sim` isn't needed to export; tests check it against `@pkmn/sim`'s own `Teams.import`/`export`. Import is on My teams and always makes a Competitive team (section 4.4). Names are checked against the format's generation and the bundled Pokédex; anything unknown is left out and listed. Gender, shiny, happiness, Poké Ball and Gigantamax aren't stored yet and are reported as left out.
+- [ ] Backup/restore and single `.team` files (needs the Tauri `dialog` and `fs` plugins)
+  - Decided: one backup file in Showdown's format (`=== [gen9ou] Folder/Name ===`). Normal run teams carry a marker in the header that PokeLab reads back, so mode and game survive a restore and Showdown can still import the file.
 - [ ] Team sheet view: open / full / Showdown text layouts, print to PDF, save as PNG, copy buttons
 
 **3. Competitive: formats and analysis**

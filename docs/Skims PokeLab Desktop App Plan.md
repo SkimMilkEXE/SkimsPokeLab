@@ -442,7 +442,9 @@ Builder and helpers grow together, so there's something usable at every step. **
 **2. Core builder (all modes)**
 - [x] My teams (grouped by mode and format/game, folders, search, duplicate, delete); mode picker on New team
   - The Competitive format is a typed Showdown id until the `@pkmn/sim` format picker (milestone 3). The game picker lists playthrough games only (no Japan-only releases, Colosseum/XD, DLC entries or Champions). Opening a team waits for the Team screen.
-- [ ] Team screen with six cards; Pokédex with filters
+- [x] Team screen with six cards; Pokédex with filters
+  - Members store Showdown names. `build-data.mjs` matches every PokéAPI entry to `@pkmn/sim`'s Pokédex (by id, base form, then identical stats and types) and stores it as `showdown` in `pokemon.json`. 17 entries Showdown doesn't list (Minior colors, Koraidon/Miraidon ride modes, Power Construct Zygarde) have no Showdown name and can't be picked.
+  - The picker filters by search, type, generation and form kind, and sorts by number, total, Speed or name. Normal run teams see their game's Pokédex plus that region's regional forms; other per-game forms (Rotom appliances) wait for per-game form data. Format legality, tier and usage come with milestones 3 and 4.
 - [ ] Editor: moves picker, ability, nature, item, EVs/IVs with limits and presets, live stats; advanced fields hidden outside Competitive
 - [ ] Showdown import/export; backup/restore
 - [ ] Team sheet view: open / full / Showdown text layouts, print to PDF, save as PNG, copy buttons

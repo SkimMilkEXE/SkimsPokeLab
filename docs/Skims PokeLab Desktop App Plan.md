@@ -1,0 +1,831 @@
+# Skim's PokeLab: Desktop App Plan
+
+A desktop app for **Windows** (macOS and Linux later; see section 15) for planning Pokémon teams, made by SkimMilk.EXE. It's built around **three modes**, one for each way people play:
+
+1. **Competitive:** Showdown formats, legality, EVs/IVs, damage calcs, and a helper driven by Smogon usage stats.
+2. **Normal run:** plan a team for a playthrough of a specific game, using only what you can catch there.
+3. **Nuzlocke:** track a run (encounters, box, graveyard, level caps) and get help picking the best team from what's alive for the next boss.
+
+All three share one full team builder (everything from the Claude prototype: Pokédex, in-depth editor, type coverage analysis, saved teams, import/export). Each mode has its own built-in helper that explains every suggestion with real numbers.
+
+There's no AI chat. Every suggestion comes from rules and data the user can see.
+
+Built with **Angular** (interface) and **Tauri** (desktop shell), with a local **SQLite** database for teams, runs and Smogon data. Distributed free through GitHub Releases.
+
+---
+
+## 1. What makes it different
+
+Other tools each do one job. Showdown and Pikalytics are competitive. Planners like PokeTeamLab focus on type coverage and Nuzlocke tracking without competitive usage data. Skim's PokeLab covers all three ways of playing in one app, and its helper does real analysis (usage stats, damage calcs, boss matchups) instead of type charts alone.
+
+In Competitive mode, it answers the questions Showdown doesn't:
+
+- "What pairs well with what I've got?"
+- "What threats in this format beat my team, and who fixes that?"
+- "What's the standard set for this Pokémon?"
+- "Is my team missing a role, like hazards, hazard removal, speed control or a pivot?"
+
+Every suggestion shows *why*. For example: "Gholdengo: on 31% of teams with Great Tusk + Kingambit · resists 3 of your top threats · removes your Dragapult problem (Shadow Ball OHKOs 2 of your members; Gholdengo takes 38–45%)."
+
+In Normal run and Nuzlocke modes, it answers questions like "Who should I catch on this route?" and "Which six from my box should I bring to Roxanne at level 15?"
+
+---
+
+## 2. Goals
+
+- **Three modes** (section 4): Competitive, Normal run and Nuzlocke, chosen per team or run.
+- **A complete team builder** (section 5): every screen and feature from the prototype, shared by all modes.
+- **A helper in every mode:** the competitive helper (section 6) and the Normal run / Nuzlocke helpers (section 4). The helper appears where you're already working, not on a separate page, and always shows *why*.
+- **Offline-first:** Smogon data downloads once a month into SQLite; everything else is bundled.
+- **Cost:** $0 to build and distribute. Code signing is optional.
+
+---
+
+## 3. Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| UI | Angular (latest), standalone components, signals, SCSS |
+| App shell | Tauri 2 |
+| Database | SQLite via Tauri's official SQL plugin (`tauri-plugin-sql`) |
+| Showdown rules and data | `@pkmn/sim` (formats, validator, learnsets), `@pkmn/dex` |
+| Damage calc | `@smogon/calc` |
+| Usage stats | Smogon's monthly stats (`smogon.com/stats`, "chaos" JSON), or the pkmn project's processed copies at `data.pkmn.cc` |
+| Dex and game data | PokéAPI data and sprites, prebuilt into the app at build time (per-game Pokédexes, learnsets, evolutions, encounter locations) |
+| Boss data and level caps | Curated JSON per game in the repo (`data/games/<game>/`), compiled from sources like Bulbapedia, with credit |
+| Heavy work | Web Workers in the UI, or Rust commands in Tauri for big stats imports |
+| Updates | Tauri `updater` plugin from GitHub Releases |
+| Team sheet export | Print (WebView2 print dialog / Microsoft Print to PDF), `html-to-image` for PNG, Tauri `clipboard-manager` and `dialog` + `fs` plugins |
+| Builds | GitHub Actions with `tauri-action` |
+
+---
+
+## 4. Three modes
+
+Every saved team (or run) has a **mode**. The mode decides what the screens show and what the helper does. The Pokédex, editor, type analysis, damage calc and saved teams are shared by all three.
+
+| | Competitive | Normal run | Nuzlocke |
+| --- | --- | --- | --- |
+| You pick | A Showdown format (Gen 9 OU, VGC…) | A game (Emerald, Scarlet/Violet…) | A game and a rule set |
+| Pokédex shows | Pokémon legal in the format, with tier and usage % | Pokémon you can catch in that game, and where | Only what you've caught in this run |
+| Editor shows | Everything: EVs, IVs, Tera, legality | Moves, ability, item, nature, level; EVs/IVs hidden by default | Same as Normal run, plus status (party / box / dead) |
+| Helper focus | Usage stats, threats, roles, sets (section 6) | Coverage for upcoming gyms, catch suggestions, evolutions | Best six from your box for the next boss, under the level cap |
+| Main data | Showdown + Smogon usage stats | PokéAPI + curated gym lists | PokéAPI + curated boss teams and level caps |
+| Ships in | Version 1 | Version 1 | Version 2 |
+
+### 4.1 Competitive mode
+
+Everything in sections 5 and 6: Showdown formats with real legality, full EV/IV editing, damage calcs, and the usage-stats helper (teammate suggestions, threat check, role checklist, set auto-fill).
+
+### 4.2 Normal run mode
+
+For planning a team for a playthrough.
+
+- **Game picker:** the Pokédex and move lists show only what's in that game, with per-game learnsets and version exclusives marked.
+- **Where to catch it:** each Pokémon shows its locations and levels in that game (from PokéAPI's encounter data).
+- **Simpler editor:** EVs, IVs and tiers are hidden by default; a "Show advanced" toggle brings them back. The move list shows level-up levels and the TMs available in that game.
+- **Evolutions:** how and when each member evolves (level, stone, trade, friendship).
+- **Gym list:** each game's gyms, Elite Four and champion in order, with their main types (curated data, section 7.2).
+- **Helper:**
+  - *Gym coverage:* compares your team with each upcoming gym's types, in order. For example: "Nothing on your team is strong against Water, and Misty and Wallace are both Water."
+  - *Catch suggestions:* Pokémon available early in the game that fill your team's gaps.
+  - *Balance check:* type overlaps, all-physical or all-special teams, and missing HM users in older games.
+
+### 4.3 Nuzlocke mode (version 2)
+
+For tracking a Nuzlocke run and building the best team from what's still alive.
+
+- **New run:** pick the game and the rules. The standard rules are: only the first encounter in each area counts, a Pokémon that faints is dead, and every Pokémon gets a nickname. Optional clauses include dupes clause, shiny clause, species clause and set mode (no switching after a KO).
+- **Encounters:** a list of the game's areas in route order. Log the outcome for each: caught, failed, fled, or skipped by a clause. The dupes clause is checked automatically against what you've already caught.
+- **Box and graveyard:** caught Pokémon go in the box. When one faints, mark it dead and it moves to the graveyard with where and how it died.
+- **Level caps:** the level of each boss's strongest Pokémon, shown as the cap for the next fight ("Next: Roxanne, cap Lv 15").
+- **Helper (the big differentiator):**
+  - *Boss prep:* takes the living Pokémon in your box and recommends the best six for the next boss, using real damage calcs against the boss's actual team at the level cap. For example: "Bring Lotad and Machop: both 2HKO Nosepass, and nothing on Roxanne's team can OHKO them."
+  - *Danger warnings:* for example, "Roxanne's Nosepass has Rock Tomb, which can KO your Wingull at Lv 13."
+  - *Encounter tips:* which Pokémon on upcoming routes would best cover the next few bosses.
+- **Start small:** begin with 2–3 popular Nuzlocke games (for example Emerald, Platinum and Black 2/White 2) and add more over time.
+- **Later:** Soul Link (two linked runs), ROM hacks (section 16.2) and randomizers. Each needs its own data.
+
+### 4.4 How modes appear in the app
+
+- **My teams** groups by mode first, then by format or game.
+- **New team** asks for the mode first, then the format or game. Nuzlocke creates a **run**, which has its own screens (Encounters, Box, Graveyard, Bosses) alongside the shared Team and Editor screens.
+- **Showdown import** creates a Competitive team. Teams can be copied into another mode, for example a Normal run team into Competitive.
+
+---
+
+## 5. The team builder screens (from the prototype)
+
+These are the screens and features you've already seen in the prototype. They carry over in full.
+
+### My teams
+- Saved teams in SQLite, **grouped by format**, newest first.
+- Folders, search by team name or Pokémon, rename, duplicate, delete (with confirm).
+- Opening a team switches the app to its format.
+- **Back up / restore** in Showdown's backup format (`=== [gen9ou] Folder/Name ===`), plus Save As / Open for single `.team` files.
+
+### Team
+- Six cards showing sprite, nickname, types, item, ability, nature, level, moves and EVs.
+- Editable team name and format.
+- **Legality summary** from Showdown's validator ("✓ Legal for Gen 9 OU" or the list of problems), plus a per-card problem count.
+- Quick reads: biggest threat, types your moves can't hit, fastest member.
+- **Random team** (legal for the format), **Auto-build everyone**, Clear.
+- Helper sidebar: the competitive helper (section 6), or the Normal run / Nuzlocke helper (section 4).
+
+### Editor (one Pokémon in depth)
+- Switch between team members with sprite tabs; Change Pokémon; Remove.
+- Nickname, level, Tera type.
+- **Moves:** four slots. The picker lists everything the Pokémon can learn in the format, with type, category, power, accuracy, PP, effect and *how it's learned* (Lv 20 · TM · Egg · Tutor). Filter by type, category or learn method; sort by power, level-up order or name.
+- **Ability** with description (hidden ability marked); **nature** with +/− stats; **held item** from a searchable list with descriptions.
+- **Stats:** EV sliders and number inputs (252 per stat, 510 total enforced), IV inputs, live final stats with nature arrows. Presets like Fast physical, Bulky special, Physical wall, "0 Atk", "0 Spe (Trick Room)".
+- **Auto-build:** fills moves, EVs, nature and item with one click. In Competitive mode it uses common sets from usage data (section 6.2 D).
+- Per-Pokémon legality messages.
+
+### Pokédex
+- All Pokémon including forms (Mega, regional, Rotom, Gigantamax…), with sprites.
+- Filters: format legality, generation, type, forms (base only / forms only / Megas / regional), search by name or number; sort by number, base stat total, speed or name.
+- Smogon tier and usage % on each card.
+
+### Analysis
+- **Type matchup grid:** every attacking type vs. each member (4×, 2×, ½, ¼, immune), with a weak/resist count per type.
+- **Attack coverage:** which types your actual moves hit super-effectively; uncovered types greyed out.
+- **Speed order** using final Speed stats.
+- **Patch the gaps:** suggested Pokémon for your weak spots. Upgraded with usage data in Competitive mode (section 6.2 A).
+- Generation-correct type chart (for example, Gen 5 has no Fairy).
+
+### Damage calc
+- Your Pokémon vs. any opponent, **both directions**, with damage %, an HP bar range, KO chance and Showdown's description line.
+- Opponent spread presets (typical build, no investment, max HP / Def / SpD) and items.
+- Field options: weather, terrain, critical hit, Tera on either side, Reflect / Light Screen; doubles rules for doubles formats.
+- "Typical build" for the opponent comes from usage stats.
+
+### Modes, formats and games
+- **Mode picker** on every team: Competitive, Normal run or Nuzlocke (section 4).
+- **Showdown formats** (Competitive) (Gen 9 OU, Ubers, UU…, Monotype, National Dex, Doubles OU, VGC, BSS, older-gen OU) with real legality from `@pkmn/sim`.
+- **Game picker** (Normal run and Nuzlocke, from PokéAPI): pick a specific game (Scarlet/Violet, Legends: Z-A, Sword/Shield…). The Pokédex and move lists show only what's in that game, with per-game learnsets.
+
+### Team sheet
+A clean, read-only view of the whole team for sharing, printing and tournaments, styled like an official team sheet.
+
+- **Header:** trainer name, team name, and format/regulation (or game, in Normal run and Nuzlocke).
+- **One card per Pokémon:** sprite, name, types, ability, held item, Tera type, level, and its four moves (with type colors).
+- **Three layouts, switched with tabs:**
+  - **Open team sheet:** what VGC open team sheets show publicly: species, ability, item, Tera type, level and moves. EVs, IVs and nature are left out. This is the default for VGC formats.
+  - **Full sheet:** everything, including nature, EVs, IVs and final stats. For your own notes or sharing builds with friends.
+  - **Showdown text:** the team as Showdown export text in a monospace box, ready to paste into Showdown.
+- **Actions:**
+  - **Print / Save as PDF:** prints the sheet with a print-friendly layout (A4/Letter, no app chrome). Windows' built-in "Microsoft Print to PDF" covers saving as PDF.
+  - **Save as image:** renders the sheet to a PNG (with a library such as `html-to-image`) and saves it with the Save As dialog, for Discord or social posts.
+  - **Copy team sheet** (plain-text version) and **Copy Showdown** to the clipboard.
+- **Editable on the sheet:** trainer name, team name and format label; everything else comes from the team.
+- **Opens from:** the Team screen ("Team sheet" button), My teams, and right after a Showdown import.
+- **Mode-aware:** Nuzlocke sheets can add nicknames, levels and a "fallen" section from the graveyard for end-of-run posts.
+
+### Import / export
+- Single team in Showdown format, both ways, with Showdown-exact names.
+
+---
+
+## 6. The competitive helper
+
+The helper appears inside the builder:
+- A **helper sidebar** on the Team screen with suggestions, top threats and the role checklist, updating live as you edit.
+- **"Common set"** buttons and percentages in the editor.
+- Usage-powered **Patch the gaps** on the Analysis screen.
+- **Typical opponent sets** in the damage calc.
+
+### 6.1 Data it uses (per format, per month)
+
+From Smogon's usage statistics ("chaos" JSON), for each Pokémon:
+
+| Field | Used for |
+| --- | --- |
+| Usage % | Ranking threats; filtering out low-use picks |
+| Moves, Items, Abilities, Spreads, Tera Types (with %) | Set auto-fill; predicting what opponents run |
+| Teammates (how much more often they appear together than chance) | Teammate suggestions |
+| Checks and Counters (score, % KOed, % switched out) | Threat check; "who beats this" |
+| Viability Ceiling | A rough strength signal from high-rated players |
+
+Use the **higher rating cutoffs** (for example, 1695 for OU) so suggestions reflect good players, not the whole ladder.
+
+Smogon's monthly stats don't give simple win rates, so "performance" means the checks-and-counters data plus your own damage calcs against common sets.
+
+### 6.2 Features
+
+**A. Teammate suggestions.** For each candidate Pokémon in the format, score it against the current team:
+
+```
+score = w1 · teammate synergy      (average teammate lift with current members)
+      + w2 · threats it answers    (top threats it checks or counters that your team doesn't)
+      + w3 · role it fills         (hazards, removal, speed control, pivot… if missing)
+      + w4 · type balance          (shared weaknesses it fixes or makes worse)
+      + w5 · usage / viability     (small boost for proven picks)
+```
+
+Show the top 6 to 10 with a "why" line for each. Make the weights adjustable later (for example, "favor standard picks" vs. "favor creative picks").
+
+**B. Threat check.** Take the format's top 30 to 50 Pokémon by usage. For each one:
+1. Build its most common set from usage stats.
+2. Run damage calcs both ways against each of your members with `@smogon/calc`.
+3. Mark it as a **threat** if no member can switch in safely *and* none can OHKO or 2HKO it, or if Smogon's checks-and-counters list is all Pokémon you don't have.
+
+The output is a ranked list ("Dragapult: 4 of your 6 are 2HKOed by Shadow Ball; none outspeed it"), with "Fix it" suggestions that feed into A.
+
+**C. Role checklist.** Rule-based, from moves and abilities:
+
+| Role | Example signals |
+| --- | --- |
+| Hazard setter | Stealth Rock, Spikes, Toxic Spikes, Sticky Web |
+| Hazard removal | Rapid Spin, Defog, Mortal Spin, Tidy Up, Court Change |
+| Pivot | U-turn, Volt Switch, Flip Turn, Parting Shot, Teleport |
+| Speed control | Choice Scarf, priority moves, Tailwind, Trick Room, Thunder Wave, Icy Wind |
+| Status absorber or cleric | Heal Bell, Natural Cure, Guts, Lum Berry |
+| Setup sweeper | Swords Dance, Dragon Dance, Nasty Plot, Quiver Dance… |
+
+The checklist shows what's covered and what's missing. VGC formats use a different list (Fake Out, Protect, redirection, Tailwind / Trick Room).
+
+**D. Set auto-fill.** One click fills the most common moves, item, ability, nature/EV spread and Tera type from usage stats. Show alternatives with their percentages ("Choice Scarf 41% · Life Orb 23% · …"). Run the result through the validator.
+
+**E. Explanations everywhere.** Every number links back to its source (usage month, rating cutoff, calc result) so users can trust it.
+
+---
+
+## 7. Data pipelines
+
+### 7.1 Smogon usage stats (Competitive)
+
+1. **First launch:** ship a recent snapshot for the main formats (Gen 9 OU, Ubers, UU, VGC) so the helper works offline right away.
+2. **Monthly check:** on launch (at most once a day), check whether a newer month exists for the formats the user has teams in.
+3. **Download:** fetch the chaos JSON for those formats at the chosen cutoff, either straight from `smogon.com/stats` or processed from `data.pkmn.cc`.
+4. **Import:** parse and insert into SQLite inside one transaction. Do it in a Rust command or Web Worker so the UI doesn't freeze. Record the month and cutoff in `stats_meta`.
+5. **Prune:** keep the latest 2 to 3 months per format so trends ("rising" or "falling") are possible later.
+
+Be a good citizen: Smogon has **no official API**, so download once a month and cache. Never fetch per click, and set a clear `User-Agent` naming the app.
+
+### 7.2 Game data (Normal run and Nuzlocke)
+
+- **From PokéAPI, at build time** (`scripts/build-data.mjs`): per-game Pokédexes, learnsets, evolutions, and encounter locations by area and version. Bundled as JSON in the app.
+- **Curated, in the repo** (`data/games/<game>/`), for what PokéAPI doesn't have:
+  - `bosses.json`: gym leaders, rivals, Elite Four and champion, in story order, with their teams (species, level, moves, item, ability).
+  - `level-caps.json`: derived from the bosses (usually the ace's level).
+  - `areas.json`: areas in route order for the Nuzlocke encounter list.
+- **Sources and credit:** compile from sources like Bulbapedia (Creative Commons BY-NC-SA, fine for a free app with credit; check the current license). Every file records its source URL. Never invent boss data; if something isn't verified, mark it.
+- **Updates:** curated data ships with app updates, since it rarely changes. Fixes go out through the normal auto-update.
+
+---
+
+## 8. SQLite schema
+
+```sql
+-- user data
+CREATE TABLE folders (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE
+);
+CREATE TABLE teams (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL,
+  mode TEXT NOT NULL CHECK (mode IN ('competitive','normal','nuzlocke')),
+  format TEXT,                  -- Showdown format id (competitive)
+  game TEXT,                    -- game id (normal / nuzlocke)
+  run_id TEXT REFERENCES runs(id) ON DELETE CASCADE,  -- nuzlocke only
+  folder_id TEXT REFERENCES folders(id) ON DELETE SET NULL,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE TABLE team_members (
+  team_id TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  slot INTEGER NOT NULL CHECK (slot BETWEEN 0 AND 5),
+  species TEXT NOT NULL, nickname TEXT, level INTEGER NOT NULL DEFAULT 100,
+  item TEXT, ability TEXT, nature TEXT, tera_type TEXT,
+  moves TEXT NOT NULL,          -- JSON array of 4
+  evs TEXT NOT NULL, ivs TEXT NOT NULL,  -- JSON {hp,atk,def,spa,spd,spe}
+  PRIMARY KEY (team_id, slot)
+);
+
+-- Nuzlocke runs (version 2)
+CREATE TABLE runs (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, game TEXT NOT NULL,
+  rules TEXT NOT NULL,          -- JSON: {"dupes":true,"shiny":true,"setMode":false,...}
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','won','lost','abandoned')),
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE TABLE run_pokemon (      -- everything caught in a run
+  id TEXT PRIMARY KEY,
+  run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+  species TEXT NOT NULL, nickname TEXT, level INTEGER,
+  area TEXT NOT NULL,           -- where it was caught
+  status TEXT NOT NULL CHECK (status IN ('party','box','dead','released')),
+  died_at TEXT, died_to TEXT,   -- where and how it died, for the graveyard
+  set_json TEXT                 -- moves, ability, item, nature
+);
+CREATE TABLE run_encounters (   -- one row per area
+  run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+  area TEXT NOT NULL,
+  species TEXT,
+  outcome TEXT NOT NULL CHECK (outcome IN ('caught','failed','fled','skipped','dupe')),
+  run_pokemon_id TEXT REFERENCES run_pokemon(id),
+  PRIMARY KEY (run_id, area)
+);
+CREATE TABLE run_bosses (       -- which bosses are beaten
+  run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+  boss_id TEXT NOT NULL, beaten_at INTEGER,
+  PRIMARY KEY (run_id, boss_id)
+);
+
+-- Smogon usage data
+CREATE TABLE stats_meta (
+  format TEXT, month TEXT, cutoff INTEGER, battles INTEGER, imported_at INTEGER,
+  PRIMARY KEY (format, month, cutoff)
+);
+CREATE TABLE usage (
+  format TEXT, month TEXT, cutoff INTEGER, species TEXT,
+  usage_pct REAL, raw_count INTEGER, viability_ceiling INTEGER,
+  PRIMARY KEY (format, month, cutoff, species)
+);
+CREATE TABLE usage_detail (      -- moves, items, abilities, spreads, tera types
+  format TEXT, month TEXT, cutoff INTEGER, species TEXT,
+  kind TEXT CHECK (kind IN ('move','item','ability','spread','tera')),
+  value TEXT, pct REAL,
+  PRIMARY KEY (format, month, cutoff, species, kind, value)
+);
+CREATE TABLE usage_teammates (
+  format TEXT, month TEXT, cutoff INTEGER, species TEXT, teammate TEXT, score REAL,
+  PRIMARY KEY (format, month, cutoff, species, teammate)
+);
+CREATE TABLE usage_counters (
+  format TEXT, month TEXT, cutoff INTEGER, species TEXT, counter TEXT,
+  score REAL, ko_pct REAL, switch_pct REAL,
+  PRIMARY KEY (format, month, cutoff, species, counter)
+);
+CREATE INDEX idx_usage_rank ON usage(format, month, cutoff, usage_pct DESC);
+```
+
+Add a `schema_version` table and write migrations from day one, so app updates never break a user's saved teams.
+
+---
+
+## 9. Architecture
+
+```
+Desktop app (Tauri)
+ ├─ Rust side (src-tauri/)
+ │   ├─ SQL plugin (SQLite file in the app data folder)
+ │   ├─ stats_import command   → fast JSON → SQLite import
+ │   └─ updater, dialog, fs plugins
+ └─ Web view: Angular app
+     ├─ TeamRepository      → teams, members, folders (SQL)
+     ├─ StatsRepository     → usage queries (SQL)
+     ├─ StatsUpdateService  → monthly check and download
+     ├─ ShowdownService     → @pkmn/sim: formats, validator, move pools
+     ├─ CalcService         → @smogon/calc (in a Web Worker for bulk calcs)
+     ├─ HelperService       → competitive suggestions, threat check, roles, auto-fill
+     ├─ RunHelperService    → gym coverage, catch suggestions (Normal run), boss prep (Nuzlocke)
+     ├─ RunRepository       → Nuzlocke runs, encounters, box, graveyard (SQL)
+     ├─ GameDataService     → per-game dex, encounters, evolutions, bosses, level caps
+     └─ core/ (pure TS)     → stat formulas, type chart, scoring, Showdown text
+```
+
+---
+
+## 10. Folder structure
+
+```
+skims-pokelab/
+├─ src/
+│  ├─ app/
+│  │  ├─ core/                  # pure TS: models, stats, type chart, scoring, roles, showdown text
+│  │  ├─ data/                  # repositories (SQL), stats update service, migrations
+│  │  ├─ services/              # showdown, calc, helper
+│  │  ├─ workers/               # calc.worker.ts for threat checks
+│  │  ├─ pages/
+│  │  │  ├─ teams/              # My teams: by mode, format/game, folders, backup
+│  │  │  ├─ run/                # Normal run: game overview, gym list, where to catch
+│  │  │  ├─ nuzlocke/           # encounters, box, graveyard, bosses (version 2)
+│  │  │  ├─ team/               # team view + helper sidebar
+│  │  │  ├─ editor/             # one Pokémon in depth
+│  │  │  ├─ dex/                # Pokédex picker
+│  │  │  ├─ analysis/           # type grid, coverage, speed, patch the gaps
+│  │  │  ├─ threats/            # full threat check
+│  │  │  ├─ calc/               # damage calc
+│  │  │  ├─ sheet/              # team sheet: open / full / Showdown text, print, PNG
+│  │  │  ├─ share/              # import / export
+│  │  │  └─ settings/           # data updates, rating cutoff, weights
+│  │  └─ shared/                # sprite, type chip, stat bars, pickers, "why" tooltip
+│  └─ assets/data/              # bundled dex JSON, sprites, starter stats snapshot
+├─ data/games/                  # curated per-game data: bosses.json, level-caps.json, areas.json
+├─ src-tauri/
+│  ├─ src/main.rs, src/stats_import.rs
+│  ├─ tauri.conf.json
+│  └─ capabilities/default.json
+├─ scripts/build-data.mjs       # PokéAPI → bundled JSON + sprite sheet
+├─ .github/workflows/release.yml
+└─ README.md
+```
+
+---
+
+## 11. Milestones
+
+Builder and helpers grow together, so there's something usable at every step. **Version 1 is Competitive + Normal run. Version 2 adds Nuzlocke.**
+
+### Version 1
+
+**1. Foundation**
+- [ ] Angular + Tauri project; `npx tauri dev` opens the app
+- [ ] SQLite connected, migrations, `TeamRepository`
+- [ ] Bundled dex data (forms, per-game Pokédexes, encounters, evolutions) and the sprite sheet
+
+**2. Core builder (all modes)**
+- [ ] My teams (grouped by mode and format/game, folders, search, duplicate, delete); mode picker on New team
+- [ ] Team screen with six cards; Pokédex with filters
+- [ ] Editor: moves picker, ability, nature, item, EVs/IVs with limits and presets, live stats; advanced fields hidden outside Competitive
+- [ ] Showdown import/export; backup/restore
+- [ ] Team sheet view: open / full / Showdown text layouts, print to PDF, save as PNG, copy buttons
+
+**3. Competitive: formats and analysis**
+- [ ] `@pkmn/sim`: format picker, Showdown move pools, legality on the Team and Editor screens
+- [ ] Analysis: type matchup grid, attack coverage, speed order
+- [ ] Random team, Auto-build (simple rules version, like the prototype)
+
+**4. Competitive: usage data + first helper features**
+- [ ] Import Smogon chaos JSON into SQLite; Pokémon usage panel
+- [ ] **Set auto-fill** from usage, plus Auto-build using common sets (6.2 D)
+- [ ] Usage % and tier on Pokédex cards
+- [ ] Role checklist (6.2 C)
+
+**5. Competitive: helper sidebar, calc and threats**
+- [ ] Teammate suggestions with scoring and "why" lines (6.2 A); usage-powered Patch the gaps
+- [ ] "Complete my team" button
+- [ ] Damage calc screen with typical opponent sets
+- [ ] Calc Web Worker; threat check against the top 30–50 (6.2 B) with "Fix it" links
+
+**6. Normal run mode**
+- [ ] Game picker; Pokédex and move lists filtered to the game; version exclusives marked
+- [ ] "Where to catch it" from encounter data; evolution info
+- [ ] Curated gym/boss lists for the first few games (`data/games/`)
+- [ ] Helper: gym coverage, catch suggestions, balance check
+
+**7. Ship version 1**
+- [ ] Monthly stats update flow; Settings (rating cutoff, helper weights, data updates)
+- [ ] Icons, signing key, release workflow and `UpdateService` (section 13)
+- [ ] Test an update from v1.0.0 to v1.0.1 on Windows 10 and Windows 11
+- [ ] README with screenshots and a demo video
+- [ ] Credits, Smogon permission, Bulbapedia attribution (see section 14)
+
+### Version 2
+
+**8. Nuzlocke tracker**
+- [ ] `runs`, `run_pokemon`, `run_encounters`, `run_bosses` tables and `RunRepository` (as a new migration)
+- [ ] New run (game + rules); Encounters list in route order, with the dupes clause
+- [ ] Box, party and graveyard; mark Pokémon as fainted
+- [ ] Bosses list with level caps; mark bosses as beaten
+
+**9. Nuzlocke helper**
+- [ ] Curated boss teams for 2–3 games (Emerald, Platinum, Black 2/White 2)
+- [ ] Boss prep: best six from living Pokémon vs. the next boss at the level cap, with damage calcs
+- [ ] Danger warnings and encounter tips
+
+**10. Later**
+- [ ] More Nuzlocke games
+- [ ] macOS and Linux (section 15)
+- [ ] Stretch goals (section 16): Platinum Together support, ROM hacks, group runs, Soul Link, save file import
+
+---
+
+## 12. Distribution and cost
+
+| Item | Cost | Notes |
+| --- | --- | --- |
+| Hosting the downloads | Free | GitHub Releases on a public repo |
+| Auto-updates | Free | Tauri updater reads `latest.json` from GitHub Releases |
+| Windows builds | Free | GitHub Actions on public repos |
+| Windows code signing | Optional (paid certificate) | Unsigned apps show a SmartScreen warning ("More info → Run anyway") |
+
+For a portfolio project, shipping unsigned is normal. Explain the first-launch warning in the README.
+
+---
+
+## 13. Auto-updates
+
+People download the app once; after that it updates itself. There are two kinds of updates:
+
+| Kind | What changes | How it arrives |
+| --- | --- | --- |
+| **App updates** | New features, bug fixes, newer `@pkmn/sim` / `@smogon/calc` | Tauri updater plugin + GitHub Releases |
+| **Data updates** | Monthly Smogon usage stats | The app downloads them into SQLite itself (section 7); no new version needed |
+
+### 13.1 One-time setup
+
+1. **Add the plugin**
+   ```bash
+   npm run tauri add updater
+   npm install @tauri-apps/plugin-updater @tauri-apps/plugin-process
+   ```
+2. **Generate the update signing key** (free; separate from Windows code signing; required, since Tauri can't turn it off)
+   ```bash
+   npm run tauri signer generate -- -w ~/.tauri/skims-pokelab.key
+   ```
+   - Back up the private key (`skims-pokelab.key`) somewhere safe, like a password manager. **If it's lost, existing installs can never be updated again.**
+   - Never commit it to the repo.
+3. **Add GitHub secrets** (repo → Settings → Secrets and variables → Actions):
+   - `TAURI_SIGNING_PRIVATE_KEY`: the contents of the private key file
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: the password, if you set one
+4. **Configure `src-tauri/tauri.conf.json`**
+   ```json
+   {
+     "productName": "Skim's PokeLab",
+     "identifier": "dev.skimmilkexe.pokelab",
+     "version": "1.0.0",
+     "bundle": { "createUpdaterArtifacts": true, "targets": ["nsis"] },
+     "plugins": {
+       "updater": {
+         "pubkey": "PASTE THE PUBLIC KEY CONTENTS HERE (not a file path)",
+         "endpoints": [
+           "https://github.com/YOUR-USER/skims-pokelab/releases/latest/download/latest.json"
+         ],
+         "windows": { "installMode": "passive" }
+       }
+     }
+   }
+   ```
+5. **Allow the plugins** in `src-tauri/capabilities/default.json`: add `"updater:default"` and `"process:allow-restart"` to `permissions`.
+
+### 13.2 Release workflow (`.github/workflows/release.yml`)
+
+Runs when you push a tag like `v1.2.0`. It builds the Windows installer, signs the update files, uploads everything to a GitHub Release, and generates `latest.json`.
+
+```yaml
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/*, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "Skim's PokeLab v__VERSION__"
+          releaseBody: 'See the changelog below.'
+          releaseDraft: true
+          prerelease: false
+```
+
+The release is created as a **draft**, so you can check it and write notes before publishing. Updates only reach users once you click **Publish**, because `releases/latest` ignores drafts.
+
+Check Tauri's docs for the current version of this workflow before copying it; action versions change over time.
+
+### 13.3 Checking for updates in the app (`UpdateService`)
+
+```ts
+import { Injectable, signal } from '@angular/core';
+import { check, Update } from '@tauri-apps/plugin-updater';
+import { relaunch } from '@tauri-apps/plugin-process';
+
+@Injectable({ providedIn: 'root' })
+export class UpdateService {
+  available = signal<Update | null>(null);
+  progress = signal<number | null>(null);   // 0–100 while downloading
+
+  /** Call on startup (and from a "Check for updates" menu item). Never throws. */
+  async checkForUpdate(): Promise<void> {
+    try {
+      this.available.set(await check());
+    } catch {
+      // offline or GitHub unreachable: ignore and try again next launch
+    }
+  }
+
+  /** Call after the user clicks "Update now". */
+  async install(): Promise<void> {
+    const update = this.available();
+    if (!update) return;
+    let total = 0, done = 0;
+    await update.downloadAndInstall(e => {
+      if (e.event === 'Started') total = e.data.contentLength ?? 0;
+      if (e.event === 'Progress') {
+        done += e.data.chunkLength;
+        this.progress.set(total ? Math.round(done / total * 100) : null);
+      }
+    });
+    await relaunch();
+  }
+}
+```
+
+**UX rules:**
+- Check quietly on launch; if there's an update, show a small banner: "Version 1.3.0 is available. Update now / Later", with the release notes (`update.body`).
+- **Never update automatically mid-session.** On Windows the app closes while the installer runs. Save all teams to SQLite before calling `install()`.
+- Add **Help → Check for updates** and a "Check automatically" toggle in Settings.
+
+### 13.4 Releasing a new version
+
+1. Bump the version in `src-tauri/tauri.conf.json` (and `package.json`), following SemVer: `1.2.0 → 1.2.1` for fixes, `1.3.0` for features.
+2. Commit, then `git tag v1.3.0 && git push --tags`.
+3. Wait for the workflow, check the draft release, add notes, and click **Publish**.
+4. Everyone's app offers the update the next time they open it.
+
+### 13.5 Platform notes
+
+- **Installer:** build the **NSIS** setup `.exe` (`"targets": ["nsis"]`). It installs per user by default, so no admin prompt, and the updater uses the same installer.
+- **Updates:** `installMode: "passive"` shows a small progress window with no clicks needed; the app exits during install.
+- **WebView2:** Windows 10 and 11 already include it. Tauri's installer can download it if it's missing, so leave the default WebView2 install mode.
+- **Data location:** the SQLite database lives in the app data folder (`%APPDATA%\<app identifier>\`), so uninstalling and reinstalling keeps users' teams.
+- **Database safety:** each release runs any new SQLite migrations on first launch (section 8). Never ship a migration that deletes user tables, and test upgrades from the previous version before publishing.
+
+---
+
+## 14. Things to watch
+
+- **Smogon permission:** sets generated from usage stats are fine to use. Smogon's *written analysis sets* are copyrighted by Smogon and its contributors and need their permission. Build on usage stats first, ask Smogon (their forums have a programming section) before adding analysis sets, and credit Smogon in the app.
+- **No official Smogon API:** cache monthly; expect the data layout to change sometimes; keep the importer isolated so it's easy to fix.
+- **Small sample sizes:** low-usage Pokémon and niche formats give noisy numbers. Hide or flag suggestions under a minimum battle count.
+- **Name mapping:** Showdown, Smogon stats and PokéAPI name forms differently. Keep one mapping table in `core/`.
+- **Rust toolchain:** Tauri needs Rust plus the Microsoft C++ Build Tools on Windows; follow Tauri's Windows prerequisites.
+- **Stay portable:** avoid Windows-only code (hard-coded `C:\` paths, Windows-only Rust crates) so macOS and Linux can be added later without rewrites. Use Tauri's path APIs for file locations.
+- **Curated game data:** boss teams and level caps differ between versions (for example Emerald vs. Ruby/Sapphire). Store them per game, record the source for every file, and never guess. Wrong boss data would ruin a Nuzlocke run.
+- **Bulbapedia license:** Creative Commons BY-NC-SA. Fine for a free app with attribution; check the current terms, and credit it in the About screen.
+- **Scope:** three modes is a lot. Finish version 1 (Competitive + Normal run) before starting Nuzlocke.
+- **Credits:** PokéAPI, Pokémon Showdown (`@pkmn`, MIT), `@smogon/calc`, Smogon usage statistics, Bulbapedia (curated game data). Include the standard notice that Pokémon is a trademark of Nintendo, Game Freak and The Pokémon Company, and keep it non-commercial.
+
+---
+
+## 15. Later: macOS and Linux
+
+Version 1 is Windows-only to keep building, testing and releasing simple. When you're ready for more platforms:
+
+- **Release workflow:** turn the single job into a matrix (`windows-latest`, `macos-latest` for Apple Silicon and Intel, `ubuntu-22.04`), and install Tauri's Linux packages on Ubuntu. Tauri's GitHub Actions guide has the current version.
+- **Bundle targets:** add `dmg`/`app` for macOS and `appimage` for Linux. Tauri's updater docs only cover AppImage on Linux, so recommend that download.
+- **Signing:** macOS signing and notarization need the Apple Developer Program ($99/year). Unsigned Mac apps open after right-click → Open.
+- **Testing:** the UI runs in WebKit on macOS and WebKitGTK on Linux instead of WebView2, so check CSS and layout on each.
+- **Update test:** repeat the v1.0.0 → v1.0.1 update test on every new platform.
+
+---
+
+## 16. Stretch goals
+
+Ideas worth building once versions 1 and 2 are done. None of these block a release.
+
+### 16.1 Platinum Together support
+
+[Platinum Together](https://platinumtogether.com/) is a free fan project (open beta, Windows) that turns Pokémon Platinum into a shared Sinnoh for up to four trainers. Players need their own copy of Platinum. It's a natural fit: same platform (Windows), Platinum is already one of the first planned games, and Skim's PokeLab would be a companion tool, not part of the game.
+
+- **Game picker entry:** "Platinum Together", based on the Platinum data (Pokédex, routes, gyms, level caps).
+- **Overrides:** if it changes anything from regular Platinum (Pokémon availability, trainers, levels), store those differences as a small override file in `data/games/platinum-together/` on top of the Platinum data, with sources.
+- **Before building:** ask the Platinum Together team in their Discord how co-op works (shared encounters? battling together? trading?) and whether they're OK with the app naming their game. Their answer decides the group-run design below.
+- **Never** bundle, download or launch the game or any ROM from the app. Link to their site instead.
+
+### 16.2 ROM hacks
+
+Many Nuzlocke and challenge players use ROM hacks: fan-made versions of the official games with harder bosses, more Pokémon and modern mechanics. Skim's PokeLab supports them in **Normal run** and **Nuzlocke** modes as extra entries in the game picker, each with its own data. The app never includes, downloads or links to ROMs or patches; players get those themselves, and the app links only to each hack's official page or thread.
+
+#### Hacks to support
+
+Ranked by how often they appear in "best ROM hack" and "best hacks to Nuzlocke" lists, how much they use real Pokémon (which keeps data work small), and how good their community documentation is.
+
+**Wave 1: start here** (huge communities, real Pokémon, good documentation)
+
+| Hack | Base game | Made by | Why it's a priority | App notes |
+| --- | --- | --- | --- | --- |
+| **Renegade Platinum** | Platinum (DS) | Drayano | One of the best-known difficulty hacks; every Sinnoh-era Pokémon, tougher bosses | Shares a lot with vanilla Platinum and Platinum Together data |
+| **Pokémon Unbound** | FireRed (GBA) | Skeli | Widely called the best ROM hack ever made; new region, difficulty modes, postgame | **Boss levels scale to your team**, so level caps aren't fixed numbers (see below) |
+| **Radical Red** | FireRed (GBA) | Soupacell | Known for hard, competitive-style bosses and level caps; nearly every Pokémon from Gens 1–9; Megas | Stats and moves rebalanced, so it needs species and move overrides; Hardcore mode has different boss teams |
+
+**Wave 2** (popular challenge hacks with real Pokémon)
+
+| Hack | Base game | Notes |
+| --- | --- | --- |
+| Emerald Imperium | Emerald | Strict level caps; even the easy mode is hard; new Megas |
+| Emerald Seaglass | Emerald | Several difficulty modes; often recommended for a first ROM hack Nuzlocke |
+| Inclement Emerald | Emerald | A gentler take on Radical Red's ideas |
+| Run & Bun | Emerald | One of the hardest hacks to Nuzlocke |
+| Emerald Kaizo | Emerald | Classic extreme-difficulty hack |
+| Sacred Gold / Storm Silver | HeartGold / SoulSilver | Drayano's Johto difficulty hacks |
+| Blaze Black 2 / Volt White 2 Redux | Black 2 / White 2 | Drayano; trainer changes are documented in a community wiki. Gen 5 hacks can't enforce level caps in-game, so the app's caps are the player's guide |
+
+**Wave 3** (need custom data: new regions, Fakemon or new mechanics)
+
+| Hack | Base game | Notes |
+| --- | --- | --- |
+| Pokémon Gaia | FireRed | Long-running, very popular hack by Spherical Ice |
+| Pokémon Lazarus | Retro style | New Greek-inspired region; recent full release |
+| Pokémon Pisces | Emerald | A re-imagining of Hoenn |
+| Polished Crystal | Crystal | Updated stats and types |
+| Pokémon Crossroads | — | Several regions in one; still in beta |
+
+Add more over time based on what users ask for (for example through GitHub issues).
+
+#### What each hack needs
+
+Each hack gets a folder like the vanilla games, with a manifest and only the data that differs from its base game:
+
+```
+data/games/unbound/
+  manifest.json     # id, name, base game, hack version (e.g. "2.1.1.1"), author,
+                    # official page URL, difficulty modes, features, sources + credit
+  species.json      # changed or new Pokémon: stats, types, abilities (only differences)
+  moves.json        # changed or new moves
+  learnsets.json    # changed learnsets
+  encounters.json   # wild Pokémon by area
+  areas.json        # area order for Nuzlocke encounters
+  bosses.json       # boss teams, per difficulty mode
+  level-caps.json   # per difficulty mode, or a scaling rule
+```
+
+`manifest.json` flags what the app needs to handle:
+
+| Flag | Meaning | Example |
+| --- | --- | --- |
+| `difficultyModes` | Separate boss teams or caps per mode | Unbound, Radical Red (Hardcore), Seaglass |
+| `levelScaling` | Boss levels depend on the player's team, not fixed numbers | Unbound |
+| `levelCapsEnforced` | The hack enforces caps itself vs. players self-enforcing | Radical Red, Imperium vs. Gen 5 hacks |
+| `customSpecies` | Has new species or forms that need sprites and full data | Wave 3 hacks |
+| `modernMechanics` | Uses newer-gen mechanics (Fairy type, physical/special split, Megas) on an old base | Radical Red, Unbound |
+
+#### How the app uses it
+
+- **Game picker:** a "ROM hacks" group under the official games, each showing its base game, version and difficulty mode (chosen when creating the run).
+- **Overrides:** the app loads the base game's data, then applies the hack's override files. The helper, type chart and damage calc all use the result.
+- **Damage calc:** `@smogon/calc` takes per-Pokémon overrides (base stats, types), so rebalanced species work. Pick the calc generation from the hack's mechanics, not its base game.
+- **Level scaling (Unbound):** instead of a fixed cap, show the rule ("bosses match your highest-level Pokémon") and calculate boss levels from the player's current team.
+- **Version tracking:** hacks update often. Each run stores the hack version it was started on, and the app warns if the bundled data is for a different version.
+- **Sprites:** hacks with new species need their own sprites. Only use art the hack's authors allow, with credit; otherwise show a placeholder.
+
+#### Data sources and permission
+
+- Most hacks have community documentation: trainer docs, level-cap lists and encounter tables, often in Google Sheets, a wiki, or the hack's Discord. These are written by community members, so **ask the authors before using their data**, credit them by name in the app, and link back.
+- Record the source and hack version in every file. Never guess boss teams.
+- Link only to each hack's official page or thread. **Never link to ROM or patch download sites.**
+- A **"Report a data mistake"** link per game (GitHub issue template) lets players help keep data accurate.
+
+#### Milestones
+
+- [ ] Override system: base game data + hack override files, with tests
+- [ ] `manifest.json` schema and validation; "ROM hacks" group in the game picker
+- [ ] Wave 1: Renegade Platinum (closest to vanilla Platinum, so a good first test), then Unbound (level scaling), then Radical Red (rebalanced stats)
+- [ ] Ask each hack's documentation authors for permission before shipping their data
+- [ ] Wave 2, then Wave 3 based on demand
+
+### 16.3 Group runs (2–4 players)
+
+Planning for a whole group of friends instead of one player. Built for Platinum Together, but works for any game people play side by side.
+
+- **A group** has 2–4 trainers, each with their own team (Normal run) or run (Nuzlocke).
+- **Group view:**
+  - Coverage across all teams: "Nobody in the group has a Fire type for Gardenia."
+  - Optional "no duplicates across the group" rule, so friends don't all use the same Pokémon.
+  - Group boss prep: suggests which trainer's Pokémon handle the next gym best.
+- **Group Nuzlocke:** Soul Link extended to up to 4 players: encounters on the same route are linked, and if one dies, the linked ones die too.
+- **Group team sheet:** all trainers' teams on one sheet, for posting in Discord.
+- **Sharing without a server:** export the group or run as a share code or file; friends import it and merge updates. Live sync waits for the optional accounts/database idea.
+
+Database additions (as a new migration):
+
+```sql
+CREATE TABLE groups (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, game TEXT NOT NULL,
+  rules TEXT NOT NULL,          -- JSON: {"noDuplicates":true,"soulLink":true,...}
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE TABLE group_members (
+  group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  trainer_name TEXT NOT NULL,
+  team_id TEXT REFERENCES teams(id),    -- Normal run
+  run_id TEXT REFERENCES runs(id),      -- Nuzlocke
+  is_me INTEGER NOT NULL DEFAULT 0,     -- the local player
+  PRIMARY KEY (group_id, trainer_name)
+);
+CREATE TABLE soul_links (               -- linked encounters across a group's runs
+  group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  area TEXT NOT NULL,
+  links TEXT NOT NULL,                  -- JSON: {trainer_name: run_pokemon_id}
+  PRIMARY KEY (group_id, area)
+);
+```
+
+### 16.4 Save file import
+
+Read the player's own save file (for example a Platinum `.sav`) and import their party and box into a team or Nuzlocke run, so they don't have to enter Pokémon by hand.
+
+- Gen 4 save formats are well documented by the Pokémon save-editing community (the same groundwork tools like PKHeX build on).
+- **Read-only:** never modify save files.
+- Only the user's own files, opened with the Save As / Open dialog. The app never deals with ROMs.
+- Start with one generation (Gen 4, matching Platinum) and add more later.
+
+### 16.5 Other ideas
+
+- Randomizer support (randomized encounters and trainers can't be pre-loaded, so this would need manual entry or save file import).
+- Optional accounts and cloud sync for teams and group runs (the "someday database" idea).
+- macOS and Linux builds (section 15).
+

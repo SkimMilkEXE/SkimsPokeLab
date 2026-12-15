@@ -460,7 +460,11 @@ Builder and helpers grow together, so there's something usable at every step. **
   - Print uses `window.print()` with an `@media print` stylesheet that hides the app chrome. Save as image uses `html-to-image` (PNG at 2x) and `FileService`, which now also writes binary files (`fs:allow-write-file`). Copy buttons use the browser clipboard, so the `clipboard-manager` plugin isn't needed.
 
 **3. Competitive: formats and analysis**
-- [ ] `@pkmn/sim`: format picker, Showdown move pools, legality on the Team and Editor screens
+- [x] `@pkmn/sim`: format picker, Showdown move pools, legality on the Team and Editor screens
+  - `app-format-select` lists every format you build a team for (random battles left out), grouped by generation from the format's mod, on New team, Import and the Team screen. A saved id Showdown no longer has (like `gen9vgc2025regh` after Reg I) stays selectable, marked "not in Showdown", and the Team screen says legality can't be checked until another format is picked.
+  - Legality comes from Showdown's `TeamValidator` after every edit. The Team screen shows "✓ Legal for …" or every problem, plus a count on each card; the Editor shows that Pokémon's problems. `core/legality.ts` (tested) matches each message to the Pokémon it names.
+  - Competitive move pools add moves from older games that the format's validator accepts (`checkCanLearn`), labelled "Older game" (Gen 9 National Dex Garchomp: 30; Gen 9 OU: none, since those moves can't transfer).
+  - Not yet: the Pokédex picker doesn't filter by format legality (checking ~1,300 Pokémon needs a faster rule-table check).
 - [ ] Analysis: type matchup grid, attack coverage, speed order
 - [ ] Random team, Auto-build (simple rules version, like the prototype)
 

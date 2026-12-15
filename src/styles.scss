@@ -105,3 +105,10 @@ button {
     animation: none !important;
   }
 }
+
+// printing (the team sheet) uses plain white paper
+@media print {
+  body {
+    background: #fff;
+  }
+}

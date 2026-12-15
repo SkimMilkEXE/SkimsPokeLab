@@ -110,4 +110,13 @@ export class ShowdownService {
       move: (name) => (dex.moves.get(name).exists ? dex.moves.get(name).name : null),
     };
   }
+
+  // each known move's type (lowercase), for the colored chips on the team sheet
+  async moveTypes(names: string[], gen: number): Promise<Map<string, string>> {
+    const dex = await this.dex(gen);
+    return new Map(names.flatMap((name) => {
+      const move = dex.moves.get(name);
+      return move.exists ? [[name, move.type.toLowerCase()] as const] : [];
+    }));
+  }
 }

@@ -1,0 +1,173 @@
+<main class="page">
+  <a class="back" [routerLink]="['/team', teamId]">Back to team</a>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="muted">Loading team…</p>
+    }
+    @case ('missing') {
+      <div class="missing">
+        <h1>Team not found</h1>
+        <p class="muted">It may have been deleted. Go back to <a routerLink="/">My teams</a> to pick another one.</p>
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+      </div>
+    }
+    @case ('ready') {
+      @if (team(); as team) {
+        <div class="toolbar">
+          <div class="tabs" role="tablist" aria-label="Sheet layout">
+            @for (l of layouts; track l.layout) {
+              <button
+                type="button"
+                role="tab"
+                class="tab"
+                [attr.aria-selected]="layout() === l.layout"
+                (click)="layout.set(l.layout); status.set('')"
+              >
+                {{ l.label }}
+              </button>
+            }
+          </div>
+          <div class="actions">
+            @if (layout() === 'showdown') {
+              <button type="button" class="primary" (click)="copyShowdown()">Copy Showdown</button>
+            } @else {
+              <button type="button" class="quiet" (click)="print()">Print / Save as PDF</button>
+              <button type="button" class="quiet" (click)="saveImage()">Save as image</button>
+              <button type="button" class="quiet" (click)="copyShowdown()">Copy Showdown</button>
+              <button type="button" class="primary" (click)="copySheet()">Copy team sheet</button>
+            }
+          </div>
+        </div>
+
+        <p class="status muted" role="status">{{ status() }}</p>
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        @if (layout() === 'showdown') {
+          <pre class="showdown" aria-label="Team as Showdown text">{{ showdownText() }}</pre>
+        } @else {
+          <article #sheet class="sheet" [attr.data-mode]="team.mode" aria-label="Team sheet">
+            <header class="sheet-head">
+              <input
+                #nameInput
+                class="team-name"
+                aria-label="Team name"
+                [value]="team.name"
+                (change)="rename(nameInput)"
+                (keydown.enter)="nameInput.blur()"
+              />
+              <div class="sheet-meta">
+                <label>
+                  <span>Trainer</span>
+                  <input
+                    #trainerInput
+                    placeholder="Your name"
+                    [value]="trainer()"
+                    (change)="setTrainer(trainerInput.value)"
+                    (keydown.enter)="trainerInput.blur()"
+                  />
+                </label>
+                <label>
+                  <span>{{ team.mode === 'competitive' ? 'Format' : 'Game' }}</span>
+                  <input
+                    #labelInput
+                    [placeholder]="team.mode === 'competitive' ? 'Format' : 'Game'"
+                    [value]="label()"
+                    (change)="setLabel(labelInput)"
+                    (keydown.enter)="labelInput.blur()"
+                  />
+                </label>
+                <span class="layout-name">{{ layout() === 'open' ? 'Open team sheet' : 'Full sheet' }}</span>
+              </div>
+            </header>
+
+            @if (!cards().length) {
+              <p class="muted empty">This team has no Pokémon yet. Add some on the team screen first.</p>
+            }
+
+            <ol class="mons">
+              @for (card of cards(); track card.member.slot) {
+                @let m = card.member;
+                <li class="mon">
+                  <div class="mon-head">
+                    <app-sprite [index]="card.entry?.sprite ?? null" [label]="m.species" [size]="64" />
+                    <div>
+                      <h2 class="mon-name">{{ m.nickname || m.species }}</h2>
+                      @if (m.nickname) {
+                        <span class="muted small">{{ m.species }}</span>
+                      }
+                      <span class="types">
+                        @for (t of card.entry?.types ?? []; track t) {
+                          <app-type-chip [type]="t" />
+                        }
+                      </span>
+                    </div>
+                  </div>
+
+                  <dl class="facts">
+                    <dt>Level</dt>
+                    <dd>{{ m.level }}</dd>
+                    <dt>Ability</dt>
+                    <dd>{{ m.ability ?? '—' }}</dd>
+                    <dt>Item</dt>
+                    <dd>{{ m.item ?? '—' }}</dd>
+                    @if (m.teraType) {
+                      <dt>Tera</dt>
+                      <dd>{{ m.teraType }}</dd>
+                    }
+                    @if (fields().nature) {
+                      <dt>Nature</dt>
+                      <dd>{{ m.nature ?? '—' }}</dd>
+                    }
+                    @if (fields().spread) {
+                      <dt>EVs</dt>
+                      <dd>{{ formatEvs(m.evs) || 'None' }}</dd>
+                    }
+                  </dl>
+
+                  <ul class="moves" aria-label="Moves">
+                    @for (move of m.moves; track move) {
+                      <li>
+                        <span>{{ move }}</span>
+                        @if (moveTypes().get(move); as type) {
+                          <app-type-chip [type]="type" />
+                        }
+                      </li>
+                    } @empty {
+                      <li class="muted">No moves</li>
+                    }
+                  </ul>
+
+                  @if (fields().spread && card.stats; as stats) {
+                    <table class="stats">
+                      <caption class="visually-hidden">Stats, with IVs below 31 shown in brackets</caption>
+                      <tr>
+                        @for (s of statKeys; track s) {
+                          <th scope="col">{{ statLabels[s] }}</th>
+                        }
+                      </tr>
+                      <tr>
+                        @for (s of statKeys; track s) {
+                          <td>
+                            {{ stats[s] }}
+                            @if (m.ivs[s] !== 31) {
+                              <span class="iv">({{ m.ivs[s] }})</span>
+                            }
+                          </td>
+                        }
+                      </tr>
+                    </table>
+                  }
+                </li>
+              }
+            </ol>
+          </article>
+        }
+      }
+    }
+  }
+</main>

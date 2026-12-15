@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/teams/teams-page').then((m) => m.TeamsPage), title: "Skim's PokeLab" },
   { path: 'team/:id', loadComponent: () => import('./pages/team/team-page').then((m) => m.TeamPage), title: "Team - Skim's PokeLab" },
+  { path: 'team/:id/sheet', loadComponent: () => import('./pages/sheet/sheet-page').then((m) => m.SheetPage), title: "Team sheet - Skim's PokeLab" },
   { path: 'team/:id/member/:slot', loadComponent: () => import('./pages/editor/editor-page').then((m) => m.EditorPage), title: "Editor - Skim's PokeLab" },
   { path: '**', redirectTo: '' },
 ];

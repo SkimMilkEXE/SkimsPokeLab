@@ -445,7 +445,9 @@ Builder and helpers grow together, so there's something usable at every step. **
 - [x] Team screen with six cards; Pokédex with filters
   - Members store Showdown names. `build-data.mjs` matches every PokéAPI entry to `@pkmn/sim`'s Pokédex (by id, base form, then identical stats and types) and stores it as `showdown` in `pokemon.json`. 17 entries Showdown doesn't list (Minior colors, Koraidon/Miraidon ride modes, Power Construct Zygarde) have no Showdown name and can't be picked.
   - The picker filters by search, type, generation and form kind, and sorts by number, total, Speed or name. Normal run teams see their game's Pokédex plus that region's regional forms; other per-game forms (Rotom appliances) wait for per-game form data. Format legality, tier and usage come with milestones 3 and 4.
-- [ ] Editor: moves picker, ability, nature, item, EVs/IVs with limits and presets, live stats; advanced fields hidden outside Competitive
+- [x] Editor: moves picker, ability, nature, item, EVs/IVs with limits and presets, live stats; advanced fields hidden outside Competitive
+  - Move pools, abilities and items come from `@pkmn/sim`, lazy-loaded by `ShowdownService` (its own chunk, so the app still opens fast). The generation comes from the format (`gen9ou`) or the run's game. Normal run teams use Showdown's learnsets for that generation, which list how each move is learned but not which game of the generation; transfer-only moves and per-game TM lists wait for milestone 3.
+  - Stat formulas, natures, EV/IV limits (252 per stat, 510 total) and presets live in `core/stats.ts` with tests against known numbers. Tera type shows only for Gen 9 Competitive teams. Mistyped items are refused with a message instead of saved.
 - [ ] Showdown import/export; backup/restore
 - [ ] Team sheet view: open / full / Showdown text layouts, print to PDF, save as PNG, copy buttons
 

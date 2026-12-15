@@ -54,6 +54,7 @@
                 <span>Show advanced</span>
               </label>
             }
+            <a class="button-link" [routerLink]="['/team', team.id, 'sheet']">Team sheet</a>
             <button type="button" class="quiet" (click)="saveFile()">Save as file</button>
             <button type="button" class="quiet export-toggle" [attr.aria-expanded]="showExport()" (click)="toggleExport()">
               {{ showExport() ? 'Hide Showdown text' : 'Showdown text' }}

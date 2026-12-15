@@ -158,7 +158,8 @@
             <p>
               @if (importedId(); as id) {
                 The team was imported with some changes.
-                <a [routerLink]="['/team', id]">Open the team</a>
+                <a [routerLink]="['/team', id]">Open the team</a> or
+                <a [routerLink]="['/team', id, 'sheet']">see its team sheet</a>
               } @else {
                 Nothing was imported.
               }
@@ -223,6 +224,7 @@
                     <button type="button" class="danger" (click)="confirmDelete(team)">Delete</button>
                     <button type="button" class="quiet" (click)="confirmDeleteId.set(null)">Keep</button>
                   } @else {
+                    <a class="sheet-link" [routerLink]="['/team', team.id, 'sheet']">Sheet</a>
                     <button type="button" class="quiet" (click)="startRename(team)">Rename</button>
                     <button type="button" class="quiet" (click)="duplicate(team)">Duplicate</button>
                     <select #folderSelect class="move" aria-label="Folder" (change)="moveToFolder(team, folderSelect.value)">

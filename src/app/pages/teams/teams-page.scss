@@ -299,7 +299,7 @@
 
 .team-row {
   display: grid;
-  grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr) 21rem; // fixed actions width keeps racks aligned
+  grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr) 24.5rem; // fixed actions width keeps racks aligned
   align-items: center;
   gap: 1rem;
   padding: 0.55rem 0.25rem;
@@ -370,6 +370,20 @@
 
 .rename {
   min-width: 0;
+}
+
+// a link that looks like the quiet buttons beside it
+.sheet-link {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--ink);
+  font: 600 0.875rem var(--font-label);
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--line);
+  }
 }
 
 .confirm-text {

@@ -150,7 +150,7 @@ export class TeamsPage implements OnInit {
       if (!members.length) return; // nothing worth saving; the problems say why
       await this.repo.saveTeam({ ...team, members });
       if (!problems.length) {
-        await this.router.navigate(['/team', team.id]);
+        await this.router.navigate(['/team', team.id, 'sheet']); // the plan opens the sheet right after an import
         return;
       }
       this.importedId.set(team.id);

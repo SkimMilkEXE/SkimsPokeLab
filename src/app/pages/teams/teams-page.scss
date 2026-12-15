@@ -189,6 +189,43 @@
   gap: 0.5rem;
 }
 
+// ---------- showdown import ----------
+
+.paste {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 45rem;
+  margin-bottom: 1.25rem;
+
+  textarea {
+    font: 0.875rem/1.5 Consolas, 'Cascadia Mono', monospace; // showdown text is column-shaped
+    resize: vertical;
+  }
+
+  small {
+    color: var(--ink-muted);
+  }
+}
+
+.import-problems {
+  max-width: 45rem;
+  margin-bottom: 1.25rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--danger);
+  background: var(--specimen);
+
+  p {
+    margin: 0 0 0.4rem;
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+}
+
 // ---------- team list ----------
 
 [data-mode='competitive'] {

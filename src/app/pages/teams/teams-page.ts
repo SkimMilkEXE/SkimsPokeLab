@@ -1,13 +1,16 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Folder, Team, TeamMember, TeamMode } from '../../core/models';
+import { toID } from '../../core/names';
+import { parseShowdown, toMembers } from '../../core/showdown-text';
 import {
-  createTeam, duplicateTeam, filterTeams, GameVersion, groupTeams, MODES, playthroughGames,
+  createTeam, duplicateTeam, filterTeams, GameVersion, groupTeams, MODES, playthroughGames, teamGeneration,
 } from '../../core/team-list';
 import { TeamRepository } from '../../data/team-repository';
 import { GameDataService } from '../../services/game-data.service';
+import { ShowdownService } from '../../services/showdown.service';
 
 const SLOTS = [0, 1, 2, 3, 4, 5];
 
@@ -21,6 +24,8 @@ const SLOTS = [0, 1, 2, 3, 4, 5];
 export class TeamsPage implements OnInit {
   private readonly repo = inject(TeamRepository);
   private readonly gameData = inject(GameDataService);
+  private readonly showdown = inject(ShowdownService);
+  private readonly router = inject(Router);
 
   protected readonly modes = MODES;
   protected readonly slots = SLOTS;
@@ -44,6 +49,15 @@ export class TeamsPage implements OnInit {
   protected readonly draftName = signal('');
   protected readonly draftFormat = signal('');
   protected readonly draftGame = signal('');
+
+  // showdown import panel. problems stay on screen after a partial import, with a link to the new team
+  protected readonly importing = signal(false);
+  protected readonly importName = signal('');
+  protected readonly importFormat = signal('gen9ou');
+  protected readonly importText = signal('');
+  protected readonly importBusy = signal(false);
+  protected readonly importProblems = signal<string[]>([]);
+  protected readonly importedId = signal<string | null>(null);
 
   // new folder input
   protected readonly addingFolder = signal(false);
@@ -89,7 +103,54 @@ export class TeamsPage implements OnInit {
     this.draftName.set('');
     this.draftFormat.set('');
     this.draftGame.set('');
+    this.importing.set(false);
     this.creating.set(true);
+  }
+
+  // ---------- showdown import ----------
+
+  protected openImport(): void {
+    this.importText.set('');
+    this.importName.set('');
+    this.importProblems.set([]);
+    this.importedId.set(null);
+    this.creating.set(false);
+    this.importing.set(true);
+  }
+
+  // showdown text always becomes a competitive team; it can be copied to another mode later
+  protected async importTeam(): Promise<void> {
+    const sets = parseShowdown(this.importText());
+    this.importedId.set(null);
+    if (!sets.length) {
+      this.importProblems.set(['No Pokémon were found. Paste a team exported from Showdown, one Pokémon per paragraph.']);
+      return;
+    }
+    this.importBusy.set(true);
+    await this.run('The team could not be imported.', async () => {
+      const team = createTeam({
+        id: crypto.randomUUID(),
+        name: this.importName() || 'Imported team',
+        mode: 'competitive',
+        format: this.importFormat(),
+        game: null,
+        folderId: this.folderId(),
+        now: Date.now(),
+      });
+      const known = new Set((await this.gameData.getPokemon()).flatMap((p) => (p.showdown ? [toID(p.showdown)] : [])));
+      const lookup = await this.showdown.nameLookup(teamGeneration(team, []), known);
+      const { members, problems } = toMembers(sets, lookup);
+      this.importProblems.set(problems);
+      if (!members.length) return; // nothing worth saving; the problems say why
+      await this.repo.saveTeam({ ...team, members });
+      if (!problems.length) {
+        await this.router.navigate(['/team', team.id]);
+        return;
+      }
+      this.importedId.set(team.id);
+      await this.refresh();
+    });
+    this.importBusy.set(false);
   }
 
   protected async saveNewTeam(): Promise<void> {

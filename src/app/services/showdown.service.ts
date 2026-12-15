@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import type { ID } from '@pkmn/sim'; // type only, so the package still loads lazily
 import { learnLabels, newestGenWithData } from '../core/learnsets';
 import { toID } from '../core/names';
+import { NameLookup } from '../core/showdown-text';
 
 export interface MoveOption {
   id: string;
@@ -90,5 +91,23 @@ export class ShowdownService {
       .filter((item) => !item.isNonstandard)
       .map((item) => ({ name: item.name, desc: item.shortDesc || item.desc }))
       .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  // checks imported names against the generation's data. species must also be in the bundled dex (`known`, by id)
+  // so they have sprites; items skip anything showdown marks nonstandard, the same list the editor offers
+  async nameLookup(gen: number, known: Set<string>): Promise<NameLookup> {
+    const dex = await this.dex(gen);
+    return {
+      species: (name) => {
+        const species = dex.species.get(name);
+        return species.exists && known.has(toID(species.name)) ? species.name : null;
+      },
+      ability: (name) => (dex.abilities.get(name).exists ? dex.abilities.get(name).name : null),
+      item: (name) => {
+        const item = dex.items.get(name);
+        return item.exists && !item.isNonstandard ? item.name : null;
+      },
+      move: (name) => (dex.moves.get(name).exists ? dex.moves.get(name).name : null),
+    };
   }
 }

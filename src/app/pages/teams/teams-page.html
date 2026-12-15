@@ -44,6 +44,7 @@
       @if (currentFolder(); as folder) {
         <button type="button" class="quiet" (click)="deleteFolder(folder)">Delete folder</button>
       }
+      <button type="button" class="quiet" (click)="openImport()" [disabled]="importing()">Import</button>
       <button type="button" class="primary" (click)="openNewTeam()" [disabled]="creating()">New team</button>
     </header>
 
@@ -109,6 +110,60 @@
       </section>
     }
 
+    @if (importing()) {
+      <section class="new-team" aria-labelledby="import-title">
+        <h2 id="import-title">Import from Showdown</h2>
+
+        <div class="fields">
+          <label>
+            <span>Name</span>
+            <input [(ngModel)]="importName" placeholder="Imported team" />
+          </label>
+          <label>
+            <span>Showdown format</span>
+            <input [(ngModel)]="importFormat" placeholder="gen9ou" spellcheck="false" />
+            <small>Names are checked against this format's generation.</small>
+          </label>
+        </div>
+
+        <label class="paste">
+          <span>Team text</span>
+          <textarea
+            [(ngModel)]="importText"
+            rows="12"
+            spellcheck="false"
+            placeholder="Garchomp @ Choice Scarf&#10;Ability: Rough Skin&#10;EVs: 252 Atk / 4 SpD / 252 Spe&#10;Jolly Nature&#10;- Earthquake"
+          ></textarea>
+          <small>In Showdown's teambuilder, open the team and choose Import/Export, then copy the text.</small>
+        </label>
+
+        @if (importProblems().length) {
+          <div class="import-problems" role="status">
+            <p>
+              @if (importedId(); as id) {
+                The team was imported with some changes.
+                <a [routerLink]="['/team', id]">Open the team</a>
+              } @else {
+                Nothing was imported.
+              }
+            </p>
+            <ul>
+              @for (problem of importProblems(); track $index) {
+                <li>{{ problem }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <div class="form-actions">
+          <button type="button" class="primary" (click)="importTeam()" [disabled]="importBusy() || !importText().trim()">
+            {{ importBusy() ? 'Importing…' : 'Import team' }}
+          </button>
+          <button type="button" class="quiet" (click)="importing.set(false)">{{ importedId() ? 'Done' : 'Cancel' }}</button>
+        </div>
+      </section>
+    }
+
     @for (modeGroup of visible(); track modeGroup.mode.mode) {
       <section class="mode-section" [attr.data-mode]="modeGroup.mode.mode">
         <h2 class="mode-heading">{{ modeGroup.mode.label }}</h2>
@@ -169,7 +224,7 @@
         }
       </section>
     } @empty {
-      @if (!creating()) {
+      @if (!creating() && !importing()) {
         <div class="empty-state">
           @if (teams().length === 0) {
             <h2>No teams yet</h2>

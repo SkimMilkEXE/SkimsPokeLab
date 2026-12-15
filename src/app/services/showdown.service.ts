@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { ID, PokemonSet } from '@pkmn/sim'; // types only, so the package still loads lazily
+import { chartFromShowdown, TypeChart } from '../core/analysis';
 import { learnLabels, newestGenWithData } from '../core/learnsets';
 import { validatorName } from '../core/legality';
 import { TeamMember } from '../core/models';
@@ -167,12 +168,18 @@ export class ShowdownService {
     };
   }
 
-  // each known move's type (lowercase), for the colored chips on the team sheet
-  async moveTypes(names: string[], gen: number): Promise<Map<string, string>> {
+  // each known move's type (lowercase) and category, for move chips and attack coverage
+  async moveInfo(names: string[], gen: number): Promise<Map<string, { type: string; category: MoveOption['category'] }>> {
     const dex = await this.dex(gen);
     return new Map(names.flatMap((name) => {
       const move = dex.moves.get(name);
-      return move.exists ? [[name, move.type.toLowerCase()] as const] : [];
+      return move.exists ? [[name, { type: move.type.toLowerCase(), category: move.category }] as const] : [];
     }));
+  }
+
+  // the generation's type chart, from showdown's own data
+  async typeChart(gen: number): Promise<TypeChart> {
+    const dex = await this.dex(gen);
+    return chartFromShowdown(dex.types.all().filter((t) => !t.isNonstandard));
   }
 }

@@ -133,8 +133,8 @@
                     @for (move of m.moves; track move) {
                       <li>
                         <span>{{ move }}</span>
-                        @if (moveTypes().get(move); as type) {
-                          <app-type-chip [type]="type" />
+                        @if (moveTypes().get(move); as info) {
+                          <app-type-chip [type]="info.type" />
                         }
                       </li>
                     } @empty {

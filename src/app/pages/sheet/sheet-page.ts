@@ -53,7 +53,7 @@ export class SheetPage implements OnInit {
   protected readonly status = signal(''); // result of the last copy or save
   private readonly pokemon = signal<DexPokemon[]>([]);
   private readonly games = signal<GameVersion[]>([]);
-  protected readonly moveTypes = signal(new Map<string, string>());
+  protected readonly moveTypes = signal(new Map<string, { type: string }>());
 
   protected readonly layout = signal<SheetLayout>('full');
   private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
@@ -113,7 +113,7 @@ export class SheetPage implements OnInit {
     // move colors are a nice-to-have; the sheet still works without them
     try {
       const moves = [...new Set(team.members.flatMap((m) => m.moves))];
-      this.moveTypes.set(await this.showdown.moveTypes(moves, teamGeneration(team, this.games())));
+      this.moveTypes.set(await this.showdown.moveInfo(moves, teamGeneration(team, this.games())));
     } catch (err) {
       console.error(err);
     }

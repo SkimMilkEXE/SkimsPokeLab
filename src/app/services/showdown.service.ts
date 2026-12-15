@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
-import type { ID } from '@pkmn/sim'; // type only, so the package still loads lazily
+import type { ID, PokemonSet } from '@pkmn/sim'; // types only, so the package still loads lazily
 import { learnLabels, newestGenWithData } from '../core/learnsets';
+import { validatorName } from '../core/legality';
+import { TeamMember } from '../core/models';
 import { toID } from '../core/names';
 import { NameLookup } from '../core/showdown-text';
 
@@ -28,6 +30,12 @@ export interface ItemOption {
   desc: string;
 }
 
+export interface FormatOption {
+  id: string;
+  name: string; // "[Gen 9] OU"
+  gen: number;
+}
+
 type Sim = typeof import('@pkmn/sim');
 
 // the only place that touches @pkmn/sim. it's several MB, so it loads on first use instead of at startup
@@ -35,16 +43,60 @@ type Sim = typeof import('@pkmn/sim');
 export class ShowdownService {
   private sim?: Promise<Sim>;
 
-  private async dex(gen: number) {
+  private load(): Promise<Sim> {
     this.sim ??= import('@pkmn/sim');
-    return (await this.sim).Dex.forGen(gen);
+    return this.sim;
+  }
+
+  private async dex(gen: number) {
+    return (await this.load()).Dex.forGen(gen);
+  }
+
+  // a validator for a format showdown knows, or null for a typo or a retired format
+  private async validator(format: string | null) {
+    if (!format) return null;
+    const sim = await this.load();
+    const found = sim.Dex.formats.get(format);
+    return found.exists && found.effectType === 'Format' ? sim.TeamValidator.get(found.id) : null;
+  }
+
+  // every format you can build a team for, in showdown's order (newest first). random battles bring their own teams
+  async formats(): Promise<FormatOption[]> {
+    const sim = await this.load();
+    return sim.Dex.formats
+      .all()
+      .filter((f) => f.effectType === 'Format' && !f.team)
+      .map((f) => ({ id: f.id, name: f.name, gen: Number(/^gen(\d+)/.exec(f.mod)?.[1]) || 0 })); // format.gen isn't filled in, the mod ('gen9', 'gen8bdsp') says
+  }
+
+  // showdown's own legality check, with the format's display name ("[Gen 9] OU").
+  // null when the format doesn't exist in this version of showdown
+  async validate(format: string | null, members: TeamMember[]): Promise<{ format: string; problems: string[] } | null> {
+    const validator = await this.validator(format);
+    if (!validator) return null;
+    if (!members.length) return { format: validator.format.name, problems: [] };
+    const sets: PokemonSet[] = members.map((m) => ({
+      name: validatorName(m),
+      species: m.species,
+      item: m.item ?? '',
+      ability: m.ability ?? '',
+      moves: m.moves,
+      nature: m.nature ?? '',
+      gender: '',
+      evs: m.evs,
+      ivs: m.ivs,
+      level: m.level,
+      teraType: m.teraType ?? undefined,
+    }));
+    return { format: validator.format.name, problems: validator.validateTeam(sets) ?? [] };
   }
 
   // moves the species (and its pre-evolutions) learns in `gen`. a pokemon missing from that generation's
   // games falls back to the newest generation that has data, and `gen` in the result says which one was used.
-  // shortcut: moves only legal by transfer from older games aren't listed, the format validator (milestone 3) covers those
-  async movePool(species: string, gen: number): Promise<{ moves: MoveOption[]; gen: number | null }> {
+  // with a known competitive format, moves from older games are added when the validator says they transfer
+  async movePool(species: string, gen: number, format: string | null = null): Promise<{ moves: MoveOption[]; gen: number | null }> {
     const dex = await this.dex(gen);
+    const validator = await this.validator(format);
     const codes = new Map<string, string[]>();
     for (const part of dex.species.getFullLearnset(toID(species) as ID)) {
       for (const [move, sources] of Object.entries(part.learnset ?? {})) {
@@ -58,7 +110,11 @@ export class ShowdownService {
     for (const [id, sources] of codes) {
       const { labels, level } = learnLabels(sources, usedGen);
       const move = dex.moves.get(id);
-      if (!labels.length || !move.exists) continue;
+      if (!move.exists) continue;
+      if (!labels.length) {
+        if (!validator || validator.checkCanLearn(validator.dex.moves.get(id), validator.dex.species.get(species))) continue;
+        labels.push('Older game');
+      }
       moves.push({
         id,
         name: move.name,

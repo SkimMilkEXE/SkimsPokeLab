@@ -99,8 +99,8 @@
           @if (draftMode() === 'competitive') {
             <label>
               <span>Showdown format</span>
-              <input [(ngModel)]="draftFormat" placeholder="gen9ou" spellcheck="false" />
-              <small>Type a Showdown format id for now. A format list with legality checks comes later.</small>
+              <app-format-select [(value)]="draftFormat" />
+              <small>The team is checked against this format's rules.</small>
             </label>
           } @else {
             <label>
@@ -137,7 +137,7 @@
           </label>
           <label>
             <span>Showdown format</span>
-            <input [(ngModel)]="importFormat" placeholder="gen9ou" spellcheck="false" />
+            <app-format-select [(value)]="importFormat" />
             <small>Names are checked against this format's generation.</small>
           </label>
         </div>

@@ -13,6 +13,7 @@ import { TeamRepository } from '../../data/team-repository';
 import { FileFilter, FileService } from '../../services/file.service';
 import { GameDataService } from '../../services/game-data.service';
 import { ShowdownService } from '../../services/showdown.service';
+import { FormatSelect } from '../../shared/format-select/format-select';
 
 const SLOTS = [0, 1, 2, 3, 4, 5];
 const BACKUP_FILES: FileFilter[] = [{ name: 'Showdown backup', extensions: ['txt'] }];
@@ -20,7 +21,7 @@ const OPEN_FILES: FileFilter[] = [{ name: 'Teams and backups', extensions: ['tea
 
 @Component({
   selector: 'app-teams-page',
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, RouterLink, FormatSelect],
   templateUrl: './teams-page.html',
   styleUrl: './teams-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,7 +110,7 @@ export class TeamsPage implements OnInit {
 
   protected openNewTeam(): void {
     this.draftName.set('');
-    this.draftFormat.set('');
+    this.draftFormat.set('gen9ou'); // showdown's most played format
     this.draftGame.set('');
     this.importing.set(false);
     this.creating.set(true);

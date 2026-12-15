@@ -465,7 +465,10 @@ Builder and helpers grow together, so there's something usable at every step. **
   - Legality comes from Showdown's `TeamValidator` after every edit. The Team screen shows "✓ Legal for …" or every problem, plus a count on each card; the Editor shows that Pokémon's problems. `core/legality.ts` (tested) matches each message to the Pokémon it names.
   - Competitive move pools add moves from older games that the format's validator accepts (`checkCanLearn`), labelled "Older game" (Gen 9 National Dex Garchomp: 30; Gen 9 OU: none, since those moves can't transfer).
   - Not yet: the Pokédex picker doesn't filter by format legality (checking ~1,300 Pokémon needs a faster rule-table check).
-- [ ] Analysis: type matchup grid, attack coverage, speed order
+- [x] Analysis: type matchup grid, attack coverage, speed order
+  - Route `team/:id/analysis`, linked from the Team screen, for every mode. The type chart is built from `@pkmn/sim`'s type data for the team's generation (`chartFromShowdown`), so Gen 1's 15 types and quirks, pre-Fairy charts and Steel's old resistances come out right without a hand-typed table. `core/analysis.ts` holds the maths, tested against Showdown's chart.
+  - The matchup grid counts abilities that change type damage (Levitate, Flash Fire, Thick Fat, the absorb abilities; Lightning Rod and Storm Drain only from Gen 5; no abilities before Gen 3) and marks types three or more members are weak to. Coverage counts damaging moves only; Speed order uses final Speed before items and boosts.
+  - Not yet: Patch the gaps (needs usage data, milestone 4), Tera types, and moves with special type rules (Freeze-Dry, Flying Press, Scrappy).
 - [ ] Random team, Auto-build (simple rules version, like the prototype)
 
 **4. Competitive: usage data + first helper features**

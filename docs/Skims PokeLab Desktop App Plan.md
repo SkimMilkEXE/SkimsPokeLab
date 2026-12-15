@@ -265,6 +265,12 @@ Be a good citizen: Smogon has **no official API**, so download once a month and 
 ### 7.2 Game data (Normal run and Nuzlocke)
 
 - **From PokéAPI, at build time** (`scripts/build-data.mjs`): per-game Pokédexes, learnsets, evolutions, and encounter locations by area and version. Bundled as JSON in the app.
+  - The CSVs are pinned to one PokéAPI commit and cached locally, so a rebuild gives the same output. The generated JSON and sprite sheet are committed, so a fresh clone runs offline.
+  - The sprite sheet is built with `sharp` (a build-time devDependency, never shipped): one 96×96 cell per Pokémon in `sprites.png`; each entry in `pokemon.json` has its cell index. Forms without their own sprite reuse the species' default one.
+  - Output: `pokemon.json` (1,351 battle-distinct Pokémon and forms; cosmetic forms share a row), `games.json`, `dexes.json`, `evolutions.json`, and `encounters/<version>.json` (one file per game, loaded only when needed). About 8.5 MB in total.
+  - Encounter rows are merged per Pokémon, area and method. Condition variants (time, season, Max Raid star rating) become one `conditions` list, and `rate` is the best of them. Area names use PokéAPI's location name, because its area text is sometimes wrong ("Road 101").
+  - **Encounter gap:** PokéAPI has no encounter data for Brilliant Diamond/Shining Pearl, Legends: Arceus, Scarlet/Violet or Legends: Z-A (checked at commit `8ad6465`). Those games get their Pokédex but no "where to catch it" until a curated, sourced file fills it in.
+  - Per-game learnsets (PokéAPI `pokemon_moves`, about 11 MB) are built in milestone 6 with Normal run; Competitive uses `@pkmn/sim` move pools.
 - **Curated, in the repo** (`data/games/<game>/`), for what PokéAPI doesn't have:
   - `bosses.json`: gym leaders, rivals, Elite Four and champion, in story order, with their teams (species, level, moves, item, ability).
   - `level-caps.json`: derived from the bosses (usually the ace's level).
@@ -429,9 +435,9 @@ Builder and helpers grow together, so there's something usable at every step. **
 ### Version 1
 
 **1. Foundation**
-- [ ] Angular + Tauri project; `npx tauri dev` opens the app
-- [ ] SQLite connected, migrations, `TeamRepository`
-- [ ] Bundled dex data (forms, per-game Pokédexes, encounters, evolutions) and the sprite sheet
+- [x] Angular + Tauri project; `npx tauri dev` opens the app
+- [x] SQLite connected, migrations, `TeamRepository` (migration 1: `folders`, `teams`, `team_members`; `runs` and usage tables come with their milestones)
+- [x] Bundled dex data (forms, per-game Pokédexes, encounters, evolutions) and the sprite sheet (`npm run build-data`, output in `src/assets/data/`, credits in `THIRD-PARTY-NOTICES.md`)
 
 **2. Core builder (all modes)**
 - [ ] My teams (grouped by mode and format/game, folders, search, duplicate, delete); mode picker on New team

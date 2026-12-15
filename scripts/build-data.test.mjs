@@ -1,7 +1,7 @@
 // tests for the pure parts of build-data.mjs. run with: npm run test:scripts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { areaName, buildEncounters, buildEvolutions, parseCsv, toLines } from './build-data.mjs';
+import { areaName, attachShowdownNames, buildEncounters, buildEvolutions, parseCsv, toLines } from './build-data.mjs';
 
 test('parseCsv handles quotes, escaped quotes, commas and newlines', () => {
   const rows = parseCsv('﻿id,text\r\n1,plain\r\n2,"a, ""b""\nc"\n3,\n');
@@ -79,4 +79,34 @@ test('buildEvolutions names ids, camelCases columns and keeps only set flags', (
   assert.deepEqual(record, {
     species: 136, from: 133, chain: 67, trigger: 'use-item', versionGroup: 'red-blue', isDefault: true, triggerItem: 'Fire Stone',
   });
+});
+
+test('attachShowdownNames matches by id, base form, stats and abbreviated words, never by guess', () => {
+  const stats = (n) => ({ hp: n, atk: n, def: n, spa: n, spd: n, spe: n });
+  const poke = (key, speciesId, n, types, isDefault) => ({ key, speciesId, stats: stats(n), types, isDefault });
+  const show = (name, num, forme, n, types) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, ''), name, num, forme, baseStats: stats(n), types });
+  const pokemon = [
+    poke('raichu-alola', 26, 60, ['electric', 'psychic'], false),
+    poke('indeedee-male', 876, 70, ['psychic', 'normal'], true),
+    poke('indeedee-female', 876, 71, ['psychic', 'normal'], false),
+    poke('minior-red-meteor', 774, 60, ['rock', 'flying'], true),
+    poke('minior-red', 774, 100, ['rock', 'flying'], false),
+    poke('meowstic-male-mega', 678, 90, ['psychic'], false),
+    poke('koraidon', 1007, 100, ['fighting', 'dragon'], true),
+    poke('koraidon-limited-build', 1007, 100, ['fighting', 'dragon'], false), // showdown has no ride forms
+  ];
+  const result = attachShowdownNames(pokemon, [
+    show('Raichu-Alola', 26, 'Alola', 60, ['electric', 'psychic']),
+    show('Indeedee', 876, '', 70, ['psychic', 'normal']),
+    show('Indeedee-F', 876, 'F', 71, ['psychic', 'normal']),
+    show('Minior', 774, '', 100, ['rock', 'flying']),
+    show('Minior-Meteor', 774, 'Meteor', 60, ['rock', 'flying']),
+    show('Meowstic-M-Mega', 678, 'M-Mega', 90, ['psychic']),
+    show('Meowstic-F-Mega', 678, 'F-Mega', 90, ['psychic']),
+    show('Koraidon', 1007, '', 100, ['fighting', 'dragon']),
+  ]);
+  assert.deepEqual(pokemon.map((p) => p.showdown), [
+    'Raichu-Alola', 'Indeedee', 'Indeedee-F', 'Minior-Meteor', 'Minior', 'Meowstic-M-Mega', 'Koraidon', null,
+  ]);
+  assert.deepEqual(result.unmatchedShowdown, ['Meowstic-F-Mega']);
 });

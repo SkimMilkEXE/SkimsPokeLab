@@ -123,6 +123,7 @@ export function buildPokemon(t) {
       battleOnly: form?.is_battle_only === '1',
       legendary: s.is_legendary === '1',
       mythical: s.is_mythical === '1',
+      showdown: null, // set by attachShowdownNames
       sprite: null, // set by the sprite sheet step
     };
   });
@@ -294,6 +295,70 @@ export function buildEncounters(t) {
   );
 }
 
+// showdown's id rule: lowercase letters and digits only ("Farfetch’d" -> "farfetchd")
+export const toID = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+const sameStats = (a, b) => Object.keys(a.stats).every((k) => a.stats[k] === b.baseStats[k]);
+const sameTypes = (a, b) => a.types.join('/') === b.types.join('/');
+
+// gives each pokeapi entry its showdown name, so teams can store showdown names and still find sprites and stats.
+// matched from data, never guessed. steps 2-4 also need the same dex number, base stats and types:
+// 1) same id, 2) pokeapi default form = showdown base species, 3) the only such unmatched forme,
+// 4) the only forme whose words start the pokeapi words ("M-Mega" / "male-mega", "Original" / "original-cap").
+// anything else stays null and is reported
+export function attachShowdownNames(pokemon, showdownSpecies) {
+  const byId = new Map(showdownSpecies.map((s) => [s.id, s]));
+  const used = new Set();
+  const claim = (p, s) => {
+    p.showdown = s.name;
+    used.add(s.id);
+  };
+  for (const p of pokemon) p.showdown = null;
+
+  for (const p of pokemon) {
+    const s = byId.get(toID(p.key));
+    if (s && s.num === p.speciesId && !used.has(s.id)) claim(p, s);
+  }
+  const candidates = (p) =>
+    showdownSpecies.filter((x) => x.num === p.speciesId && !used.has(x.id) && sameStats(p, x) && sameTypes(p, x));
+
+  for (const p of pokemon.filter((x) => x.showdown === null && x.isDefault)) {
+    const s = candidates(p).find((x) => x.forme === '');
+    if (s) claim(p, s);
+  }
+  for (const p of pokemon.filter((x) => x.showdown === null)) {
+    const options = candidates(p);
+    if (options.length === 1) claim(p, options[0]);
+  }
+  for (const p of pokemon.filter((x) => x.showdown === null)) {
+    const keyWords = p.key.split('-').slice(-p.key.split('-').length + 1);
+    const options = candidates(p).filter((x) => {
+      const formeWords = x.forme.toLowerCase().split(/[-\s]+/);
+      return x.forme !== '' && formeWords.every((w, i) => keyWords[i]?.startsWith(w));
+    });
+    if (options.length === 1) claim(p, options[0]);
+  }
+  return {
+    unmatchedPokeapi: pokemon.filter((p) => p.showdown === null).map((p) => p.key),
+    unmatchedShowdown: showdownSpecies.filter((s) => !used.has(s.id)).map((s) => s.name),
+  };
+}
+
+async function loadShowdownSpecies() {
+  const { Dex } = await import('@pkmn/sim');
+  return Dex.species
+    .all()
+    .filter((s) => s.num > 0 && s.isNonstandard !== 'CAP' && s.isNonstandard !== 'Custom')
+    .map((s) => ({
+      id: s.id,
+      name: s.name,
+      num: s.num,
+      forme: s.forme,
+      types: s.types.map((t) => t.toLowerCase()),
+      baseStats: s.baseStats,
+    }));
+}
+
 // ---------- io ----------
 
 async function download(url, file, { allowMissing = false } = {}) {
@@ -381,6 +446,13 @@ function checkOutput(pokemon, games, dexes, encounters) {
     assert.ok(p.name && p.types.length, `${p.key} name/types`);
   }
   assert.equal(dexes.find((d) => d.key === 'kanto').species.length, 151);
+  const showdown = (key) => pokemon.find((p) => p.key === key).showdown;
+  assert.equal(showdown('indeedee-female'), 'Indeedee-F');
+  assert.equal(showdown('minior-red-meteor'), 'Minior-Meteor'); // same species, different stats from Minior
+  assert.equal(showdown('urshifu-single-strike'), 'Urshifu');
+  const names = pokemon.map((p) => p.showdown).filter(Boolean);
+  assert.equal(new Set(names).size, names.length, 'two pokemon share a showdown name');
+  assert.ok(names.length > 1300, 'expected 1300+ showdown names');
   assert.ok(games.versions.some((v) => v.key === 'scarlet'));
   assert.ok(encounters.get('red').length > 0);
   assert.ok(encounters.get('emerald').some((e) => e.area === 'Route 101'), 'area names use location names');
@@ -394,6 +466,9 @@ async function main() {
   const dexes = buildDexes(t);
   const evolutions = buildEvolutions(t);
   const encounters = buildEncounters(t);
+  const names = attachShowdownNames(pokemon, await loadShowdownSpecies());
+  console.log(`no showdown name (${names.unmatchedPokeapi.length}): ${names.unmatchedPokeapi.join(', ')}`);
+  console.log(`showdown species not in pokeapi (${names.unmatchedShowdown.length}): ${names.unmatchedShowdown.join(', ')}`);
   checkOutput(pokemon, games, dexes, encounters);
 
   await rm(OUT, { recursive: true, force: true });

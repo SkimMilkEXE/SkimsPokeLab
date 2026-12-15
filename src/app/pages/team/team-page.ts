@@ -4,6 +4,7 @@ import { DexList, DexPokemon, inGame } from '../../core/dex';
 import { changeSpecies, formatEvs, newMember, removeMember, setMember } from '../../core/members';
 import { Team } from '../../core/models';
 import { toID } from '../../core/names';
+import { exportTeam } from '../../core/showdown-text';
 import { GameVersion, MODES, playthroughGames } from '../../core/team-list';
 import { TeamRepository } from '../../data/team-repository';
 import { GameDataService } from '../../services/game-data.service';
@@ -41,6 +42,10 @@ export class TeamPage implements OnInit {
   protected readonly showAdvanced = signal(false);
   protected readonly pickerSlot = signal<number | null>(null);
   protected readonly confirmRemoveSlot = signal<number | null>(null);
+  protected readonly showExport = signal(false);
+  protected readonly copyStatus = signal('');
+
+  protected readonly exportText = computed(() => exportTeam(this.team()?.members ?? []));
 
   protected readonly mode = computed(() => MODES.find((m) => m.mode === this.team()?.mode) ?? MODES[0]);
   protected readonly showEvs = computed(() => this.team()?.mode === 'competitive' || this.showAdvanced());
@@ -118,6 +123,24 @@ export class TeamPage implements OnInit {
   protected setGame(game: string): Promise<void> {
     const team = this.team();
     return team ? this.save({ ...team, game: game || null }) : Promise.resolve();
+  }
+
+  // ---------- showdown export ----------
+
+  protected toggleExport(): void {
+    this.copyStatus.set('');
+    this.showExport.update((open) => !open);
+  }
+
+  protected async copyExport(box: HTMLTextAreaElement): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.exportText());
+      this.copyStatus.set('Copied. Paste it into Showdown\'s Import.');
+    } catch {
+      // no clipboard access: select the text so ctrl+c still works
+      box.select();
+      this.copyStatus.set('Copying was blocked. The text is selected, so press Ctrl+C.');
+    }
   }
 
   // ---------- members ----------

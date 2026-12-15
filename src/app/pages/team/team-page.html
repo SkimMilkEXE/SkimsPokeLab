@@ -54,8 +54,25 @@
                 <span>Show advanced</span>
               </label>
             }
+            <button type="button" class="quiet export-toggle" [attr.aria-expanded]="showExport()" (click)="toggleExport()">
+              {{ showExport() ? 'Hide Showdown text' : 'Showdown text' }}
+            </button>
           </div>
         </header>
+
+        @if (showExport()) {
+          <section class="export" aria-label="Showdown text">
+            @if (team.members.length) {
+              <textarea #exportBox readonly rows="14" spellcheck="false" aria-label="Team as Showdown text" [value]="exportText()"></textarea>
+              <div class="export-actions">
+                <button type="button" class="primary" (click)="copyExport(exportBox)">Copy</button>
+                <span class="muted" role="status">{{ copyStatus() }}</span>
+              </div>
+            } @else {
+              <p class="muted">Add a Pokémon first. The text will show here, ready to paste into Showdown's Import.</p>
+            }
+          </section>
+        }
 
         @if (error(); as message) {
           <p class="error" role="alert">{{ message }}</p>

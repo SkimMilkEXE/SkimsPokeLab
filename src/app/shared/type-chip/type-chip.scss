@@ -1,0 +1,42 @@
+:host {
+  --type: #8a8a8a;
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border-radius: 3px;
+  background: var(--type);
+  color: #fff;
+  font: 500 0.75rem/1.4 var(--font-label);
+  text-transform: capitalize;
+}
+
+// light types get dark text so the label stays readable
+:host([data-type='electric']),
+:host([data-type='ice']),
+:host([data-type='normal']),
+:host([data-type='flying']),
+:host([data-type='bug']),
+:host([data-type='rock']),
+:host([data-type='steel']),
+:host([data-type='fairy']),
+:host([data-type='ground']) {
+  color: var(--ink);
+}
+
+:host([data-type='normal']) { --type: #c2c3b8; }
+:host([data-type='fire']) { --type: #e2542b; }
+:host([data-type='water']) { --type: #3a83e0; }
+:host([data-type='electric']) { --type: #f5cd38; }
+:host([data-type='grass']) { --type: #4e9d3c; }
+:host([data-type='ice']) { --type: #8fd9e8; }
+:host([data-type='fighting']) { --type: #b8462e; }
+:host([data-type='poison']) { --type: #9049a8; }
+:host([data-type='ground']) { --type: #d9b56a; }
+:host([data-type='flying']) { --type: #a9bdf0; }
+:host([data-type='psychic']) { --type: #e3507f; }
+:host([data-type='bug']) { --type: #a9bb3a; }
+:host([data-type='rock']) { --type: #c4b073; }
+:host([data-type='ghost']) { --type: #64579e; }
+:host([data-type='dragon']) { --type: #5e4fd6; }
+:host([data-type='dark']) { --type: #5a4a43; }
+:host([data-type='steel']) { --type: #b8bfd0; }
+:host([data-type='fairy']) { --type: #eeaadf; }

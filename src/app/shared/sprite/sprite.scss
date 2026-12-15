@@ -1,0 +1,13 @@
+:host {
+  display: inline-block;
+  flex: none;
+  background-image: url('/assets/data/sprites.png');
+  background-repeat: no-repeat;
+  image-rendering: pixelated; // keep pixel art sharp when scaled
+}
+
+:host(.missing) {
+  background: none;
+  border: 1px dashed var(--line);
+  border-radius: 50%;
+}

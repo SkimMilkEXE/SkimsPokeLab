@@ -1,0 +1,76 @@
+<dialog
+  #dialog
+  class="picker"
+  aria-labelledby="picker-title"
+  (cancel)="$event.preventDefault(); close()"
+  (close)="closed.emit()"
+>
+  <header class="picker-head">
+    <h2 id="picker-title">{{ heading() }}</h2>
+    <button type="button" class="quiet" (click)="close()">Close</button>
+  </header>
+
+  <div class="filters">
+    <input
+      type="search"
+      class="search"
+      aria-label="Search by name or number"
+      placeholder="Search by name or number"
+      autofocus
+      [(ngModel)]="query"
+    />
+    <select aria-label="Type" [(ngModel)]="type">
+      <option value="">Any type</option>
+      @for (t of types; track t) {
+        <option [value]="t">{{ t[0].toUpperCase() + t.slice(1) }}</option>
+      }
+    </select>
+    <select #gen aria-label="Generation" (change)="setGeneration(gen.value)">
+      <option value="">Any generation</option>
+      @for (g of generations(); track g) {
+        <option [value]="g">Generation {{ g }}</option>
+      }
+    </select>
+    <select aria-label="Forms" [(ngModel)]="forms">
+      <option value="all">All forms</option>
+      <option value="base">Base forms only</option>
+      <option value="forms">Alternate forms only</option>
+      <option value="mega">Megas</option>
+      <option value="regional">Regional forms</option>
+    </select>
+    <select aria-label="Sort" [(ngModel)]="sort">
+      <option value="number">Sort by number</option>
+      <option value="bst">Sort by base stat total</option>
+      <option value="speed">Sort by Speed</option>
+      <option value="name">Sort by name</option>
+    </select>
+  </div>
+
+  <p class="summary" aria-live="polite">
+    {{ results().length }} Pokémon
+    @if (limitNote(); as note) {
+      <span class="limit">{{ note }}</span>
+    }
+  </p>
+
+  <ul class="results">
+    @for (p of results(); track p.id) {
+      <li>
+        <button type="button" class="entry" (click)="pick(p)">
+          <app-sprite [index]="p.sprite" [label]="p.name" [size]="64" />
+          <span class="entry-text">
+            <span class="entry-name">{{ p.name }}</span>
+            <span class="entry-meta">#{{ p.speciesId }}, {{ bst(p) }} total, {{ p.stats.spe }} Speed</span>
+            <span class="entry-types">
+              @for (t of p.types; track t) {
+                <app-type-chip [type]="t" />
+              }
+            </span>
+          </span>
+        </button>
+      </li>
+    } @empty {
+      <li class="no-results">No Pokémon match these filters. Clear the search or set a filter back to Any.</li>
+    }
+  </ul>
+</dialog>

@@ -1,0 +1,154 @@
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DexList, DexPokemon, inGame } from '../../core/dex';
+import { changeSpecies, formatEvs, newMember, removeMember, setMember } from '../../core/members';
+import { Team } from '../../core/models';
+import { toID } from '../../core/names';
+import { GameVersion, MODES, playthroughGames } from '../../core/team-list';
+import { TeamRepository } from '../../data/team-repository';
+import { GameDataService } from '../../services/game-data.service';
+import { Sprite } from '../../shared/sprite/sprite';
+import { TypeChip } from '../../shared/type-chip/type-chip';
+import { DexPicker } from '../dex/dex-picker';
+
+const SLOTS = [0, 1, 2, 3, 4, 5];
+const MOVE_SLOTS = [0, 1, 2, 3];
+
+// one team: six cards, name, format or game, and the pokedex picker for filling slots
+@Component({
+  selector: 'app-team-page',
+  imports: [RouterLink, Sprite, TypeChip, DexPicker],
+  templateUrl: './team-page.html',
+  styleUrl: './team-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class TeamPage implements OnInit {
+  private readonly repo = inject(TeamRepository);
+  private readonly gameData = inject(GameDataService);
+  private readonly teamId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+
+  protected readonly moveSlots = MOVE_SLOTS;
+  protected readonly formatEvs = formatEvs;
+
+  protected readonly team = signal<Team | null>(null);
+  protected readonly state = signal<'loading' | 'missing' | 'ready'>('loading');
+  protected readonly error = signal<string | null>(null);
+
+  protected readonly pokemon = signal<DexPokemon[]>([]);
+  private readonly dexes = signal<DexList[]>([]);
+  protected readonly games = signal<GameVersion[]>([]);
+
+  protected readonly showAdvanced = signal(false);
+  protected readonly pickerSlot = signal<number | null>(null);
+  protected readonly confirmRemoveSlot = signal<number | null>(null);
+
+  protected readonly mode = computed(() => MODES.find((m) => m.mode === this.team()?.mode) ?? MODES[0]);
+  protected readonly showEvs = computed(() => this.team()?.mode === 'competitive' || this.showAdvanced());
+
+  // members store showdown names, so look dex entries up by showdown id
+  private readonly byShowdownId = computed(
+    () => new Map(this.pokemon().flatMap((p) => (p.showdown ? [[toID(p.showdown), p] as const] : []))),
+  );
+
+  protected readonly cards = computed(() => {
+    const team = this.team();
+    return SLOTS.map((slot) => {
+      const member = team?.members.find((m) => m.slot === slot) ?? null;
+      return { slot, member, entry: member ? (this.byShowdownId().get(toID(member.species)) ?? null) : null };
+    });
+  });
+
+  private readonly game = computed(() => this.games().find((g) => g.key === this.team()?.game) ?? null);
+
+  // a normal run only picks from its game's pokedex; competitive legality comes with the format list later
+  protected readonly allowed = computed(() => {
+    const game = this.game();
+    return this.team()?.mode === 'normal' && game ? inGame(this.dexes(), game.pokedexes) : null;
+  });
+
+  protected readonly pickerNote = computed(() => {
+    const game = this.game();
+    return this.allowed() && game ? `Only Pokémon in ${game.name}'s Pokédex` : null;
+  });
+
+  async ngOnInit(): Promise<void> {
+    try {
+      const team = await this.repo.getTeam(this.teamId);
+      this.team.set(team);
+      this.state.set(team ? 'ready' : 'missing');
+    } catch (err) {
+      console.error(err);
+      this.state.set('missing');
+      this.error.set('This team could not be loaded.');
+      return;
+    }
+    try {
+      const [pokemon, dexes, versions] = await Promise.all([
+        this.gameData.getPokemon(), this.gameData.getDexes(), this.gameData.getVersions(),
+      ]);
+      this.pokemon.set(pokemon);
+      this.dexes.set(dexes);
+      this.games.set(playthroughGames(versions));
+    } catch (err) {
+      console.error(err);
+      this.error.set('Pokédex data could not be loaded, so sprites and the Pokédex are unavailable.');
+    }
+  }
+
+  // ---------- team fields ----------
+
+  protected rename(input: HTMLInputElement): Promise<void> {
+    const trimmed = input.value.trim();
+    const team = this.team();
+    if (!team) return Promise.resolve();
+    if (!trimmed) {
+      input.value = team.name; // a team always keeps a name
+      return Promise.resolve();
+    }
+    return trimmed === team.name ? Promise.resolve() : this.save({ ...team, name: trimmed });
+  }
+
+  protected setFormat(format: string): Promise<void> {
+    const team = this.team();
+    const value = format.trim() || null;
+    if (!team || value === team.format) return Promise.resolve();
+    return this.save({ ...team, format: value });
+  }
+
+  protected setGame(game: string): Promise<void> {
+    const team = this.team();
+    return team ? this.save({ ...team, game: game || null }) : Promise.resolve();
+  }
+
+  // ---------- members ----------
+
+  protected async pick(entry: DexPokemon): Promise<void> {
+    const team = this.team();
+    const slot = this.pickerSlot();
+    if (!team || slot === null || !entry.showdown) return;
+    const ability = entry.abilities[0]?.name ?? null;
+    const existing = team.members.find((m) => m.slot === slot);
+    const member = existing ? changeSpecies(existing, entry.showdown, ability) : newMember(slot, entry.showdown, ability, team.mode);
+    this.pickerSlot.set(null);
+    await this.save(setMember(team, member));
+  }
+
+  protected async remove(slot: number): Promise<void> {
+    const team = this.team();
+    this.confirmRemoveSlot.set(null);
+    if (team) await this.save(removeMember(team, slot));
+  }
+
+  // every edit saves straight away, so closing the app never loses work
+  private async save(team: Team): Promise<void> {
+    const updated = { ...team, updatedAt: Date.now() };
+    try {
+      this.error.set(null);
+      await this.repo.saveTeam(updated);
+      this.team.set(updated);
+    } catch (err) {
+      console.error(err);
+      this.error.set('The change could not be saved. Your last saved version is still shown.');
+    }
+  }
+}

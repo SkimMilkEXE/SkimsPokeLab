@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Folder, Team, TeamMember, TeamMode } from '../../core/models';
 import {
   createTeam, duplicateTeam, filterTeams, GameVersion, groupTeams, MODES, playthroughGames,
@@ -12,7 +13,7 @@ const SLOTS = [0, 1, 2, 3, 4, 5];
 
 @Component({
   selector: 'app-teams-page',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, RouterLink],
   templateUrl: './teams-page.html',
   styleUrl: './teams-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

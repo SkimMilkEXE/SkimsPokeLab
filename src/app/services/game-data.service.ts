@@ -1,23 +1,33 @@
 import { Injectable } from '@angular/core';
+import { DexList, DexPokemon } from '../core/dex';
 import { GameVersion } from '../core/team-list';
 
-// bundled game data from src/assets/data (built by scripts/build-data.mjs)
+// bundled game data from src/assets/data (built by scripts/build-data.mjs). each file loads once and is shared
 @Injectable({ providedIn: 'root' })
 export class GameDataService {
-  private versions?: Promise<GameVersion[]>;
+  private readonly files = new Map<string, Promise<unknown>>();
 
-  // loaded once and shared
   getVersions(): Promise<GameVersion[]> {
-    this.versions ??= fetch('assets/data/games.json')
-      .then((res) => {
-        if (!res.ok) throw new Error(`games.json failed to load (${res.status})`);
-        return res.json() as Promise<{ versions: GameVersion[] }>;
-      })
-      .then((data) => data.versions)
-      .catch((err: unknown) => {
-        this.versions = undefined; // let the next call retry
-        throw err;
+    return this.load<{ versions: GameVersion[] }>('games.json').then((data) => data.versions);
+  }
+
+  getPokemon(): Promise<DexPokemon[]> {
+    return this.load<DexPokemon[]>('pokemon.json');
+  }
+
+  getDexes(): Promise<DexList[]> {
+    return this.load<DexList[]>('dexes.json');
+  }
+
+  private load<T>(file: string): Promise<T> {
+    if (!this.files.has(file)) {
+      const request = fetch(`assets/data/${file}`).then((res) => {
+        if (!res.ok) throw new Error(`${file} failed to load (${res.status})`);
+        return res.json();
       });
-    return this.versions;
+      request.catch(() => this.files.delete(file)); // let the next call retry
+      this.files.set(file, request);
+    }
+    return this.files.get(file) as Promise<T>;
   }
 }

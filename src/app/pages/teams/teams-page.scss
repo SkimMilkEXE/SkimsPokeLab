@@ -244,10 +244,16 @@
 }
 
 .team-name {
+  color: inherit;
   font-weight: 600;
+  text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 // the rack: six slots, so you can see how complete a team is at a glance

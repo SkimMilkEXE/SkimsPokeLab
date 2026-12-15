@@ -132,7 +132,7 @@
                   />
                 } @else {
                   <div class="team-title">
-                    <span class="team-name">{{ team.name }}</span>
+                    <a class="team-name" [routerLink]="['/team', team.id]">{{ team.name }}</a>
                     <time class="updated" [attr.datetime]="team.updatedAt | date: 'yyyy-MM-dd'">
                       Edited {{ team.updatedAt | date: 'mediumDate' }}
                     </time>

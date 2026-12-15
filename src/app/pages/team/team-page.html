@@ -68,7 +68,9 @@
                 <div class="card-top">
                   <app-sprite [index]="card.entry?.sprite ?? null" [label]="member.species" [size]="80" />
                   <div class="identity">
-                    <h2 class="species">{{ member.nickname || member.species }}</h2>
+                    <h2 class="species">
+                      <a [routerLink]="['/team', team.id, 'member', card.slot]">{{ member.nickname || member.species }}</a>
+                    </h2>
                     @if (member.nickname) {
                       <span class="muted small">{{ member.species }}</span>
                     }
@@ -106,6 +108,7 @@
                     <button type="button" class="danger" (click)="remove(card.slot)">Remove</button>
                     <button type="button" class="quiet" (click)="confirmRemoveSlot.set(null)">Keep</button>
                   } @else {
+                    <a class="button-link" [routerLink]="['/team', team.id, 'member', card.slot]">Edit</a>
                     <button type="button" class="quiet" (click)="pickerSlot.set(card.slot)" [disabled]="!pokemon().length">Change</button>
                     <button type="button" class="quiet" (click)="confirmRemoveSlot.set(card.slot)">Remove</button>
                   }

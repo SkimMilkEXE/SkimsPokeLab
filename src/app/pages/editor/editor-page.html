@@ -1,0 +1,278 @@
+<main class="page">
+  <a class="back" [routerLink]="['/team', teamId]">{{ team()?.name ?? 'Team' }}</a>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="muted">Loading…</p>
+    }
+    @case ('missing') {
+      <div class="missing">
+        <h1>Team not found</h1>
+        <p class="muted">It may have been deleted. Go back to <a routerLink="/">My teams</a> to pick another one.</p>
+      </div>
+    }
+    @case ('ready') {
+      @if (team(); as team) {
+        <nav class="tabs" aria-label="Team members" [attr.data-mode]="team.mode">
+          @for (m of team.members; track m.slot) {
+            <a class="tab" [routerLink]="['/team', teamId, 'member', m.slot]" [class.active]="m.slot === slot()" [attr.aria-current]="m.slot === slot() ? 'page' : null">
+              <app-sprite [index]="entryFor(m)?.sprite ?? null" [label]="m.species" [size]="40" />
+              <span>{{ m.nickname || m.species }}</span>
+            </a>
+          }
+        </nav>
+
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        @if (member(); as member) {
+          <div class="editor" [attr.data-mode]="team.mode">
+            <!-- identity and set details -->
+            <section class="panel details" aria-label="Details">
+              <div class="identity">
+                <app-sprite [index]="entry()?.sprite ?? null" [label]="member.species" [size]="96" />
+                <div>
+                  <h1>{{ member.species }}</h1>
+                  <span class="types">
+                    @for (t of entry()?.types ?? []; track t) {
+                      <app-type-chip [type]="t" />
+                    }
+                  </span>
+                  <div class="identity-actions">
+                    @if (confirmRemove()) {
+                      <span>Remove {{ member.nickname || member.species }}?</span>
+                      <button type="button" class="danger" (click)="remove()">Remove</button>
+                      <button type="button" class="quiet" (click)="confirmRemove.set(false)">Keep</button>
+                    } @else {
+                      <button type="button" class="quiet" (click)="changingSpecies.set(true)" [disabled]="!pokemon().length">Change Pokémon</button>
+                      <button type="button" class="quiet" (click)="confirmRemove.set(true)">Remove</button>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="fields">
+                <label>
+                  <span>Nickname</span>
+                  <input #nick maxlength="18" [value]="member.nickname ?? ''" [placeholder]="member.species" (change)="setNickname(nick)" />
+                </label>
+                <label>
+                  <span>Level</span>
+                  <input #level type="number" min="1" max="100" [value]="member.level" (change)="setLevel(level)" />
+                </label>
+
+                <label class="wide">
+                  <span>Ability</span>
+                  <select #ability (change)="update({ ability: ability.value || null })">
+                    @if (!member.ability) {
+                      <option value="" selected>Choose an ability</option>
+                    }
+                    @for (a of abilities(); track a.name) {
+                      <option [value]="a.name" [selected]="a.name === member.ability">{{ a.name }}{{ a.hidden ? ' (hidden ability)' : '' }}</option>
+                    }
+                    @if (member.ability && !abilities().length) {
+                      <option [value]="member.ability" selected>{{ member.ability }}</option>
+                    }
+                  </select>
+                  @if (abilityDesc(); as desc) {
+                    <small>{{ desc }}</small>
+                  }
+                </label>
+
+                <label class="wide">
+                  <span>Nature</span>
+                  <select #natureSelect (change)="update({ nature: natureSelect.value || null })">
+                    <option value="" [selected]="!member.nature">No nature</option>
+                    @for (n of natures; track n.name) {
+                      <option [value]="n.name" [selected]="n.name === member.nature">
+                        {{ n.name }}{{ n.plus ? ' (+' + statLabels[n.plus] + ', −' + statLabels[n.minus!] + ')' : ' (neutral)' }}
+                      </option>
+                    }
+                  </select>
+                </label>
+
+                <label class="wide">
+                  <span>Item</span>
+                  <input #item list="item-list" placeholder="No item" [value]="member.item ?? ''" (change)="setItem(item)" />
+                  <datalist id="item-list">
+                    @for (i of items(); track i.name) {
+                      <option [value]="i.name"></option>
+                    }
+                  </datalist>
+                  @if (itemDesc(); as desc) {
+                    <small>{{ desc }}</small>
+                  }
+                </label>
+
+                @if (showTera()) {
+                  <label>
+                    <span>Tera type</span>
+                    <select #tera (change)="update({ teraType: tera.value || null })">
+                      <option value="" [selected]="!member.teraType">Not set</option>
+                      @for (t of teraTypes; track t) {
+                        @let name = t[0].toUpperCase() + t.slice(1);
+                        <option [value]="name" [selected]="name === member.teraType">{{ name }}</option>
+                      }
+                    </select>
+                  </label>
+                }
+
+                @if (team.mode !== 'competitive') {
+                  <label class="toggle">
+                    <input type="checkbox" [checked]="showAdvanced()" (change)="showAdvanced.set(!showAdvanced())" />
+                    <span>Show advanced (EVs, IVs{{ gen() === 9 ? ', Tera' : '' }})</span>
+                  </label>
+                }
+              </div>
+            </section>
+
+            <!-- moves -->
+            <section class="panel moves" aria-labelledby="moves-title">
+              <h2 id="moves-title">Moves</h2>
+              @if (showdownState() === 'failed') {
+                <p class="muted">Move data could not be loaded. Restart the app and try again.</p>
+              }
+              <ol class="move-slots">
+                @for (i of moveSlots; track i) {
+                  @let name = member.moves[i];
+                  @let info = moveInfo(name);
+                  <li>
+                    <button
+                      type="button"
+                      class="move-slot"
+                      [class.empty]="!name"
+                      [disabled]="showdownState() !== 'ready' || i > member.moves.length"
+                      (click)="movePickerSlot.set(i)"
+                    >
+                      @if (name) {
+                        <span class="move-name">{{ name }}</span>
+                        @if (info) {
+                          <span class="move-meta">
+                            <app-type-chip [type]="info.type" />
+                            {{ info.category }}{{ info.power ? ', ' + info.power + ' power' : '' }}
+                          </span>
+                        }
+                      } @else {
+                        <span class="move-name">{{ i === member.moves.length ? 'Add a move' : 'Empty' }}</span>
+                      }
+                    </button>
+                  </li>
+                }
+              </ol>
+              @if (showdownState() === 'loading') {
+                <p class="muted small">Loading moves…</p>
+              } @else if (movesNote(); as note) {
+                <p class="muted small">{{ note }}</p>
+              }
+            </section>
+
+            <!-- stats -->
+            <section class="panel stats" aria-labelledby="stats-title">
+              <div class="stats-head">
+                <h2 id="stats-title">Stats</h2>
+                @if (advanced()) {
+                  <span class="ev-left" [class.full]="evsLeft() === 0">{{ evsLeft() }} EVs left of 510</span>
+                }
+              </div>
+
+              @if (statRows(); as rows) {
+                <div class="stat-grid" [class.basic]="!advanced()">
+                  <span class="col-head"></span>
+                  <span class="col-head num">Base</span>
+                  <span class="col-head"></span>
+                  @if (advanced()) {
+                    <span class="col-head num">IV</span>
+                    <span class="col-head">EVs</span>
+                    <span class="col-head"></span>
+                  }
+                  <span class="col-head num">Stat</span>
+
+                  @for (row of rows; track row.key) {
+                    @let s = row.key;
+                    <span class="stat-name">
+                      {{ statLabels[s] }}
+                      @if (nature()?.plus === s && nature()?.minus !== s) {
+                        <span class="nature-up" title="Raised by nature">+</span>
+                      } @else if (nature()?.minus === s && nature()?.plus !== s) {
+                        <span class="nature-down" title="Lowered by nature">−</span>
+                      }
+                    </span>
+                    <span class="num">{{ row.base }}</span>
+                    <span class="bar" aria-hidden="true"><span [style.width.%]="(row.base / 255) * 100"></span></span>
+                    @if (advanced()) {
+                      <input
+                        #iv
+                        class="iv"
+                        type="number"
+                        min="0"
+                        [max]="maxIv"
+                        [attr.aria-label]="statLabels[s] + ' IV'"
+                        [value]="member.ivs[s]"
+                        (change)="setIv(s, iv)"
+                      />
+                      <input
+                        #evRange
+                        type="range"
+                        min="0"
+                        [max]="maxEv"
+                        step="4"
+                        [attr.aria-label]="statLabels[s] + ' EVs'"
+                        [value]="member.evs[s]"
+                        (input)="setEv(s, +evRange.value, false)"
+                        (change)="setEv(s, +evRange.value, true)"
+                      />
+                      <input
+                        #ev
+                        class="ev"
+                        type="number"
+                        min="0"
+                        [max]="maxEv"
+                        [attr.aria-label]="statLabels[s] + ' EVs, number'"
+                        [value]="member.evs[s]"
+                        (change)="setEv(s, +ev.value, true); ev.value = '' + member.evs[s]"
+                      />
+                    }
+                    <span class="num final">{{ row.final }}</span>
+                  }
+                </div>
+
+                @if (advanced()) {
+                  <div class="presets">
+                    <span class="muted small">Presets</span>
+                    @for (p of presets; track p.label) {
+                      <button type="button" class="quiet" (click)="applyPreset(p)">{{ p.label }}</button>
+                    }
+                  </div>
+                }
+              } @else {
+                <p class="muted">Base stats are unavailable for {{ member.species }}.</p>
+              }
+            </section>
+          </div>
+
+          @if (movePickerSlot() !== null) {
+            <!-- slot 0 is falsy, so this can't use "as" -->
+            @let pickSlot = movePickerSlot() ?? 0;
+            <app-move-picker
+              [moves]="moves()"
+              [current]="member.moves[pickSlot] ?? null"
+              [taken]="otherMoves(pickSlot)"
+              [note]="movesNote()"
+              (picked)="pickMove($event)"
+              (closed)="movePickerSlot.set(null)"
+            />
+          }
+          @if (changingSpecies()) {
+            <app-dex-picker [pokemon]="pokemon()" [allowed]="allowed()" heading="Change Pokémon" (picked)="pickSpecies($event)" (closed)="changingSpecies.set(false)" />
+          }
+        } @else {
+          <div class="missing">
+            <h1>This slot is empty</h1>
+            <p class="muted">Go back to <a [routerLink]="['/team', teamId]">the team</a> and add a Pokémon here first.</p>
+          </div>
+        }
+      }
+    }
+  }
+</main>

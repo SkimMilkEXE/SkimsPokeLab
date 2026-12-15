@@ -1,0 +1,87 @@
+<dialog
+  #dialog
+  class="picker"
+  aria-labelledby="move-picker-title"
+  (cancel)="$event.preventDefault(); close()"
+  (close)="closed.emit()"
+>
+  <header class="picker-head">
+    <h2 id="move-picker-title">Choose a move</h2>
+    <div class="head-actions">
+      @if (current()) {
+        <button type="button" class="quiet" (click)="pick(null)">Clear this slot</button>
+      }
+      <button type="button" class="quiet" (click)="close()">Close</button>
+    </div>
+  </header>
+
+  <div class="filters">
+    <input type="search" class="search" aria-label="Search moves" placeholder="Search by name or effect" autofocus [(ngModel)]="query" />
+    <select aria-label="Type" [(ngModel)]="type">
+      <option value="">Any type</option>
+      @for (t of types; track t) {
+        <option [value]="t">{{ t[0].toUpperCase() + t.slice(1) }}</option>
+      }
+    </select>
+    <select aria-label="Category" [(ngModel)]="category">
+      <option value="">Any category</option>
+      <option value="Physical">Physical</option>
+      <option value="Special">Special</option>
+      <option value="Status">Status</option>
+    </select>
+    <select aria-label="How it's learned" [(ngModel)]="method">
+      <option value="">Any way to learn</option>
+      <option value="Lv">Level up</option>
+      <option value="TM">TM</option>
+      <option value="Tutor">Tutor</option>
+      <option value="Egg">Egg move</option>
+      <option value="Event">Event</option>
+    </select>
+    <select aria-label="Sort" [(ngModel)]="sort">
+      <option value="level">Sort by level-up order</option>
+      <option value="power">Sort by power</option>
+      <option value="name">Sort by name</option>
+    </select>
+  </div>
+
+  <p class="summary" aria-live="polite">
+    {{ results().length }} moves
+    @if (note(); as n) {
+      <span class="note">{{ n }}</span>
+    }
+  </p>
+
+  <div class="table">
+    <div class="row head" aria-hidden="true">
+      <span>Move</span>
+      <span>Type</span>
+      <span>Category</span>
+      <span class="num">Power</span>
+      <span class="num">Acc</span>
+      <span class="num">PP</span>
+      <span>Learned</span>
+      <span>Effect</span>
+    </div>
+    @for (m of results(); track m.id) {
+      <button
+        type="button"
+        class="row move"
+        [class.current]="m.name === current()"
+        [disabled]="isTaken(m)"
+        [attr.title]="isTaken(m) ? 'Already in another slot' : null"
+        (click)="pick(m.name)"
+      >
+        <span class="name">{{ m.name }}</span>
+        <span><app-type-chip [type]="m.type" /></span>
+        <span>{{ m.category }}</span>
+        <span class="num">{{ m.power || '–' }}</span>
+        <span class="num">{{ m.accuracy ?? '–' }}</span>
+        <span class="num">{{ m.pp }}</span>
+        <span class="learned">{{ m.learned.join(', ') }}</span>
+        <span class="desc">{{ m.desc }}</span>
+      </button>
+    } @empty {
+      <p class="empty">No moves match these filters. Clear the search or set a filter back to Any.</p>
+    }
+  </div>
+</dialog>

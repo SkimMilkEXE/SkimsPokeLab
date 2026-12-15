@@ -450,8 +450,10 @@ Builder and helpers grow together, so there's something usable at every step. **
   - Stat formulas, natures, EV/IV limits (252 per stat, 510 total) and presets live in `core/stats.ts` with tests against known numbers. Tera type shows only for Gen 9 Competitive teams. Mistyped items are refused with a message instead of saved.
 - [x] Showdown import/export (single team, paste and copy)
   - `core/showdown-text.ts` reads and writes Showdown's text itself, so the 6.6 MB `@pkmn/sim` isn't needed to export; tests check it against `@pkmn/sim`'s own `Teams.import`/`export`. Import is on My teams and always makes a Competitive team (section 4.4). Names are checked against the format's generation and the bundled Pokédex; anything unknown is left out and listed. Gender, shiny, happiness, Poké Ball and Gigantamax aren't stored yet and are reported as left out.
-- [ ] Backup/restore and single `.team` files (needs the Tauri `dialog` and `fs` plugins)
-  - Decided: one backup file in Showdown's format (`=== [gen9ou] Folder/Name ===`). Normal run teams carry a marker in the header that PokeLab reads back, so mode and game survive a restore and Showdown can still import the file.
+- [x] Backup/restore and single `.team` files
+  - One backup file in Showdown's format (`=== [gen9ou] Folder/Name ===`), written and read by `core/backup.ts`. Normal run teams use the tag `[gen3-normal-emerald]`: Showdown format ids never contain a hyphen, so it can't clash with a real format, and Showdown still imports the file. A `.team` file is the same format with one team, so it keeps its mode and game.
+  - **Back up** and **Open file** are on My teams; **Save as file** is on the Team screen. Opening a file always adds new teams (missing folders are created), so nothing saved is overwritten. Names are checked the same way as Showdown import, and anything left out is listed.
+  - Uses the Tauri `dialog` and `fs` plugins (2.9 / 2.8, `rust-version` raised to 1.94). Capabilities allow only the open and save dialogs and text reads and writes; the dialog adds just the picked file to the fs scope. In a plain browser (`npm start`) `FileService` falls back to a download and a file input.
 - [ ] Team sheet view: open / full / Showdown text layouts, print to PDF, save as PNG, copy buttons
 
 **3. Competitive: formats and analysis**

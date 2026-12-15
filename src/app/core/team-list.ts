@@ -95,6 +95,16 @@ export function createTeam(o: NewTeamOptions): Team {
   };
 }
 
+// the generation rules to use: from the showdown format id (gen9ou -> 9) or the run's game, newest when unset
+export const LATEST_GEN = 9;
+export function teamGeneration(team: Team, games: GameVersion[]): number {
+  if (team.mode === 'competitive') {
+    const match = /^gen(\d+)/.exec(team.format ?? '');
+    return match ? Number(match[1]) : LATEST_GEN;
+  }
+  return games.find((g) => g.key === team.game)?.generation ?? LATEST_GEN;
+}
+
 export function duplicateTeam(team: Team, id: string, now: number): Team {
   return { ...structuredClone(team), id, name: `${team.name} (copy)`, createdAt: now, updatedAt: now };
 }

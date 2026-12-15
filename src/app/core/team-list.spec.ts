@@ -1,5 +1,5 @@
 import { makeMember, makeTeam } from '../data/test-teams';
-import { createTeam, duplicateTeam, filterTeams, GameVersion, groupTeams, playthroughGames } from './team-list';
+import { createTeam, duplicateTeam, filterTeams, GameVersion, groupTeams, playthroughGames, teamGeneration } from './team-list';
 
 const gameName = (key: string) => ({ emerald: 'Emerald', platinum: 'Platinum' })[key] ?? key;
 
@@ -72,5 +72,16 @@ describe('playthroughGames', () => {
       v('the-teal-mask-scarlet', 'the-teal-mask'), v('scarlet', 'scarlet-violet'),
     ]);
     expect(games.map((g) => g.key)).toEqual(['red', 'scarlet']);
+  });
+});
+
+describe('teamGeneration', () => {
+  const emerald: GameVersion = { key: 'emerald', name: 'Emerald', versionGroup: 'emerald', generation: 3, pokedexes: ['hoenn'] };
+
+  it('reads the format id for competitive and the game for a run', () => {
+    expect(teamGeneration(makeTeam('a', { format: 'gen7ou' }), [])).toBe(7);
+    expect(teamGeneration(makeTeam('a', { format: null }), [])).toBe(9);
+    expect(teamGeneration(makeTeam('a', { mode: 'normal', format: null, game: 'emerald' }), [emerald])).toBe(3);
+    expect(teamGeneration(makeTeam('a', { mode: 'normal', format: null, game: null }), [emerald])).toBe(9);
   });
 });

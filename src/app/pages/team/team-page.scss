@@ -106,6 +106,34 @@
   margin-top: 0.5rem;
 }
 
+// ---------- legality ----------
+
+.legality {
+  margin-bottom: 1.25rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--danger);
+  background: var(--glass);
+
+  &.legal {
+    border-left-color: var(--reagent);
+  }
+
+  p {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+  }
+}
+
+.problem-count {
+  color: var(--danger);
+  font: 600 0.8rem var(--font-label);
+}
+
 .setting {
   display: flex;
   align-items: center;

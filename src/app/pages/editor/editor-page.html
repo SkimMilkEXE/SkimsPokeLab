@@ -26,6 +26,21 @@
           <p class="error" role="alert">{{ message }}</p>
         }
 
+        @if (team.mode === 'competitive' && legality(); as check) {
+          <section class="legality" [class.legal]="!check.problems.length" aria-live="polite" aria-label="Legality">
+            @if (check.problems.length) {
+              <p>{{ check.problems.length }} {{ check.problems.length === 1 ? 'problem' : 'problems' }} for {{ check.format }}</p>
+              <ul>
+                @for (problem of check.problems; track $index) {
+                  <li>{{ problem }}</li>
+                }
+              </ul>
+            } @else {
+              <p>✓ No problems for {{ check.format }}</p>
+            }
+          </section>
+        }
+
         @if (member(); as member) {
           <div class="editor" [attr.data-mode]="team.mode">
             <!-- identity and set details -->

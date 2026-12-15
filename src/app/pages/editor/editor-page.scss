@@ -39,6 +39,27 @@
   background: var(--glass);
 }
 
+.legality {
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--danger);
+  background: var(--glass);
+
+  &.legal {
+    border-left-color: var(--reagent);
+  }
+
+  p {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+  }
+}
+
 .missing h1 {
   font-size: 1.6rem;
   font-weight: 600;

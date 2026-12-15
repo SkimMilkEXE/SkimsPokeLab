@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { DexList, DexPokemon, inGame, TYPES } from '../../core/dex';
+import { problemsByMember } from '../../core/legality';
 import { changeSpecies, removeMember, setMember } from '../../core/members';
 import { Team, TeamMember } from '../../core/models';
 import { toID } from '../../core/names';
@@ -134,15 +135,42 @@ export class EditorPage {
   constructor() {
     void this.load();
 
-    // reload move pool and abilities only when the species or generation changes, not on every edit
-    const showdownKey = computed(() => {
-      const member = this.member();
-      return member ? `${member.species}|${this.gen()}` : null;
-    });
     effect(() => {
-      const key = showdownKey();
+      const key = this.showdownKey();
       if (key) untracked(() => this.loadShowdown(key));
     });
+
+    effect(() => {
+      const team = this.team();
+      if (team?.mode === 'competitive') untracked(() => this.checkLegality(team));
+    });
+  }
+
+  // reload move pool and abilities only when the species, generation or format changes, not on every edit.
+  // a competitive format adds the moves its validator allows from older games
+  private readonly showdownKey = computed(() => {
+    const member = this.member();
+    const format = this.team()?.mode === 'competitive' ? (this.team()?.format ?? null) : null;
+    return member ? JSON.stringify([member.species, this.gen(), format]) : null;
+  });
+
+  // this member's problems from showdown's validator; null when there's no check to show
+  protected readonly legality = signal<{ format: string; problems: string[] } | null>(null);
+  private legalityRun = 0;
+
+  private async checkLegality(team: Team): Promise<void> {
+    const run = ++this.legalityRun;
+    try {
+      const check = await this.showdown.validate(team.format, team.members);
+      if (run !== this.legalityRun) return; // a newer check took over
+      this.legality.set(check && {
+        format: check.format,
+        problems: problemsByMember(check.problems, team.members).bySlot.get(this.slot()) ?? [],
+      });
+    } catch (err) {
+      console.error(err);
+      if (run === this.legalityRun) this.legality.set(null);
+    }
   }
 
   private async load(): Promise<void> {
@@ -170,14 +198,13 @@ export class EditorPage {
   }
 
   private async loadShowdown(key: string): Promise<void> {
-    const [species, gen] = [key.slice(0, key.lastIndexOf('|')), Number(key.slice(key.lastIndexOf('|') + 1))];
+    const [species, gen, format] = JSON.parse(key) as [string, number, string | null];
     this.showdownState.set('loading');
     try {
       const [pool, abilities, items] = await Promise.all([
-        this.showdown.movePool(species, gen), this.showdown.abilities(species, gen), this.showdown.items(gen),
+        this.showdown.movePool(species, gen, format), this.showdown.abilities(species, gen), this.showdown.items(gen),
       ]);
-      const member = this.member();
-      if (!member || `${member.species}|${this.gen()}` !== key) return; // a newer request took over
+      if (this.showdownKey() !== key) return; // a newer request took over
       this.moves.set(pool.moves);
       this.movesGen.set(pool.gen);
       this.abilities.set(abilities);

@@ -30,14 +30,7 @@
             @if (team.mode === 'competitive') {
               <label class="setting">
                 <span>Format</span>
-                <input
-                  #formatInput
-                  placeholder="gen9ou"
-                  spellcheck="false"
-                  [value]="team.format ?? ''"
-                  (change)="setFormat(formatInput.value)"
-                  (keydown.enter)="formatInput.blur()"
-                />
+                <app-format-select [value]="team.format ?? ''" (valueChange)="setFormat($event)" />
               </label>
             } @else {
               <label class="setting">
@@ -80,6 +73,33 @@
           <p class="error" role="alert">{{ message }}</p>
         }
 
+        @if (team.mode === 'competitive' && legality(); as check) {
+          <section class="legality" [class.legal]="check.kind === 'legal'" aria-live="polite" aria-label="Legality">
+            @switch (check.kind) {
+              @case ('no-format') {
+                <p>Pick a format to check this team is legal.</p>
+              }
+              @case ('unknown') {
+                <p>Showdown doesn't have a format called "{{ team.format }}" in this version. Pick one from the Format list to check legality.</p>
+              }
+              @case ('failed') {
+                <p>Legality couldn't be checked. Showdown's rules failed to load.</p>
+              }
+              @case ('legal') {
+                <p>✓ Legal for {{ check.format }}</p>
+              }
+              @case ('problems') {
+                <p>{{ check.problems.length }} {{ check.problems.length === 1 ? 'problem' : 'problems' }} for {{ check.format }}</p>
+                <ul>
+                  @for (problem of check.problems; track $index) {
+                    <li>{{ problem }}</li>
+                  }
+                </ul>
+              }
+            }
+          </section>
+        }
+
         <ol class="cards" [attr.data-mode]="team.mode" aria-label="Team members">
           @for (card of cards(); track card.slot) {
             @if (card.member; as member) {
@@ -99,6 +119,9 @@
                       }
                     </span>
                     <span class="small">Level {{ member.level }}</span>
+                    @if (problemCount(card.slot); as count) {
+                      <span class="problem-count">{{ count }} {{ count === 1 ? 'problem' : 'problems' }}</span>
+                    }
                   </div>
                 </div>
 

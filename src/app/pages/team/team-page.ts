@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { exportBackup, teamFileName } from '../../core/backup';
 import { DexList, DexPokemon, inGame } from '../../core/dex';
+import { problemsByMember } from '../../core/legality';
 import { changeSpecies, formatEvs, newMember, removeMember, setMember } from '../../core/members';
 import { Team } from '../../core/models';
 import { toID } from '../../core/names';
@@ -10,17 +11,24 @@ import { GameVersion, MODES, playthroughGames } from '../../core/team-list';
 import { TeamRepository } from '../../data/team-repository';
 import { FileService } from '../../services/file.service';
 import { GameDataService } from '../../services/game-data.service';
+import { ShowdownService } from '../../services/showdown.service';
+import { FormatSelect } from '../../shared/format-select/format-select';
 import { Sprite } from '../../shared/sprite/sprite';
 import { TypeChip } from '../../shared/type-chip/type-chip';
 import { DexPicker } from '../dex/dex-picker';
 
 const SLOTS = [0, 1, 2, 3, 4, 5];
+
+type Legality =
+  | { kind: 'no-format' | 'unknown' | 'failed' | 'no-members' }
+  | { kind: 'legal'; format: string }
+  | { kind: 'problems'; format: string; problems: string[] };
 const MOVE_SLOTS = [0, 1, 2, 3];
 
 // one team: six cards, name, format or game, and the pokedex picker for filling slots
 @Component({
   selector: 'app-team-page',
-  imports: [RouterLink, Sprite, TypeChip, DexPicker],
+  imports: [RouterLink, Sprite, TypeChip, DexPicker, FormatSelect],
   templateUrl: './team-page.html',
   styleUrl: './team-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +37,7 @@ export class TeamPage implements OnInit {
   private readonly repo = inject(TeamRepository);
   private readonly gameData = inject(GameDataService);
   private readonly files = inject(FileService);
+  private readonly showdown = inject(ShowdownService);
   private readonly teamId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly moveSlots = MOVE_SLOTS;
@@ -49,6 +58,17 @@ export class TeamPage implements OnInit {
   protected readonly copyStatus = signal('');
 
   protected readonly exportText = computed(() => exportTeam(this.team()?.members ?? []));
+
+  // showdown's validator, run after every change to a competitive team
+  protected readonly legality = signal<Legality | null>(null);
+  private legalityRun = 0;
+  private readonly problemSlots = computed(() => {
+    const check = this.legality();
+    return check?.kind === 'problems' ? problemsByMember(check.problems, this.team()?.members ?? []).bySlot : new Map<number, string[]>();
+  });
+  protected problemCount(slot: number): number {
+    return this.problemSlots().get(slot)?.length ?? 0;
+  }
 
   protected readonly mode = computed(() => MODES.find((m) => m.mode === this.team()?.mode) ?? MODES[0]);
   protected readonly showEvs = computed(() => this.team()?.mode === 'competitive' || this.showAdvanced());
@@ -78,6 +98,31 @@ export class TeamPage implements OnInit {
     const game = this.game();
     return this.allowed() && game ? `Only Pokémon in ${game.name}'s Pokédex` : null;
   });
+
+  constructor() {
+    effect(() => {
+      const team = this.team();
+      if (team?.mode === 'competitive') untracked(() => this.checkLegality(team));
+    });
+  }
+
+  private async checkLegality(team: Team): Promise<void> {
+    const run = ++this.legalityRun;
+    let result: Legality;
+    if (!team.format) result = { kind: 'no-format' };
+    else {
+      try {
+        const check = await this.showdown.validate(team.format, team.members);
+        if (!check) result = { kind: 'unknown' };
+        else if (!team.members.length) result = { kind: 'no-members' };
+        else result = check.problems.length ? { kind: 'problems', ...check } : { kind: 'legal', format: check.format };
+      } catch (err) {
+        console.error(err);
+        result = { kind: 'failed' };
+      }
+    }
+    if (run === this.legalityRun) this.legality.set(result); // an older check finishing late is dropped
+  }
 
   async ngOnInit(): Promise<void> {
     try {

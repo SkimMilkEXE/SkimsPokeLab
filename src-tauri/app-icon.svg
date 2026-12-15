@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- source for every app icon; regenerate with: npx tauri icon src-tauri/app-icon.svg -->
+  <defs>
+    <path id="tube" d="M 342 150 V 724 A 170 170 0 0 0 682 724 V 150 Z"/>
+    <clipPath id="tube-clip"><use href="#tube"/></clipPath>
+    <clipPath id="ball-clip"><circle r="100"/></clipPath>
+    <clipPath id="ball-top"><rect x="-100" y="-100" width="200" height="100"/></clipPath>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fe3c6"/>
+      <stop offset="1" stop-color="#17a097"/>
+    </linearGradient>
+
+    <!-- poke ball, centered on 0,0 -->
+    <g id="poke-ball">
+      <g clip-path="url(#ball-clip)">
+        <rect x="-100" y="-100" width="200" height="100" fill="#e3350d"/>
+        <rect x="-100" y="0" width="200" height="100" fill="#f4f4f4"/>
+        <rect x="-100" y="-11" width="200" height="22" fill="#1b1b1b"/>
+      </g>
+      <circle r="100" fill="none" stroke="#1b1b1b" stroke-width="18"/>
+      <circle r="32" fill="#1b1b1b"/>
+      <circle r="18" fill="#f4f4f4"/>
+    </g>
+
+    <!-- great ball, centered on 0,0 -->
+    <g id="great-ball">
+      <g clip-path="url(#ball-clip)">
+        <rect x="-100" y="-100" width="200" height="100" fill="#2f6bd8"/>
+        <rect x="-100" y="0" width="200" height="100" fill="#f4f4f4"/>
+        <g clip-path="url(#ball-top)" fill="#e3350d">
+          <ellipse cx="-68" cy="-52" rx="18" ry="62" transform="rotate(-38 -68 -52)"/>
+          <ellipse cx="68" cy="-52" rx="18" ry="62" transform="rotate(38 68 -52)"/>
+        </g>
+        <rect x="-100" y="-11" width="200" height="22" fill="#1b1b1b"/>
+      </g>
+      <circle r="100" fill="none" stroke="#1b1b1b" stroke-width="18"/>
+      <circle r="32" fill="#1b1b1b"/>
+      <circle r="18" fill="#f4f4f4"/>
+    </g>
+  </defs>
+
+  <!-- whole tube tilted, like it's on a lab rack -->
+  <g transform="rotate(-20 512 512)">
+    <!-- glass and liquid -->
+    <use href="#tube" fill="#e8f8f3"/>
+    <g clip-path="url(#tube-clip)">
+      <path d="M 300 330 Q 380 300 460 330 T 620 330 T 780 330 V 960 H 300 Z" fill="url(#liquid)"/>
+      <!-- floating balls -->
+      <use href="#great-ball" transform="translate(540 480) rotate(25) scale(0.95)"/>
+      <use href="#poke-ball" transform="translate(505 722) rotate(-15) scale(1.08)"/>
+      <!-- bubbles -->
+      <g fill="#ffffff" opacity="0.85">
+        <circle cx="412" cy="420" r="18"/>
+        <circle cx="440" cy="360" r="11"/>
+        <circle cx="630" cy="640" r="14"/>
+        <circle cx="610" cy="580" r="9"/>
+        <circle cx="400" cy="560" r="10"/>
+      </g>
+      <!-- glass shine -->
+      <rect x="376" y="170" width="22" height="330" rx="11" fill="#ffffff" opacity="0.55"/>
+    </g>
+    <use href="#tube" fill="none" stroke="#1b1b1b" stroke-width="30" stroke-linejoin="round"/>
+    <!-- rim -->
+    <rect x="306" y="112" width="412" height="56" rx="20" fill="#f4f4f4" stroke="#1b1b1b" stroke-width="30"/>
+  </g>
+</svg>

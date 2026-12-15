@@ -1,0 +1,8 @@
+[
+{"pokemon":63,"area":"Celadon City","method":"gift","minLevel":8,"maxLevel":8,"rate":100,"conditions":["coins-150"]},
+{"pokemon":25,"area":"Celadon City","method":"gift","minLevel":12,"maxLevel":12,"rate":100,"conditions":["coins-620"]},
+{"pokemon":116,"area":"Celadon City","method":"gift","minLevel":18,"maxLevel":18,"rate":100,"conditions":["coins-1000"]},
+{"pokemon":36,"area":"Celadon City","method":"gift","minLevel":24,"maxLevel":24,"rate":100,"conditions":["coins-2880"]},
+{"pokemon":148,"area":"Celadon City","method":"gift","minLevel":30,"maxLevel":30,"rate":100,"conditions":["coins-5400"]},
+{"pokemon":137,"area":"Celadon City","method":"gift","minLevel":22,"maxLevel":22,"rate":100,"conditions":["coins-8300"]}
+]

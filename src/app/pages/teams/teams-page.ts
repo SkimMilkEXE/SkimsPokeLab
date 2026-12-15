@@ -2,17 +2,21 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { exportBackup, parseBackup } from '../../core/backup';
 import { Folder, Team, TeamMember, TeamMode } from '../../core/models';
 import { toID } from '../../core/names';
-import { parseShowdown, toMembers } from '../../core/showdown-text';
+import { NameLookup, parseShowdown, toMembers } from '../../core/showdown-text';
 import {
   createTeam, duplicateTeam, filterTeams, GameVersion, groupTeams, MODES, playthroughGames, teamGeneration,
 } from '../../core/team-list';
 import { TeamRepository } from '../../data/team-repository';
+import { FileFilter, FileService } from '../../services/file.service';
 import { GameDataService } from '../../services/game-data.service';
 import { ShowdownService } from '../../services/showdown.service';
 
 const SLOTS = [0, 1, 2, 3, 4, 5];
+const BACKUP_FILES: FileFilter[] = [{ name: 'Showdown backup', extensions: ['txt'] }];
+const OPEN_FILES: FileFilter[] = [{ name: 'Teams and backups', extensions: ['team', 'txt'] }];
 
 @Component({
   selector: 'app-teams-page',
@@ -26,6 +30,7 @@ export class TeamsPage implements OnInit {
   private readonly gameData = inject(GameDataService);
   private readonly showdown = inject(ShowdownService);
   private readonly router = inject(Router);
+  private readonly files = inject(FileService);
 
   protected readonly modes = MODES;
   protected readonly slots = SLOTS;
@@ -58,6 +63,9 @@ export class TeamsPage implements OnInit {
   protected readonly importBusy = signal(false);
   protected readonly importProblems = signal<string[]>([]);
   protected readonly importedId = signal<string | null>(null);
+
+  // result of the last backup or restore
+  protected readonly notice = signal<{ text: string; problems: string[] } | null>(null);
 
   // new folder input
   protected readonly addingFolder = signal(false);
@@ -137,9 +145,7 @@ export class TeamsPage implements OnInit {
         folderId: this.folderId(),
         now: Date.now(),
       });
-      const known = new Set((await this.gameData.getPokemon()).flatMap((p) => (p.showdown ? [toID(p.showdown)] : [])));
-      const lookup = await this.showdown.nameLookup(teamGeneration(team, []), known);
-      const { members, problems } = toMembers(sets, lookup);
+      const { members, problems } = toMembers(sets, await this.lookupFor(teamGeneration(team, [])));
       this.importProblems.set(problems);
       if (!members.length) return; // nothing worth saving; the problems say why
       await this.repo.saveTeam({ ...team, members });
@@ -168,6 +174,63 @@ export class TeamsPage implements OnInit {
       this.creating.set(false);
       await this.refresh();
     });
+  }
+
+  // ---------- backup and restore ----------
+
+  protected async backUp(): Promise<void> {
+    await this.run('The backup could not be saved.', async () => {
+      const date = new Date().toISOString().slice(0, 10);
+      const text = exportBackup(this.teams(), this.folders(), this.games());
+      if (await this.files.saveText(`PokeLab backup ${date}.txt`, text, BACKUP_FILES)) {
+        this.notice.set({ text: `Saved a backup of ${this.teams().length} teams.`, problems: [] });
+      }
+    });
+  }
+
+  // opens a backup or a .team file. teams are added as new ones, so nothing saved is overwritten
+  protected async openFile(): Promise<void> {
+    await this.run('The file could not be opened.', async () => {
+      const text = await this.files.openText(OPEN_FILES);
+      if (text === null) return;
+      const backup = parseBackup(text);
+      if (!backup.length) {
+        this.notice.set({ text: 'No teams were found in that file. Open a Showdown backup or a .team file.', problems: [] });
+        return;
+      }
+
+      const folderIds = new Map(this.folders().map((f) => [f.name, f.id]));
+      const problems: string[] = [];
+      const now = Date.now();
+      for (const entry of backup) {
+        let folderId = entry.folder ? (folderIds.get(entry.folder) ?? null) : null;
+        if (entry.folder && !folderId) {
+          folderId = crypto.randomUUID();
+          await this.repo.saveFolder({ id: folderId, name: entry.folder });
+          folderIds.set(entry.folder, folderId);
+        }
+        const team = createTeam({ ...entry, id: crypto.randomUUID(), folderId, now });
+        const result = toMembers(entry.sets, await this.lookupFor(teamGeneration(team, this.games())));
+        problems.push(...result.problems.map((p) => `${team.name}: ${p}`));
+        await this.repo.saveTeam({ ...team, members: result.members });
+      }
+      await this.refresh();
+      this.notice.set({ text: `Added ${backup.length} ${backup.length === 1 ? 'team' : 'teams'} from the file.`, problems });
+    });
+  }
+
+  // name checks for imports, one per generation. species must be in the bundled dex so they have sprites
+  private readonly lookups = new Map<number, Promise<NameLookup>>();
+  private lookupFor(gen: number): Promise<NameLookup> {
+    let lookup = this.lookups.get(gen);
+    if (!lookup) {
+      lookup = this.gameData.getPokemon().then((pokemon) =>
+        this.showdown.nameLookup(gen, new Set(pokemon.flatMap((p) => (p.showdown ? [toID(p.showdown)] : [])))),
+      );
+      lookup.catch(() => this.lookups.delete(gen)); // a failed load can be retried
+      this.lookups.set(gen, lookup);
+    }
+    return lookup;
   }
 
   // ---------- row actions ----------

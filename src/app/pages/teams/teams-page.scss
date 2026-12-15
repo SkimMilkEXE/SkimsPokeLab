@@ -93,6 +93,38 @@
   background: var(--glass);
 }
 
+// result of a backup or restore; red only when something was left out
+.notice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--reagent);
+  background: var(--glass);
+
+  &.has-problems {
+    border-left-color: var(--danger);
+  }
+
+  p {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  ul {
+    grid-column: 1;
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  button {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
 // ---------- new team ----------
 
 .new-team {

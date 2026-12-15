@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { exportBackup, teamFileName } from '../../core/backup';
 import { DexList, DexPokemon, inGame } from '../../core/dex';
 import { changeSpecies, formatEvs, newMember, removeMember, setMember } from '../../core/members';
 import { Team } from '../../core/models';
@@ -7,6 +8,7 @@ import { toID } from '../../core/names';
 import { exportTeam } from '../../core/showdown-text';
 import { GameVersion, MODES, playthroughGames } from '../../core/team-list';
 import { TeamRepository } from '../../data/team-repository';
+import { FileService } from '../../services/file.service';
 import { GameDataService } from '../../services/game-data.service';
 import { Sprite } from '../../shared/sprite/sprite';
 import { TypeChip } from '../../shared/type-chip/type-chip';
@@ -26,6 +28,7 @@ const MOVE_SLOTS = [0, 1, 2, 3];
 export class TeamPage implements OnInit {
   private readonly repo = inject(TeamRepository);
   private readonly gameData = inject(GameDataService);
+  private readonly files = inject(FileService);
   private readonly teamId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly moveSlots = MOVE_SLOTS;
@@ -140,6 +143,20 @@ export class TeamPage implements OnInit {
       // no clipboard access: select the text so ctrl+c still works
       box.select();
       this.copyStatus.set('Copying was blocked. The text is selected, so press Ctrl+C.');
+    }
+  }
+
+  // a .team file is a one-team showdown backup, so it keeps the mode and game and opens from My teams
+  protected async saveFile(): Promise<void> {
+    const team = this.team();
+    if (!team) return;
+    try {
+      this.error.set(null);
+      const text = exportBackup([team], [], this.games());
+      await this.files.saveText(teamFileName(team.name), text, [{ name: 'PokeLab team', extensions: ['team'] }]);
+    } catch (err) {
+      console.error(err);
+      this.error.set('The team file could not be saved. Check the folder can be written to and try again.');
     }
   }
 

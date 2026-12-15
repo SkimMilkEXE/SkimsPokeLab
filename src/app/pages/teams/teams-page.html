@@ -44,12 +44,28 @@
       @if (currentFolder(); as folder) {
         <button type="button" class="quiet" (click)="deleteFolder(folder)">Delete folder</button>
       }
+      <button type="button" class="quiet" (click)="backUp()" [disabled]="!teams().length">Back up</button>
+      <button type="button" class="quiet" (click)="openFile()">Open file</button>
       <button type="button" class="quiet" (click)="openImport()" [disabled]="importing()">Import</button>
       <button type="button" class="primary" (click)="openNewTeam()" [disabled]="creating()">New team</button>
     </header>
 
     @if (error(); as message) {
       <p class="error" role="alert">{{ message }}</p>
+    }
+
+    @if (notice(); as n) {
+      <div class="notice" [class.has-problems]="n.problems.length" role="status">
+        <p>{{ n.text }}</p>
+        @if (n.problems.length) {
+          <ul>
+            @for (problem of n.problems; track $index) {
+              <li>{{ problem }}</li>
+            }
+          </ul>
+        }
+        <button type="button" class="quiet" (click)="notice.set(null)">Dismiss</button>
+      </div>
     }
 
     @if (creating()) {

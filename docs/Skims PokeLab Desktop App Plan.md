@@ -454,7 +454,10 @@ Builder and helpers grow together, so there's something usable at every step. **
   - One backup file in Showdown's format (`=== [gen9ou] Folder/Name ===`), written and read by `core/backup.ts`. Normal run teams use the tag `[gen3-normal-emerald]`: Showdown format ids never contain a hyphen, so it can't clash with a real format, and Showdown still imports the file. A `.team` file is the same format with one team, so it keeps its mode and game.
   - **Back up** and **Open file** are on My teams; **Save as file** is on the Team screen. Opening a file always adds new teams (missing folders are created), so nothing saved is overwritten. Names are checked the same way as Showdown import, and anything left out is listed.
   - Uses the Tauri `dialog` and `fs` plugins (2.9 / 2.8, `rust-version` raised to 1.94). Capabilities allow only the open and save dialogs and text reads and writes; the dialog adds just the picked file to the fs scope. In a plain browser (`npm start`) `FileService` falls back to a download and a file input.
-- [ ] Team sheet view: open / full / Showdown text layouts, print to PDF, save as PNG, copy buttons
+- [x] Team sheet view: open / full / Showdown text layouts, print to PDF, save as PNG, copy buttons
+  - Route `team/:id/sheet`, opened from the Team screen, each row on My teams, and straight after a clean Showdown import. VGC formats start on the open sheet, everything else on the full sheet. `core/sheet.ts` decides what each layout shows (tested): the open sheet never shows nature, EVs or IVs, and a playthrough's full sheet shows nature but not EVs/IVs.
+  - Trainer name and format label are kept in `localStorage` on this computer (no schema change, not in backups). Team name edits save to the team.
+  - Print uses `window.print()` with an `@media print` stylesheet that hides the app chrome. Save as image uses `html-to-image` (PNG at 2x) and `FileService`, which now also writes binary files (`fs:allow-write-file`). Copy buttons use the browser clipboard, so the `clipboard-manager` plugin isn't needed.
 
 **3. Competitive: formats and analysis**
 - [ ] `@pkmn/sim`: format picker, Showdown move pools, legality on the Team and Editor screens

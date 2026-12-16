@@ -353,12 +353,14 @@ CREATE TABLE usage_detail (      -- moves, items, abilities, spreads, tera types
   PRIMARY KEY (format, month, cutoff, species, kind, value)
 );
 CREATE TABLE usage_teammates (
-  format TEXT, month TEXT, cutoff INTEGER, species TEXT, teammate TEXT, score REAL,
+  format TEXT, month TEXT, cutoff INTEGER, species TEXT, teammate TEXT,
+  pct REAL,                     -- share of this Pokémon's teams that have the teammate
+  lift REAL,                    -- pct minus the teammate's own usage (more often than chance)
   PRIMARY KEY (format, month, cutoff, species, teammate)
 );
-CREATE TABLE usage_counters (
+CREATE TABLE usage_counters (   -- chaos JSON has no KO / switch split, only Smogon's n, p, d
   format TEXT, month TEXT, cutoff INTEGER, species TEXT, counter TEXT,
-  score REAL, ko_pct REAL, switch_pct REAL,
+  score REAL, pct REAL, dev REAL, matchups INTEGER,  -- score = p - 4·d, as Smogon ranks checks
   PRIMARY KEY (format, month, cutoff, species, counter)
 );
 CREATE INDEX idx_usage_rank ON usage(format, month, cutoff, usage_pct DESC);
@@ -476,7 +478,12 @@ Builder and helpers grow together, so there's something usable at every step. **
   - Not yet: status moves, roles and smarter items (milestone 4 uses usage data); a rejected random pick is swapped rather than given another ability (Garchomp's Sand Veil in OU).
 
 **4. Competitive: usage data + first helper features**
-- [ ] Import Smogon chaos JSON into SQLite; Pokémon usage panel
+- [ ] Import Smogon chaos JSON into SQLite; Pokémon usage panel (built; waiting on a desktop run to confirm the download)
+  - Migration 2 adds the usage tables (section 8, with the teammate and counter columns as built). `core/usage.ts` (tested) reads chaos JSON, keeps the top entries per Pokémon (`USAGE_LIMITS`: 20 moves, 10 items, 20 teammates ranked by lift, 20 counters with 20+ matchups...) and writes one `BEGIN IMMEDIATE … COMMIT` statement that replaces the month and keeps the newest 3. Gen 9 OU 1695 (8.6 MB): 292 Pokémon, ~23,000 rows, parsed in 0.26 s in `workers/stats.worker.ts`, saved in under 0.1 s. Repository tests run the real migrations and SQL on Node's built-in SQLite.
+  - Download: `tauri-plugin-http` (Smogon sends no CORS header), allowed only for `https://www.smogon.com/stats/*`, with `User-Agent: SkimsPokeLab/0.1 (+GitHub URL)`. `StatsUpdateService` runs on launch, at most once a day, for formats the user has Competitive teams in; a month already saved is never fetched again; cutoff is the second-highest Smogon offers (1695 for OU, 1630 for most).
+  - Editor usage panel (Competitive with a format): usage %, team count (flagged under 500), top moves, items, abilities, Tera types, spreads, teammates with lift, checks and counters, and the source line (format, month, cutoff, battles).
+  - Editor item picker (all modes), grouped like Showdown's: items made for this Pokémon (its Mega Stone, Light Ball; a form that needs an item gets only that), common on it from usage stats with %, a fixed Popular list (`POPULAR_ITEMS`), then all items. Items with no battle use (Poké Balls, evolution items, fossils, sweets, TRs) are left out; National Dex formats also list older games' items. Rules in `core/items.ts` (tested). No item icons: there's no item sprite sheet to use.
+  - Not yet: the bundled first-launch snapshot (7.1 step 1) and Settings for cutoff and minimum sample.
 - [ ] **Set auto-fill** from usage, plus Auto-build using common sets (6.2 D)
 - [ ] Usage % and tier on Pokédex cards
 - [ ] Role checklist (6.2 C)

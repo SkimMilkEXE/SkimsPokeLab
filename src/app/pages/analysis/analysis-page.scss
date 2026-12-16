@@ -1,17 +1,6 @@
 .page {
   max-width: 72rem;
-  padding: 1.25rem 2rem 3rem;
-}
-
-.back {
-  color: var(--ink-muted);
-  font: 500 0.95rem var(--font-label);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--ink);
-    text-decoration: underline;
-  }
+  padding: var(--space-5) var(--space-6) var(--space-6);
 }
 
 .muted {
@@ -29,37 +18,17 @@
   background: var(--glass);
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.head {
-  margin: 0.75rem 0 1.25rem;
-
-  h1 {
-    margin: 0;
-    font: 600 1.7rem/1.2 var(--font-label);
-  }
-
-  p {
-    margin: 0.25rem 0 0;
-  }
-}
-
 .panel {
-  margin-bottom: 1.5rem;
-  padding: 1.1rem 1.25rem 1.25rem;
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5) var(--space-5);
   border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
   background: var(--glass);
+  box-shadow: var(--glass-edge);
 
   h2 {
     margin: 0;
-    font: 600 1.2rem var(--font-label);
+    font: 800 var(--text-l) var(--font-label);
   }
 
   > p {
@@ -113,18 +82,18 @@
 }
 
 .cell.weak {
-  background: #f7d8d0;
-  color: var(--danger);
+  background: var(--bad-bg);
+  color: var(--bad-ink);
 }
 
 .cell.resist {
-  background: #d3eeeb;
-  color: #0f6f68;
+  background: var(--good-bg);
+  color: var(--good-ink);
 }
 
 .cell.immune {
   background: var(--ink);
-  color: #fff;
+  color: var(--specimen);
 }
 
 .count {

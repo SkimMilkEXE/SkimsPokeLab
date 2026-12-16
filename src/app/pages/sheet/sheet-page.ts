@@ -16,6 +16,7 @@ import { GameDataService } from '../../services/game-data.service';
 import { ShowdownService } from '../../services/showdown.service';
 import { Sprite } from '../../shared/sprite/sprite';
 import { TypeChip } from '../../shared/type-chip/type-chip';
+import { Icon } from '../../shared/icon/icon';
 
 // trainer name and format labels stay on this computer only (not in the database or backups)
 const TRAINER_KEY = 'pokelab.sheet.trainer';
@@ -30,7 +31,7 @@ const LAYOUTS: { layout: SheetLayout; label: string }[] = [
 // a read-only view of the team for sharing, printing and tournaments
 @Component({
   selector: 'app-sheet-page',
-  imports: [RouterLink, Sprite, TypeChip],
+  imports: [RouterLink, Sprite, TypeChip, Icon],
   templateUrl: './sheet-page.html',
   styleUrl: './sheet-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

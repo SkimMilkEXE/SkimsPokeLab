@@ -14,11 +14,12 @@ import { HelperService } from '../../services/helper.service';
 import { ShowdownService } from '../../services/showdown.service';
 import { Sprite } from '../../shared/sprite/sprite';
 import { TypeChip } from '../../shared/type-chip/type-chip';
+import { Icon } from '../../shared/icon/icon';
 
 // type matchups, attack coverage and speed order for one team, using its generation's type chart
 @Component({
   selector: 'app-analysis-page',
-  imports: [RouterLink, Sprite, TypeChip],
+  imports: [Icon, RouterLink, Sprite, TypeChip],
   templateUrl: './analysis-page.html',
   styleUrl: './analysis-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

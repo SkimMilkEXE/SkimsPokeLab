@@ -1,5 +1,4 @@
 <main class="page">
-  <a class="back" [routerLink]="['/team', teamId]">Back to team</a>
 
   @switch (state()) {
     @case ('loading') {
@@ -16,7 +15,7 @@
     }
     @case ('ready') {
       @if (team(); as team) {
-        <div class="toolbar">
+        <div class="toolbar band slim" [attr.data-mode]="team.mode">
           <div class="tabs" role="tablist" aria-label="Sheet layout">
             @for (l of layouts; track l.layout) {
               <button
@@ -32,12 +31,12 @@
           </div>
           <div class="actions">
             @if (layout() === 'showdown') {
-              <button type="button" class="primary" (click)="copyShowdown()">Copy Showdown</button>
+              <button type="button" class="primary" (click)="copyShowdown()"><app-icon name="code" />Copy Showdown</button>
             } @else {
-              <button type="button" class="quiet" (click)="print()">Print / Save as PDF</button>
-              <button type="button" class="quiet" (click)="saveImage()">Save as image</button>
-              <button type="button" class="quiet" (click)="copyShowdown()">Copy Showdown</button>
-              <button type="button" class="primary" (click)="copySheet()">Copy team sheet</button>
+              <button type="button" class="quiet" (click)="print()"><app-icon name="print" />Print / Save as PDF</button>
+              <button type="button" class="quiet" (click)="saveImage()"><app-icon name="image" />Save as image</button>
+              <button type="button" class="quiet" (click)="copyShowdown()"><app-icon name="code" />Copy Showdown</button>
+              <button type="button" class="primary" (click)="copySheet()"><app-icon name="copy" />Copy team sheet</button>
             }
           </div>
         </div>

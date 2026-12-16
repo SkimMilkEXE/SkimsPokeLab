@@ -19,6 +19,7 @@ import { Sprite } from '../../shared/sprite/sprite';
 import { TypeChip } from '../../shared/type-chip/type-chip';
 import { DexPicker } from '../dex/dex-picker';
 import { ItemPicker } from '../editor/item-picker';
+import { Icon } from '../../shared/icon/icon';
 
 interface Opponent {
   member: TeamMember; // the typical build, before a spread preset
@@ -31,7 +32,7 @@ const NO_SCREENS: Screens = { reflect: false, lightScreen: false };
 // damage calc: one of your members against any pokemon, both directions, with showdown's own numbers
 @Component({
   selector: 'app-calc-page',
-  imports: [RouterLink, Sprite, TypeChip, DexPicker, ItemPicker],
+  imports: [Icon, RouterLink, Sprite, TypeChip, DexPicker, ItemPicker],
   templateUrl: './calc-page.html',
   styleUrl: './calc-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

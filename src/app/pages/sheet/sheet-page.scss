@@ -1,27 +1,8 @@
+@use '../../../theme';
+
 .page {
   max-width: 72rem;
-  padding: 1.25rem 2rem 3rem;
-}
-
-[data-mode='competitive'] {
-  --mode: var(--mode-competitive);
-}
-[data-mode='normal'] {
-  --mode: var(--mode-normal);
-}
-[data-mode='nuzlocke'] {
-  --mode: var(--mode-nuzlocke);
-}
-
-.back {
-  color: var(--ink-muted);
-  font: 500 0.95rem var(--font-label);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--ink);
-    text-decoration: underline;
-  }
+  padding: var(--space-5) var(--space-6) var(--space-6);
 }
 
 .muted {
@@ -39,15 +20,6 @@
   background: var(--glass);
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 // ---------- toolbar ----------
 
 .toolbar {
@@ -56,8 +28,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin: 0.75rem 0 0.25rem;
-  border-bottom: 1px solid var(--line);
 }
 
 .tabs {
@@ -104,11 +74,13 @@
 
 // ---------- the sheet ----------
 
-// a white page, so the screen, the png and the printout look the same
+// a white page in both themes, so the screen, the png and the printout look the same
 .sheet {
+  @include theme.light-tokens;
+
   padding: 1.5rem 1.75rem 1.75rem;
   border-top: 6px solid var(--mode);
-  background: #fff;
+  background: var(--glass);
   color: var(--ink);
 }
 
@@ -290,7 +262,6 @@
     padding: 0;
   }
 
-  .back,
   .toolbar,
   .status,
   .error {

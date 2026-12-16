@@ -1,5 +1,4 @@
 <main class="page">
-  <a class="back" [routerLink]="['/team', teamId]">Back to team</a>
 
   @switch (state()) {
     @case ('loading') {
@@ -13,7 +12,7 @@
     }
     @case ('ready') {
       @if (team(); as team) {
-        <header class="head">
+        <header class="band slim" [attr.data-mode]="team.mode">
           <h1>{{ team.name }}</h1>
           <p class="muted">Analysis with the Gen {{ gen() }} type chart</p>
         </header>
@@ -27,7 +26,13 @@
         } @else if (grid().length) {
           <!-- type matchups -->
           <section class="panel" aria-labelledby="matchups-title">
-            <h2 id="matchups-title">Type matchups</h2>
+            <header class="panel-head">
+              <span class="icon-badge"><app-icon name="target" /></span>
+              <div>
+                <p class="eyebrow">Defense</p>
+                <h2 id="matchups-title">Type matchups</h2>
+              </div>
+            </header>
             <p class="muted small">Damage each attacking type does to each member, counting abilities like Levitate. Blank is neutral.</p>
             <div class="table-wrap">
               <table class="grid">
@@ -85,7 +90,13 @@
 
           <!-- attack coverage -->
           <section class="panel" aria-labelledby="coverage-title">
-            <h2 id="coverage-title">Attack coverage</h2>
+            <header class="panel-head">
+              <span class="icon-badge"><app-icon name="bolt" /></span>
+              <div>
+                <p class="eyebrow">Offense</p>
+                <h2 id="coverage-title">Attack coverage</h2>
+              </div>
+            </header>
             <p class="muted small">
               Your damaging moves hit {{ coveredCount() }} of {{ coverage().length }} types super-effectively.
               @if (!attackTypes().length) {
@@ -114,7 +125,13 @@
 
           <!-- speed order -->
           <section class="panel" aria-labelledby="speed-title">
-            <h2 id="speed-title">Speed order</h2>
+            <header class="panel-head">
+              <span class="icon-badge"><app-icon name="chart" /></span>
+              <div>
+                <p class="eyebrow">Speed</p>
+                <h2 id="speed-title">Speed order</h2>
+              </div>
+            </header>
             <p class="muted small">Final Speed with each member's level, nature, EVs and IVs, before items and boosts.</p>
             <ol class="speeds">
               @for (s of speeds(); track $index) {
@@ -132,7 +149,13 @@
           @if (roles().length) {
             <!-- role checklist (competitive) -->
             <section class="panel" aria-labelledby="roles-title">
-              <h2 id="roles-title">Roles</h2>
+              <header class="panel-head">
+                <span class="icon-badge"><app-icon name="shield" /></span>
+                <div>
+                  <p class="eyebrow">Team roles</p>
+                  <h2 id="roles-title">Roles</h2>
+                </div>
+              </header>
               <p class="muted small">
                 Common {{ doubles() ? 'doubles' : 'singles' }} jobs and who does them, from moves, abilities and items
                 ({{ rolesCovered() }} of {{ roles().length }} on this team). They're not rules: a team built around one plan

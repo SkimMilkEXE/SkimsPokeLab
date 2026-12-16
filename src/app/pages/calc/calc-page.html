@@ -1,5 +1,4 @@
 <main class="page">
-  <a class="back" [routerLink]="['/team', teamId]">Back to team</a>
 
   @switch (state()) {
     @case ('loading') {
@@ -13,7 +12,7 @@
     }
     @case ('ready') {
       @if (team(); as team) {
-        <header class="head">
+        <header class="band slim" [attr.data-mode]="team.mode">
           <h1>Damage calc</h1>
           <p class="muted">{{ team.name }}, Gen {{ gen() }}{{ doubles() ? ', doubles: spread moves do 0.75×' : '' }}</p>
         </header>
@@ -28,7 +27,13 @@
           <div class="sides">
             <!-- your side -->
             <section class="panel side" aria-labelledby="mine-title">
-              <h2 id="mine-title">Your Pokémon</h2>
+              <header class="panel-head">
+                <span class="icon-badge"><app-icon name="users" /></span>
+                <div>
+                  <p class="eyebrow">Your side</p>
+                  <h2 id="mine-title">Your Pokémon</h2>
+                </div>
+              </header>
               <select #memberSelect aria-label="Team member" (change)="mineSlot.set(+memberSelect.value)">
                 @for (m of members(); track m.slot) {
                   <option [value]="m.slot" [selected]="m.slot === mineSlot()">{{ m.nickname || m.species }}</option>
@@ -68,7 +73,13 @@
 
             <!-- their side -->
             <section class="panel side" aria-labelledby="theirs-title">
-              <h2 id="theirs-title">Opponent</h2>
+              <header class="panel-head">
+                <span class="icon-badge"><app-icon name="radar" /></span>
+                <div>
+                  <p class="eyebrow">Their side</p>
+                  <h2 id="theirs-title">Opponent</h2>
+                </div>
+              </header>
               <button type="button" class="quiet" (click)="picking.set('opponent')" [disabled]="!pokemon().length || building()">
                 {{ building() ? 'Building its set…' : opponent() ? 'Change opponent' : 'Choose an opponent' }}
               </button>
@@ -142,7 +153,13 @@
 
           <!-- field -->
           <section class="panel field" aria-labelledby="field-title">
-            <h2 id="field-title">Field</h2>
+            <header class="panel-head">
+              <span class="icon-badge"><app-icon name="map" /></span>
+              <div>
+                <p class="eyebrow">Conditions</p>
+                <h2 id="field-title">Field</h2>
+              </div>
+            </header>
             <div class="fields">
               <label>
                 <span>Weather</span>

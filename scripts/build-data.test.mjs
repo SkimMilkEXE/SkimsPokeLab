@@ -1,7 +1,7 @@
 // tests for the pure parts of build-data.mjs. run with: npm run test:scripts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { areaName, attachShowdownNames, buildEncounters, buildEvolutions, parseCsv, toLines } from './build-data.mjs';
+import { areaName, attachShowdownNames, buildEncounters, buildEvolutions, buildLearnsets, parseCsv, toLines } from './build-data.mjs';
 
 test('parseCsv handles quotes, escaped quotes, commas and newlines', () => {
   const rows = parseCsv('﻿id,text\r\n1,plain\r\n2,"a, ""b""\nc"\n3,\n');
@@ -109,4 +109,29 @@ test('attachShowdownNames matches by id, base form, stats and abbreviated words,
     'Raichu-Alola', 'Indeedee', 'Indeedee-F', 'Minior-Meteor', 'Minior', 'Meowstic-M-Mega', 'Koraidon', null,
   ]);
   assert.deepEqual(result.unmatchedShowdown, ['Meowstic-F-Mega']);
+});
+
+test('buildLearnsets indexes moves, keeps the lowest level and names the machines', () => {
+  const t = {
+    version_groups: [{ id: '5', identifier: 'emerald' }],
+    pokemon_move_methods: [{ id: '1', identifier: 'level-up' }, { id: '2', identifier: 'egg' }, { id: '4', identifier: 'machine' }, { id: '13', identifier: 'reminder' }],
+    move_names: [
+      { move_id: '1', local_language_id: '9', name: 'Pound' }, { move_id: '15', local_language_id: '9', name: 'Cut' },
+      { move_id: '71', local_language_id: '9', name: 'Absorb' },
+    ],
+    item_names: [{ item_id: '397', local_language_id: '9', name: 'HM01' }],
+    machines: [{ machine_number: '101', version_group_id: '5', item_id: '397', move_id: '15' }],
+    pokemon_moves: [
+      { pokemon_id: '252', version_group_id: '5', move_id: '71', pokemon_move_method_id: '1', level: '21' },
+      { pokemon_id: '252', version_group_id: '5', move_id: '1', pokemon_move_method_id: '1', level: '1' },
+      { pokemon_id: '252', version_group_id: '5', move_id: '71', pokemon_move_method_id: '1', level: '6' },
+      { pokemon_id: '252', version_group_id: '5', move_id: '15', pokemon_move_method_id: '4', level: '0' },
+      { pokemon_id: '252', version_group_id: '5', move_id: '1', pokemon_move_method_id: '13', level: '0' },
+      { pokemon_id: '1', version_group_id: '5', move_id: '999', pokemon_move_method_id: '2', level: '0' }, // unnamed move skipped
+    ],
+  };
+  const emerald = buildLearnsets(t).get('emerald');
+  assert.deepEqual(emerald.moves, ['Absorb', 'Pound', 'Cut']);
+  assert.deepEqual(emerald.machines, { 2: 'HM01' });
+  assert.deepEqual(emerald.pokemon, [[252, { L: [[1, 1], [0, 6]], M: [2], O: [1] }]]);
 });

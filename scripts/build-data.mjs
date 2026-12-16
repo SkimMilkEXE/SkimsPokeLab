@@ -29,7 +29,7 @@ const CSV_FILES = [
   'pokemon_dex_numbers', 'regions', 'encounters', 'encounter_slots', 'encounter_methods',
   'encounter_method_prose', 'encounter_condition_value_map', 'encounter_condition_values',
   'location_areas', 'location_area_prose', 'location_names', 'pokemon_evolution', 'evolution_triggers',
-  'item_names', 'move_names',
+  'item_names', 'move_names', 'pokemon_moves', 'machines', 'pokemon_move_methods',
 ];
 
 // ---------- helpers ----------
@@ -295,6 +295,56 @@ export function buildEncounters(t) {
   );
 }
 
+// learn method codes in the learnset files. "reminder", "train" and other rare methods count as other
+const LEARN_CODES = { 'level-up': 'L', machine: 'M', tutor: 'T', egg: 'E' };
+
+// per-game learnsets, one file per version group. move names are listed once and referred to by index;
+// each pokemon (by pokeapi id) has L: [move, lowest level], M (with the game's tm/hm/tr number in machines),
+// T, E and O lists. pokemon rows are in id order so diffs stay small
+export function buildLearnsets(t) {
+  const groupKeys = indexBy(t.version_groups, 'id', (r) => r.identifier);
+  const methods = indexBy(t.pokemon_move_methods, 'id', (r) => LEARN_CODES[r.identifier] ?? 'O');
+  const moveNames = english(t.move_names, 'move_id');
+  const itemNames = english(t.item_names, 'item_id');
+  const machinesByGroup = groupBy(t.machines, 'version_group_id');
+
+  const byGroup = new Map();
+  for (const row of t.pokemon_moves) {
+    const moveName = moveNames.get(row.move_id);
+    if (!moveName) continue;
+    if (!byGroup.has(row.version_group_id)) byGroup.set(row.version_group_id, { moves: new Map(), pokemon: new Map() });
+    const group = byGroup.get(row.version_group_id);
+    if (!group.moves.has(row.move_id)) group.moves.set(row.move_id, group.moves.size);
+    const index = group.moves.get(row.move_id);
+    const id = Number(row.pokemon_id);
+    if (!group.pokemon.has(id)) group.pokemon.set(id, {});
+    const entry = group.pokemon.get(id);
+    const code = methods.get(row.pokemon_move_method_id);
+    entry[code] ??= [];
+    if (code === 'L') {
+      const level = Number(row.level) || 1;
+      const known = entry.L.find((l) => l[0] === index);
+      if (known) known[1] = Math.min(known[1], level);
+      else entry.L.push([index, level]);
+    } else if (!entry[code].includes(index)) entry[code].push(index);
+  }
+
+  return new Map([...byGroup].map(([groupId, group]) => {
+    const machines = {};
+    for (const m of (machinesByGroup.get(groupId) ?? []).sort((a, b) => Number(a.machine_number) - Number(b.machine_number))) {
+      const index = group.moves.get(m.move_id);
+      const label = itemNames.get(m.item_id);
+      if (index !== undefined && label && !(index in machines)) machines[index] = label;
+    }
+    for (const entry of group.pokemon.values()) entry.L?.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+    return [groupKeys.get(groupId), {
+      moves: [...group.moves.keys()].map((id) => moveNames.get(id)),
+      machines,
+      pokemon: [...group.pokemon].sort((a, b) => a[0] - b[0]),
+    }];
+  }));
+}
+
 // showdown's id rule: lowercase letters and digits only ("Farfetch’d" -> "farfetchd")
 export const toID = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
@@ -435,7 +485,7 @@ async function buildSpriteSheet(pokemon) {
 const write = (file, value) => writeFile(path.join(OUT, file), `${toLines(value)}\n`);
 
 // sanity checks on the real output, so a pokeapi format change fails loudly instead of shipping bad data
-function checkOutput(pokemon, games, dexes, encounters) {
+function checkOutput(pokemon, games, dexes, encounters, learnsets) {
   const bulbasaur = pokemon.find((p) => p.key === 'bulbasaur');
   assert.deepEqual(bulbasaur.stats, { hp: 45, atk: 49, def: 49, spa: 65, spd: 65, spe: 45 });
   assert.deepEqual(bulbasaur.types, ['grass', 'poison']);
@@ -456,6 +506,13 @@ function checkOutput(pokemon, games, dexes, encounters) {
   assert.ok(games.versions.some((v) => v.key === 'scarlet'));
   assert.ok(encounters.get('red').length > 0);
   assert.ok(encounters.get('emerald').some((e) => e.area === 'Route 101'), 'area names use location names');
+  // emerald treecko: pound at level 1, cut is hm01
+  const emerald = learnsets.get('emerald');
+  const treecko = new Map(emerald.pokemon).get(252);
+  const index = (name) => emerald.moves.indexOf(name);
+  assert.deepEqual(treecko.L.find((l) => l[0] === index('Pound')), [index('Pound'), 1]);
+  assert.equal(emerald.machines[index('Cut')], 'HM01');
+  assert.ok(learnsets.has('scarlet-violet') && learnsets.has('legends-za'));
 }
 
 async function main() {
@@ -466,13 +523,15 @@ async function main() {
   const dexes = buildDexes(t);
   const evolutions = buildEvolutions(t);
   const encounters = buildEncounters(t);
+  const learnsets = buildLearnsets(t);
   const names = attachShowdownNames(pokemon, await loadShowdownSpecies());
   console.log(`no showdown name (${names.unmatchedPokeapi.length}): ${names.unmatchedPokeapi.join(', ')}`);
   console.log(`showdown species not in pokeapi (${names.unmatchedShowdown.length}): ${names.unmatchedShowdown.join(', ')}`);
-  checkOutput(pokemon, games, dexes, encounters);
+  checkOutput(pokemon, games, dexes, encounters, learnsets);
 
   await rm(OUT, { recursive: true, force: true });
   await mkdir(path.join(OUT, 'encounters'), { recursive: true });
+  await mkdir(path.join(OUT, 'learnsets'), { recursive: true });
   const sprites = await buildSpriteSheet(pokemon);
 
   await write('pokemon.json', pokemon);
@@ -480,6 +539,7 @@ async function main() {
   await write('dexes.json', dexes);
   await write('evolutions.json', evolutions);
   for (const [version, rows] of encounters) await write(`encounters/${version}.json`, rows);
+  for (const [group, data] of learnsets) await write(`learnsets/${group}.json`, data);
   await write('meta.json', {
     sources: { pokeapi: POKEAPI_REF, sprites: SPRITES_REF },
     sprites: { file: 'sprites.png', size: sprites.size, columns: sprites.columns },
@@ -487,7 +547,8 @@ async function main() {
 
   console.log(
     `${pokemon.length} pokemon (${sprites.missing} without sprite), ${games.versions.length} versions, ` +
-      `${dexes.length} pokedexes, ${evolutions.length} evolutions, encounters for ${encounters.size} versions`,
+      `${dexes.length} pokedexes, ${evolutions.length} evolutions, encounters for ${encounters.size} versions, ` +
+      `learnsets for ${learnsets.size} games`,
   );
 }
 

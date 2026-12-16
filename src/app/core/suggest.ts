@@ -150,3 +150,26 @@ export function patchGaps(
     .filter((p) => p.multiplier < 1)
     .slice(0, perType)]));
 }
+
+// complete my team: fill `open` slots one at a time with the top suggestion, scoring again after each pick
+// so the next one fits the team as it now stands. a pick joins with its most common moves, ability and item
+export function completeTeam(input: SuggestInput, open: number): Suggestion[] {
+  const picks: Suggestion[] = [];
+  const team = [...input.team];
+  const byId = new Map(input.pokemon.map((p) => [toID(p.species), p]));
+  for (let i = 0; i < open; i++) {
+    const best = suggestTeammates({ ...input, team })[0];
+    if (!best) break;
+    const usage = byId.get(toID(best.species));
+    picks.push(best);
+    team.push({
+      name: best.species,
+      species: best.species,
+      types: input.typesOf(best.species) ?? [],
+      ability: usage?.abilities[0]?.value ?? null,
+      item: usage?.items[0]?.value ?? null,
+      moves: (usage?.moves ?? []).filter((m) => m.value && m.value !== 'nothing').slice(0, 4).map((m) => m.value),
+    });
+  }
+  return picks;
+}

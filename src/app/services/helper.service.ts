@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { TypeChart } from '../core/analysis';
-import { patchGaps, suggestTeammates, SuggestMember, Suggestion } from '../core/suggest';
+import { completeTeam, patchGaps, SuggestInput, suggestTeammates, SuggestMember, Suggestion } from '../core/suggest';
 import { PokemonUsage, UsageSource } from '../core/usage';
 import { UsageRepository } from '../data/usage-repository';
 import { ShowdownService } from './showdown.service';
@@ -40,13 +40,26 @@ export class HelperService {
   // null when there are no usage stats saved for the format
   async suggestions(format: string, team: SuggestMember[], typesOf: (species: string) => string[] | null, chart: TypeChart, gen: number):
     Promise<{ source: UsageSource; suggestions: Suggestion[] } | null> {
+    const found = await this.input(format, team, typesOf, chart, gen);
+    return found ? { source: found.source, suggestions: suggestTeammates(found.input) } : null;
+  }
+
+  // complete my team: the picks for `open` empty slots, best first
+  async complete(format: string, team: SuggestMember[], typesOf: (species: string) => string[] | null, chart: TypeChart, gen: number, open: number):
+    Promise<{ source: UsageSource; picks: Suggestion[] } | null> {
+    const found = await this.input(format, team, typesOf, chart, gen);
+    return found ? { source: found.source, picks: completeTeam(found.input, open) } : null;
+  }
+
+  private async input(format: string, team: SuggestMember[], typesOf: (species: string) => string[] | null, chart: TypeChart, gen: number):
+    Promise<{ source: UsageSource; input: SuggestInput } | null> {
     const data = await this.formatData(format);
     if (!data) return null;
     const names = await this.showdown.usageNames(gen);
-    const suggestions = suggestTeammates({
-      team, pokemon: data.pokemon, typesOf, chart, gen, doubles: data.doubles, moveName: (id) => names.move(id) ?? id,
-    });
-    return { source: data.source, suggestions };
+    return {
+      source: data.source,
+      input: { team, pokemon: data.pokemon, typesOf, chart, gen, doubles: data.doubles, moveName: (id) => names.move(id) ?? id },
+    };
   }
 
   async patchGaps(format: string, gaps: string[], onTeam: string[], typesOf: (species: string) => string[] | null, chart: TypeChart, gen: number) {

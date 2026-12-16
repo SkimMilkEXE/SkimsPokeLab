@@ -1,6 +1,6 @@
 import { Dex } from '@pkmn/sim';
 import { chartFromShowdown } from './analysis';
-import { patchGaps, sharedWeaknesses, suggestTeammates, SuggestMember } from './suggest';
+import { completeTeam, patchGaps, sharedWeaknesses, suggestTeammates, SuggestMember } from './suggest';
 import { PokemonUsage } from './usage';
 
 const chart = chartFromShowdown(Dex.forGen(9).types.all().filter((t) => !t.isNonstandard));
@@ -81,5 +81,18 @@ describe('shared weaknesses and patch the gaps', () => {
     const gaps = patchGaps(['ground', 'fighting'], POKEMON, typesOf, chart, 9, ['Great Tusk']);
     expect(gaps.get('ground')?.map((p) => [p.species, p.multiplier])).toEqual([['Corviknight', 0], ['Rotom', 0]]); // rotom by levitate
     expect(gaps.get('fighting')?.map((p) => p.species)).toEqual(['Dragapult', 'Gholdengo', 'Rotom']); // corviknight is neutral
+  });
+});
+
+describe('completeTeam', () => {
+  it('fills the open slots one pick at a time, rescoring after each', () => {
+    const picks = completeTeam({ team, pokemon: POKEMON, typesOf, chart, gen: 9, doubles: false }, 2);
+    expect(picks.map((p) => p.species)).toEqual(['Corviknight', 'Dragapult']);
+    // corviknight makes fire a shared weakness (with kingambit), so dragapult's fire resist beats gholdengo's usage
+    expect(picks[1].why).toContain('Resists Fire, a shared weakness');
+  });
+
+  it('stops when nothing is left to suggest', () => {
+    expect(completeTeam({ team, pokemon: POKEMON, typesOf, chart, gen: 9, doubles: false }, 6).length).toBe(4);
   });
 });

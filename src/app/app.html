@@ -1,1 +1,52 @@
+<header class="app-bar" [attr.data-mode]="team()?.mode">
+  <a class="brand" routerLink="/">
+    <span class="brand-mark"><app-icon name="flask" /></span>
+    <span class="wordmark"><span class="light">Skim's</span> PokeLab</span>
+  </a>
+  <nav class="app-nav" aria-label="Main">
+    <a class="top-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+      <app-icon name="folder" />My teams
+    </a>
+
+    <!-- each menu is a native popover: esc and clicking outside close it -->
+    @for (menu of menus(); track menu.label) {
+      <div class="menu" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <button type="button" class="menu-button" [attr.popovertarget]="'menu-' + $index" [style.anchor-name]="'--menu-' + $index">
+          <app-icon [name]="iconFor(menu.label)" />{{ menu.label }}
+        </button>
+        <div #pop class="menu-list" popover [id]="'menu-' + $index" [style.position-anchor]="'--menu-' + $index">
+          @for (link of menu.links; track link.label) {
+            @if (link.route; as route) {
+              <a [routerLink]="route" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="pop.hidePopover()">
+                <span class="item-icon"><app-icon [name]="iconFor(link.label)" /></span>{{ link.label }}
+              </a>
+            } @else {
+              <span class="disabled" aria-disabled="true">
+                <span class="item-icon"><app-icon [name]="iconFor(link.label)" /></span>
+                <span>{{ link.label }}<small>Open a team first</small></span>
+              </span>
+            }
+          }
+        </div>
+      </div>
+    }
+
+    <!-- nuzlocke gets its own page (version 2); until its route exists this falls through to My teams -->
+    <a class="top-link" routerLink="/nuzlocke" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <app-icon name="stone" />Nuzlocke
+    </a>
+
+    <!-- the open team, as a test tube in its mode color; takes you back to its overview -->
+    @if (team(); as open) {
+      <a class="open-team" [routerLink]="['/team', open.id]" [attr.title]="'Back to ' + open.name">
+        <span class="tube" aria-hidden="true"></span>
+        <span class="open-name">{{ open.name }}</span>
+      </a>
+    }
+
+    <a class="top-link settings" [class.pushed]="!team()" routerLink="/settings" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <app-icon name="cog" />Settings
+    </a>
+  </nav>
+</header>
 <router-outlet />

@@ -22,6 +22,8 @@ export const SUGGEST_WEIGHTS = {
   roleMoveShare: 30, // a move counts towards a role when at least this % of sets run it
   sharedWeakness: 2, // members weak to a type before it counts as a shared weakness
   minUsagePct: 1, // rarer pokemon are skipped: their teammate lift comes from a handful of players
+  minSwapGain: 0.5, // a swap must beat the member's own score on the team by this much to be suggested
+  swaps: 3, // swap suggestions shown
 };
 
 export type SuggestWeights = typeof SUGGEST_WEIGHTS;
@@ -155,6 +157,70 @@ export function patchGaps(
     .slice(0, perType)]));
 }
 
+// a usage entry as a team member: its most common moves, ability and item
+function memberFromUsage(species: string, usage: PokemonUsage | undefined, typesOf: (species: string) => string[] | null): SuggestMember {
+  return {
+    name: species,
+    species,
+    types: typesOf(species) ?? [],
+    ability: usage?.abilities[0]?.value ?? null,
+    item: usage?.items[0]?.value ?? null,
+    moves: (usage?.moves ?? []).filter((m) => m.value && m.value !== 'nothing').slice(0, 4).map((m) => m.value),
+  };
+}
+
+export interface Swap {
+  index: number; // the member's place in input.team
+  out: SuggestMember;
+  keepScore: number; // the member's own score as a teammate for the rest of the team
+  replacement: Suggestion; // the best pick for the rest of the team, with its reasons
+  gain: number;
+  weaknessesFixed: string[]; // shared weaknesses gone after the swap
+  weaknessesAdded: string[]; // new shared weaknesses after the swap
+  quadWeak: string[]; // types that hit the replacement for 4×
+  rolesGained: string[];
+  rolesLost: string[];
+}
+
+// swap suggestions: for each member, the best pick for the team without it, when that pick clearly beats the member's
+// own score for the same team. members missing from the stats (or below the minimum) can't be compared, so are skipped
+export function suggestSwaps(input: SuggestInput): Swap[] {
+  const w = { ...SUGGEST_WEIGHTS, ...input.weights };
+  const byId = new Map(input.pokemon.map((p) => [toID(p.species), p]));
+  const rules = input.doubles ? DOUBLES_ROLES : SINGLES_ROLES;
+  const covered = (team: SuggestMember[]) => new Set(roleChecklist(team, rules).filter((r) => r.by.length).map((r) => r.role));
+  const shared = new Set(sharedWeaknesses(input.team, input.chart, input.gen));
+  const roles = covered(input.team);
+
+  return input.team
+    .flatMap((out, index): Swap[] => {
+      const rest = input.team.filter((_, i) => i !== index);
+      const scored = suggestTeammates({ ...input, team: rest });
+      const keep = scored.find((s) => toID(s.species) === toID(out.species));
+      const replacement = scored.find((s) => toID(s.species) !== toID(out.species));
+      if (!keep || !replacement) return [];
+      const gain = round(replacement.score - keep.score);
+      if (gain < w.minSwapGain) return [];
+
+      const incoming = memberFromUsage(replacement.species, byId.get(toID(replacement.species)), input.typesOf);
+      const after = [...rest, incoming];
+      const sharedAfter = new Set(sharedWeaknesses(after, input.chart, input.gen));
+      const rolesAfter = covered(after);
+      return [{
+        index, out, keepScore: keep.score, replacement, gain,
+        weaknessesFixed: [...shared].filter((t) => !sharedAfter.has(t)),
+        weaknessesAdded: [...sharedAfter].filter((t) => !shared.has(t)),
+        quadWeak: Object.keys(input.chart).filter((t) => effectiveness(input.chart, t, incoming.types, incoming.ability, input.gen) >= 4),
+        rolesGained: [...rolesAfter].filter((r) => !roles.has(r)),
+        rolesLost: [...roles].filter((r) => !rolesAfter.has(r)),
+      }];
+    })
+    .sort((a, b) => b.gain - a.gain)
+    // one card per incoming pokemon, keeping its biggest gain
+    .filter((swap, i, all) => all.findIndex((s) => s.replacement.species === swap.replacement.species) === i)
+    .slice(0, w.swaps);
+}
+
 // complete my team: fill `open` slots one at a time with the top suggestion, scoring again after each pick
 // so the next one fits the team as it now stands. a pick joins with its most common moves, ability and item
 export function completeTeam(input: SuggestInput, open: number): Suggestion[] {
@@ -164,16 +230,8 @@ export function completeTeam(input: SuggestInput, open: number): Suggestion[] {
   for (let i = 0; i < open; i++) {
     const best = suggestTeammates({ ...input, team })[0];
     if (!best) break;
-    const usage = byId.get(toID(best.species));
     picks.push(best);
-    team.push({
-      name: best.species,
-      species: best.species,
-      types: input.typesOf(best.species) ?? [],
-      ability: usage?.abilities[0]?.value ?? null,
-      item: usage?.items[0]?.value ?? null,
-      moves: (usage?.moves ?? []).filter((m) => m.value && m.value !== 'nothing').slice(0, 4).map((m) => m.value),
-    });
+    team.push(memberFromUsage(best.species, byId.get(toID(best.species)), input.typesOf));
   }
   return picks;
 }

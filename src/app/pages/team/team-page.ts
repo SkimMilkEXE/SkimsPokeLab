@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, resource, signal, untracked } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { exportBackup, teamFileName } from '../../core/backup';
 import { Boss } from '../../core/bosses';
@@ -7,7 +8,7 @@ import { problemsByMember } from '../../core/legality';
 import { changeSpecies, formatEvs, newMember, removeMember, setMember } from '../../core/members';
 import { Team, TeamMember } from '../../core/models';
 import { toID } from '../../core/names';
-import { Suggestion } from '../../core/suggest';
+import { Suggestion, Swap } from '../../core/suggest';
 import { teamIssues } from '../../core/team-issues';
 import { UsageSource } from '../../core/usage';
 import { exportTeam } from '../../core/showdown-text';
@@ -38,7 +39,7 @@ type TeamAction = 'random' | 'build' | 'clear';
 
 type Helper =
   | { kind: 'loading' | 'no-stats' | 'failed' }
-  | { kind: 'ready'; source: UsageSource; suggestions: Suggestion[] };
+  | { kind: 'ready'; source: UsageSource; suggestions: Suggestion[]; swaps: Swap[] };
 
 const SHOWN_SUGGESTIONS = 8;
 const SHOWN_ISSUES = 3;
@@ -46,7 +47,7 @@ const SHOWN_ISSUES = 3;
 // one team: six cards, name, format or game, and the pokedex picker for filling slots
 @Component({
   selector: 'app-team-page',
-  imports: [RouterLink, Sprite, TypeChip, DexPicker, FormatSelect, Icon],
+  imports: [DatePipe, RouterLink, Sprite, TypeChip, DexPicker, FormatSelect, Icon],
   templateUrl: './team-page.html',
   styleUrl: './team-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -142,6 +143,13 @@ export class TeamPage implements OnInit {
   });
   protected readonly chartFailed = computed(() => this.chart.status() === 'error');
 
+  // the format's display name ("[Gen 9] OU"), or its id until showdown's list loads
+  private readonly formats = resource({ loader: () => this.showdown.formats() });
+  protected readonly formatName = computed(() => {
+    const id = this.team()?.format ?? '';
+    return (this.formats.hasValue() ? this.formats.value() : []).find((f) => f.id === id)?.name ?? id;
+  });
+
   // a normal run's gym list with coverage, catch suggestions and balance check; 'none' when the game has no gym list yet
   protected readonly runHelper = signal<{ kind: 'loading' | 'none' | 'failed' } | { kind: 'ready'; helper: RunHelper } | null>(null);
   private runHelperRun = 0;
@@ -235,15 +243,23 @@ export class TeamPage implements OnInit {
     let result: Helper;
     try {
       const { gen, typesOf, members, chart } = await this.helperInput(team, byId);
-      const found = await this.helper.suggestions(team.format, members, typesOf, chart, gen);
+      const [found, swaps] = await Promise.all([
+        this.helper.suggestions(team.format, members, typesOf, chart, gen),
+        members.length > 1 ? this.helper.swaps(team.format, members, typesOf, chart, gen) : Promise.resolve([]),
+      ]);
       result = found
-        ? { kind: 'ready', source: found.source, suggestions: found.suggestions.slice(0, SHOWN_SUGGESTIONS) }
+        ? { kind: 'ready', source: found.source, suggestions: found.suggestions.slice(0, SHOWN_SUGGESTIONS), swaps }
         : { kind: 'no-stats' };
     } catch (err) {
       console.error(err);
       result = { kind: 'failed' };
     }
     if (run === this.helperRun) this.helperState.set(result); // an older run finishing late is dropped
+  }
+
+  protected typeList(types: string[]): string {
+    const names = types.map((t) => t.charAt(0).toUpperCase() + t.slice(1));
+    return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
   }
 
   protected spriteOf(species: string): number | null {
@@ -313,6 +329,32 @@ export class TeamPage implements OnInit {
     } catch (err) {
       console.error(err);
       this.error.set(`${species} could not be added because Showdown's data could not be loaded.`);
+    } finally {
+      this.adding.set(null);
+    }
+  }
+
+  // swaps a member for a suggested replacement with its most common set; asks first
+  protected readonly confirmSwap = signal<number | null>(null);
+  protected async applySwap(swap: Swap): Promise<void> {
+    const team = this.team();
+    const old = team?.members[swap.index];
+    const entry = this.byShowdownId().get(toID(swap.replacement.species));
+    this.confirmSwap.set(null);
+    if (!team || !old || toID(old.species) !== toID(swap.out.species)) return; // the team changed since the suggestion
+    if (!entry?.showdown) {
+      this.error.set(`${swap.replacement.species} isn't in the bundled Pokédex, so it can't be swapped in from here.`);
+      return;
+    }
+    this.adding.set(swap.replacement.species);
+    try {
+      this.error.set(null);
+      const member = newMember(old.slot, entry.showdown, entry.abilities[0]?.name ?? null, team.mode);
+      const built = await this.builder.build(member, entry, team, teamGeneration(team, this.games()));
+      await this.save(setMember(team, built.member));
+    } catch (err) {
+      console.error(err);
+      this.error.set(`${swap.replacement.species} could not be swapped in because Showdown's data could not be loaded.`);
     } finally {
       this.adding.set(null);
     }

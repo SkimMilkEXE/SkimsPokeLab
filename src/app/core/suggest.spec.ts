@@ -1,6 +1,6 @@
 import { Dex } from '@pkmn/sim';
 import { chartFromShowdown } from './analysis';
-import { completeTeam, patchGaps, sharedWeaknesses, suggestTeammates, SuggestMember } from './suggest';
+import { completeTeam, patchGaps, sharedWeaknesses, suggestSwaps, suggestTeammates, SuggestMember } from './suggest';
 import { PokemonUsage } from './usage';
 
 const chart = chartFromShowdown(Dex.forGen(9).types.all().filter((t) => !t.isNonstandard));
@@ -94,5 +94,31 @@ describe('completeTeam', () => {
 
   it('stops when nothing is left to suggest', () => {
     expect(completeTeam({ team, pokemon: POKEMON, typesOf, chart, gen: 9, doubles: false }, 6).length).toBe(4);
+  });
+});
+
+describe('suggestSwaps', () => {
+  const input = (members: SuggestMember[]) => ({ team: members, pokemon: POKEMON, typesOf, chart, gen: 9, doubles: false });
+
+  it('swaps a weak member for a clearly better pick, with the trade-offs', () => {
+    const swaps = suggestSwaps(input([member('Great Tusk', ['Stealth Rock', 'Rapid Spin']), member('Rotom')]));
+    const rotom = swaps.find((s) => s.out.species === 'Rotom');
+    expect(rotom?.replacement.species).toBe('Corviknight');
+    expect(rotom?.index).toBe(1);
+    expect(rotom?.gain).toBeGreaterThanOrEqual(0.5);
+    expect(rotom?.gain).toBeCloseTo((rotom?.replacement.score ?? 0) - (rotom?.keepScore ?? 0), 1);
+    expect(rotom?.rolesGained).toContain('Pivot'); // corviknight's common u-turn
+    expect(rotom?.rolesLost).toEqual([]);
+  });
+
+  it('skips members it has no stats to compare, and ranks by gain', () => {
+    const swaps = suggestSwaps(input([member('Great Tusk'), { ...member('Rotom'), species: 'Missingno', name: 'Missingno' }]));
+    expect(swaps.map((s) => s.out.species)).not.toContain('Missingno');
+    expect(swaps.map((s) => s.gain)).toEqual([...swaps.map((s) => s.gain)].sort((a, b) => b - a));
+  });
+
+  it('offers each incoming pokemon once', () => {
+    const species = suggestSwaps(input([member('Great Tusk'), member('Rotom'), member('Great Tusk')])).map((s) => s.replacement.species);
+    expect(species).toEqual([...new Set(species)]);
   });
 });

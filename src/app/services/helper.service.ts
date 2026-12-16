@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { TypeChart } from '../core/analysis';
-import { completeTeam, patchGaps, SuggestInput, suggestTeammates, SuggestMember, Suggestion } from '../core/suggest';
+import { completeTeam, patchGaps, SuggestInput, suggestSwaps, suggestTeammates, SuggestMember, Suggestion, Swap } from '../core/suggest';
 import { newMember } from '../core/members';
 import { TeamMember } from '../core/models';
 import { toID } from '../core/names';
@@ -50,6 +50,13 @@ export class HelperService {
     Promise<{ source: UsageSource; suggestions: Suggestion[] } | null> {
     const found = await this.input(format, team, typesOf, chart, gen);
     return found ? { source: found.source, suggestions: suggestTeammates(found.input) } : null;
+  }
+
+  // swap suggestions: members a usage pick clearly beats on this team, with the trade-offs
+  async swaps(format: string, team: SuggestMember[], typesOf: (species: string) => string[] | null, chart: TypeChart, gen: number):
+    Promise<Swap[]> {
+    const found = await this.input(format, team, typesOf, chart, gen);
+    return found ? suggestSwaps(found.input) : [];
   }
 
   // complete my team: the picks for `open` empty slots, best first

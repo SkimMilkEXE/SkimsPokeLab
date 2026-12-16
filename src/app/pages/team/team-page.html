@@ -274,18 +274,20 @@
                 <p class="muted small">Scoring the format's Pokémon…</p>
               }
               @case ('no-stats') {
-                <p class="muted small">No usage stats are saved for {{ team.format }} yet. They download the next time the app starts.</p>
+                <p class="muted small">No usage stats are saved for {{ formatName() }} yet. They download the next time the app starts.</p>
               }
               @case ('failed') {
                 <p class="muted small">Suggestions couldn't be worked out because the usage stats or Showdown's data failed to load.</p>
               }
               @case ('ready') {
                 <p class="muted small source">
-                  From {{ helper.source.format }} usage, {{ helper.source.month }}, {{ helper.source.cutoff }}+ rating, {{ helper.source.battles.toLocaleString() }} battles.
+                  Based on {{ formatName() }} usage in {{ helper.source.month + '-01' | date: 'MMMM y' }}: {{ helper.source.battles.toLocaleString() }} battles by players rated {{ helper.source.cutoff }}+.
                 </p>
-                @if (firstEmptySlot() === null) {
-                  <p class="muted small">The team is full. Remove a member to add one of these.</p>
-                } @else if (helper.suggestions.length) {
+                @if (!helper.suggestions.length) {
+                  <p class="muted small">No suggestions. Every Pokémon with enough battles in these stats is already on your team.</p>
+                } @else if (firstEmptySlot() === null) {
+                  <p class="muted small">Your team is full. Swap a member out to try one of these.</p>
+                } @else {
                   <button type="button" class="primary complete" (click)="completeTeam()" [disabled]="adding() !== null">
                     {{ adding() === 'team' ? 'Completing…' : 'Complete my team' }}
                   </button>
@@ -293,8 +295,58 @@
                 @if (completeNote(); as note) {
                   <p class="muted small" role="status">{{ note }}</p>
                 }
-                @if (!helper.suggestions.length) {
-                  <p class="muted small">Nothing to suggest. Every Pokémon with enough battles is already on the team.</p>
+                @if (helper.swaps.length) {
+                  <h3 class="helper-sub"><app-icon name="swap" /> Swap suggestions</h3>
+                  <p class="muted small">The best pick for the rest of your team, when it clearly beats the member it replaces.</p>
+                  <ol class="suggestions">
+                    @for (sw of helper.swaps; track sw.out.species) {
+                      @let incoming = sw.replacement.species;
+                      <li class="suggestion">
+                        <div class="suggestion-top">
+                          <app-sprite [index]="spriteOf(sw.out.species)" [label]="sw.out.species" [size]="44" />
+                          <app-icon name="swap" />
+                          <app-sprite [index]="spriteOf(incoming)" [label]="incoming" [size]="44" />
+                          <strong>Replace {{ sw.out.name }} with {{ incoming }}?</strong>
+                        </div>
+                        <p class="small swap-score">
+                          {{ incoming }} scores <strong>{{ sw.replacement.score }}</strong> with the rest of your team,
+                          {{ sw.out.name }} scores <strong>{{ sw.keepScore }}</strong> (+{{ sw.gain }}).
+                        </p>
+                        <ul class="why">
+                          @for (line of sw.replacement.why.slice(0, 3); track $index) {
+                            <li class="plus">{{ line }}</li>
+                          }
+                          @if (sw.weaknessesFixed.length) {
+                            <li class="plus">No longer shares a weakness to {{ typeList(sw.weaknessesFixed) }}</li>
+                          }
+                          @if (sw.rolesGained.length) {
+                            <li class="plus">Adds {{ sw.rolesGained.join(', ') }}</li>
+                          }
+                          @if (sw.weaknessesAdded.length) {
+                            <li class="minus">New shared weakness to {{ typeList(sw.weaknessesAdded) }}</li>
+                          }
+                          @if (sw.quadWeak.length) {
+                            <li class="minus">{{ incoming }} takes 4× from {{ typeList(sw.quadWeak) }}</li>
+                          }
+                          @if (sw.rolesLost.length) {
+                            <li class="minus">Loses {{ sw.rolesLost.join(', ') }}, which only {{ sw.out.name }} covered</li>
+                          }
+                        </ul>
+                        <div class="swap-actions">
+                          @if (confirmSwap() === sw.index) {
+                            <span class="small">Replace {{ sw.out.name }} and its set?</span>
+                            <button type="button" class="primary" (click)="applySwap(sw)" [disabled]="adding() !== null">
+                              {{ adding() === incoming ? 'Swapping…' : 'Swap' }}
+                            </button>
+                            <button type="button" class="quiet" (click)="confirmSwap.set(null)">Keep</button>
+                          } @else {
+                            <button type="button" class="quiet" (click)="confirmSwap.set(sw.index)" [disabled]="adding() !== null">Swap in {{ incoming }}</button>
+                          }
+                        </div>
+                      </li>
+                    }
+                  </ol>
+                  <h3 class="helper-sub"><app-icon name="plus" /> Teammates to add</h3>
                 }
                 <ol class="suggestions">
                   @for (s of helper.suggestions; track s.species) {

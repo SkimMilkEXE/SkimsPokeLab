@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { coverage, matchupGrid, multiplierLabel, TypeChart } from '../../core/analysis';
 import { DexPokemon } from '../../core/dex';
 import { Team } from '../../core/models';
+import { DOUBLES_ROLES, roleChecklist, SINGLES_ROLES } from '../../core/roles';
 import { toID } from '../../core/names';
 import { calcStats, findNature } from '../../core/stats';
 import { GameVersion, teamGeneration } from '../../core/team-list';
@@ -34,7 +35,8 @@ export class AnalysisPage implements OnInit {
   private readonly pokemon = signal<DexPokemon[]>([]);
   private readonly games = signal<GameVersion[]>([]);
   private readonly chart = signal<TypeChart | null>(null);
-  private readonly moveInfo = signal(new Map<string, { type: string; category: string }>());
+  private readonly moveInfo = signal(new Map<string, { type: string; category: string; priority: number }>());
+  protected readonly doubles = signal<boolean | null>(null); // competitive only; null = no known format
 
   protected readonly gen = computed(() => {
     const team = this.team();
@@ -90,6 +92,16 @@ export class AnalysisPage implements OnInit {
     return rows.map((r) => ({ ...r, percent: Math.round((r.speed / fastest) * 100) }));
   });
 
+  // competitive helper: which jobs the team covers, with the move, ability or item that covers it
+  protected readonly roles = computed(() => {
+    const doubles = this.doubles();
+    if (this.team()?.mode !== 'competitive' || doubles === null) return [];
+    const priority = new Set([...this.moveInfo()].filter(([, i]) => i.priority > 0 && i.category !== 'Status').map(([name]) => toID(name)));
+    const members = this.members().map(({ member, name }) => ({ name, moves: member.moves, ability: member.ability, item: member.item }));
+    return roleChecklist(members, doubles ? DOUBLES_ROLES : SINGLES_ROLES, priority);
+  });
+  protected readonly rolesCovered = computed(() => this.roles().filter((r) => r.by.length).length);
+
   async ngOnInit(): Promise<void> {
     let team: Team | null;
     try {
@@ -109,9 +121,13 @@ export class AnalysisPage implements OnInit {
       this.pokemon.set(pokemon);
       this.games.set(versions);
       const moves = [...new Set(team.members.flatMap((m) => m.moves))];
-      const [chart, info] = await Promise.all([this.showdown.typeChart(this.gen()), this.showdown.moveInfo(moves, this.gen())]);
+      const [chart, info, doubles] = await Promise.all([
+        this.showdown.typeChart(this.gen()), this.showdown.moveInfo(moves, this.gen()),
+        team.mode === 'competitive' ? this.showdown.isDoubles(team.format) : Promise.resolve(null),
+      ]);
       this.chart.set(chart);
       this.moveInfo.set(info);
+      this.doubles.set(doubles);
     } catch (err) {
       console.error(err);
       this.error.set('The type chart or Pokédex data could not be loaded, so the analysis is unavailable.');

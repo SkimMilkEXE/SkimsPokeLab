@@ -219,13 +219,19 @@ export class ShowdownService {
     };
   }
 
-  // each known move's type (lowercase) and category, for move chips and attack coverage
-  async moveInfo(names: string[], gen: number): Promise<Map<string, { type: string; category: MoveOption['category'] }>> {
+  // each known move's type (lowercase), category and priority, for move chips, attack coverage and roles
+  async moveInfo(names: string[], gen: number): Promise<Map<string, { type: string; category: MoveOption['category']; priority: number }>> {
     const dex = await this.dex(gen);
     return new Map(names.flatMap((name) => {
       const move = dex.moves.get(name);
-      return move.exists ? [[name, { type: move.type.toLowerCase(), category: move.category }] as const] : [];
+      return move.exists ? [[name, { type: move.type.toLowerCase(), category: move.category, priority: move.priority }] as const] : [];
     }));
+  }
+
+  // true for doubles formats (vgc, doubles ou...). null for an unknown format
+  async isDoubles(format: string | null): Promise<boolean | null> {
+    const validator = await this.validator(format);
+    return validator ? validator.format.gameType === 'doubles' : null;
   }
 
   // the generation's type chart, from showdown's own data

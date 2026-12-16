@@ -105,6 +105,35 @@
               }
             </ol>
           </section>
+
+          @if (roles().length) {
+            <!-- role checklist (competitive) -->
+            <section class="panel" aria-labelledby="roles-title">
+              <h2 id="roles-title">Roles</h2>
+              <p class="muted small">
+                Common {{ doubles() ? 'doubles' : 'singles' }} jobs and who does them, from moves, abilities and items
+                ({{ rolesCovered() }} of {{ roles().length }} on this team). They're not rules: a team built around one plan
+                can skip some on purpose.
+              </p>
+              <ul class="roles">
+                @for (r of roles(); track r.role) {
+                  <li [class.missing]="!r.by.length">
+                    <span class="role-mark" aria-hidden="true">{{ r.by.length ? '✓' : '○' }}</span>
+                    <span class="role-name">{{ r.role }}</span>
+                    @if (r.by.length) {
+                      <span class="role-by">
+                        @for (b of r.by; track b.name) {
+                          <span>{{ b.name }} ({{ b.reason }})</span>
+                        }
+                      </span>
+                    } @else {
+                      <span class="role-by muted">Not on this team. Would count: {{ r.hint }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
         }
       }
     }

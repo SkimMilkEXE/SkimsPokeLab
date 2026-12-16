@@ -1,0 +1,143 @@
+{
+  "game": "emerald",
+  "verified": true,
+  "sources": [
+    "https://pokemondb.net/emerald/gymleaders-elitefour"
+  ],
+  "notes": "First battles only. Same gyms as Ruby/Sapphire but different teams, and Juan leads the eighth gym.",
+  "bosses": [
+    {
+      "id": "roxanne",
+      "name": "Roxanne",
+      "kind": "gym",
+      "types": [
+        "rock"
+      ],
+      "aceLevel": 15,
+      "location": "Rustboro City",
+      "badge": "Stone Badge"
+    },
+    {
+      "id": "brawly",
+      "name": "Brawly",
+      "kind": "gym",
+      "types": [
+        "fighting"
+      ],
+      "aceLevel": 19,
+      "location": "Dewford Town",
+      "badge": "Knuckle Badge"
+    },
+    {
+      "id": "wattson",
+      "name": "Wattson",
+      "kind": "gym",
+      "types": [
+        "electric"
+      ],
+      "aceLevel": 24,
+      "location": "Mauville City",
+      "badge": "Dynamo Badge"
+    },
+    {
+      "id": "flannery",
+      "name": "Flannery",
+      "kind": "gym",
+      "types": [
+        "fire"
+      ],
+      "aceLevel": 29,
+      "location": "Lavaridge Town",
+      "badge": "Heat Badge"
+    },
+    {
+      "id": "norman",
+      "name": "Norman",
+      "kind": "gym",
+      "types": [
+        "normal"
+      ],
+      "aceLevel": 31,
+      "location": "Petalburg City",
+      "badge": "Balance Badge"
+    },
+    {
+      "id": "winona",
+      "name": "Winona",
+      "kind": "gym",
+      "types": [
+        "flying"
+      ],
+      "aceLevel": 33,
+      "location": "Fortree City",
+      "badge": "Feather Badge"
+    },
+    {
+      "id": "tate-liza",
+      "name": "Tate & Liza",
+      "kind": "gym",
+      "types": [
+        "psychic"
+      ],
+      "aceLevel": 42,
+      "location": "Mossdeep City",
+      "badge": "Mind Badge"
+    },
+    {
+      "id": "juan",
+      "name": "Juan",
+      "kind": "gym",
+      "types": [
+        "water"
+      ],
+      "aceLevel": 46,
+      "location": "Sootopolis City",
+      "badge": "Rain Badge"
+    },
+    {
+      "id": "sidney",
+      "name": "Sidney",
+      "kind": "elite-four",
+      "types": [
+        "dark"
+      ],
+      "aceLevel": 49
+    },
+    {
+      "id": "phoebe",
+      "name": "Phoebe",
+      "kind": "elite-four",
+      "types": [
+        "ghost"
+      ],
+      "aceLevel": 51
+    },
+    {
+      "id": "glacia",
+      "name": "Glacia",
+      "kind": "elite-four",
+      "types": [
+        "ice"
+      ],
+      "aceLevel": 53
+    },
+    {
+      "id": "drake",
+      "name": "Drake",
+      "kind": "elite-four",
+      "types": [
+        "dragon"
+      ],
+      "aceLevel": 55
+    },
+    {
+      "id": "wallace",
+      "name": "Wallace",
+      "kind": "champion",
+      "types": [
+        "water"
+      ],
+      "aceLevel": 58
+    }
+  ]
+}

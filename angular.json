@@ -35,6 +35,11 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "assets"
+              },
+              {
+                "glob": "**/*.json",
+                "input": "data/games",
+                "output": "assets/games"
               }
             ],
             "styles": ["src/styles.scss"],

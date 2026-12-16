@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { BossFile } from '../core/bosses';
 import { DexList, DexPokemon } from '../core/dex';
 import { Encounter } from '../core/encounters';
 import { EvolutionRow } from '../core/evolutions';
@@ -44,6 +45,11 @@ export class GameDataService {
   // one game's learnsets (version group key, e.g. "emerald"); null when pokeapi has none for it
   getLearnset(versionGroup: string): Promise<GameLearnsetFile | null> {
     return this.load<GameLearnsetFile>(`learnsets/${versionGroup}.json`).catch(() => null);
+  }
+
+  // a game's curated gyms, elite four and champion (data/games, copied to assets/games); null when not curated yet
+  getBosses(versionGroup: string): Promise<BossFile | null> {
+    return this.load<BossFile>(`../games/${versionGroup}/bosses.json`).catch(() => null);
   }
 
   private load<T>(file: string): Promise<T> {

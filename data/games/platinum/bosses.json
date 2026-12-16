@@ -1,0 +1,141 @@
+{
+  "game": "platinum",
+  "verified": true,
+  "sources": [
+    "https://pokemondb.net/platinum/gymleaders-elitefour"
+  ],
+  "notes": "First battles only. Gyms 3 to 5 are in a different order from Diamond/Pearl.",
+  "bosses": [
+    {
+      "id": "roark",
+      "name": "Roark",
+      "kind": "gym",
+      "types": [
+        "rock"
+      ],
+      "aceLevel": 14,
+      "location": "Oreburgh City",
+      "badge": "Coal Badge"
+    },
+    {
+      "id": "gardenia",
+      "name": "Gardenia",
+      "kind": "gym",
+      "types": [
+        "grass"
+      ],
+      "aceLevel": 22,
+      "location": "Eterna City",
+      "badge": "Forest Badge"
+    },
+    {
+      "id": "fantina",
+      "name": "Fantina",
+      "kind": "gym",
+      "types": [
+        "ghost"
+      ],
+      "aceLevel": 26,
+      "location": "Hearthome City",
+      "badge": "Relic Badge"
+    },
+    {
+      "id": "maylene",
+      "name": "Maylene",
+      "kind": "gym",
+      "types": [
+        "fighting"
+      ],
+      "aceLevel": 32,
+      "location": "Veilstone City",
+      "badge": "Cobble Badge"
+    },
+    {
+      "id": "crasher-wake",
+      "name": "Crasher Wake",
+      "kind": "gym",
+      "types": [
+        "water"
+      ],
+      "aceLevel": 37,
+      "location": "Pastoria City",
+      "badge": "Fen Badge"
+    },
+    {
+      "id": "byron",
+      "name": "Byron",
+      "kind": "gym",
+      "types": [
+        "steel"
+      ],
+      "aceLevel": 41,
+      "location": "Canalave City",
+      "badge": "Mine Badge"
+    },
+    {
+      "id": "candice",
+      "name": "Candice",
+      "kind": "gym",
+      "types": [
+        "ice"
+      ],
+      "aceLevel": 44,
+      "location": "Snowpoint City",
+      "badge": "Icicle Badge"
+    },
+    {
+      "id": "volkner",
+      "name": "Volkner",
+      "kind": "gym",
+      "types": [
+        "electric"
+      ],
+      "aceLevel": 50,
+      "location": "Sunyshore City",
+      "badge": "Beacon Badge"
+    },
+    {
+      "id": "aaron",
+      "name": "Aaron",
+      "kind": "elite-four",
+      "types": [
+        "bug"
+      ],
+      "aceLevel": 53
+    },
+    {
+      "id": "bertha",
+      "name": "Bertha",
+      "kind": "elite-four",
+      "types": [
+        "ground"
+      ],
+      "aceLevel": 55
+    },
+    {
+      "id": "flint",
+      "name": "Flint",
+      "kind": "elite-four",
+      "types": [
+        "fire"
+      ],
+      "aceLevel": 57
+    },
+    {
+      "id": "lucian",
+      "name": "Lucian",
+      "kind": "elite-four",
+      "types": [
+        "psychic"
+      ],
+      "aceLevel": 59
+    },
+    {
+      "id": "cynthia",
+      "name": "Cynthia",
+      "kind": "champion",
+      "types": [],
+      "aceLevel": 62
+    }
+  ]
+}

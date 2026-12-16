@@ -1,0 +1,141 @@
+{
+  "game": "black-2-white-2",
+  "verified": true,
+  "sources": [
+    "https://pokemondb.net/black-white-2/gymleaders-elitefour"
+  ],
+  "notes": "First battles only. The Elite Four can be fought in any order. Same gym leaders in Black 2 and White 2.",
+  "bosses": [
+    {
+      "id": "cheren",
+      "name": "Cheren",
+      "kind": "gym",
+      "types": [
+        "normal"
+      ],
+      "aceLevel": 13,
+      "location": "Aspertia City",
+      "badge": "Basic Badge"
+    },
+    {
+      "id": "roxie",
+      "name": "Roxie",
+      "kind": "gym",
+      "types": [
+        "poison"
+      ],
+      "aceLevel": 18,
+      "location": "Virbank City",
+      "badge": "Toxic Badge"
+    },
+    {
+      "id": "burgh",
+      "name": "Burgh",
+      "kind": "gym",
+      "types": [
+        "bug"
+      ],
+      "aceLevel": 24,
+      "location": "Castelia City",
+      "badge": "Insect Badge"
+    },
+    {
+      "id": "elesa",
+      "name": "Elesa",
+      "kind": "gym",
+      "types": [
+        "electric"
+      ],
+      "aceLevel": 30,
+      "location": "Nimbasa City",
+      "badge": "Bolt Badge"
+    },
+    {
+      "id": "clay",
+      "name": "Clay",
+      "kind": "gym",
+      "types": [
+        "ground"
+      ],
+      "aceLevel": 33,
+      "location": "Driftveil City",
+      "badge": "Quake Badge"
+    },
+    {
+      "id": "skyla",
+      "name": "Skyla",
+      "kind": "gym",
+      "types": [
+        "flying"
+      ],
+      "aceLevel": 39,
+      "location": "Mistralton City",
+      "badge": "Jet Badge"
+    },
+    {
+      "id": "drayden",
+      "name": "Drayden",
+      "kind": "gym",
+      "types": [
+        "dragon"
+      ],
+      "aceLevel": 48,
+      "location": "Opelucid City",
+      "badge": "Legend Badge"
+    },
+    {
+      "id": "marlon",
+      "name": "Marlon",
+      "kind": "gym",
+      "types": [
+        "water"
+      ],
+      "aceLevel": 51,
+      "location": "Humilau City",
+      "badge": "Wave Badge"
+    },
+    {
+      "id": "shauntal",
+      "name": "Shauntal",
+      "kind": "elite-four",
+      "types": [
+        "ghost"
+      ],
+      "aceLevel": 58
+    },
+    {
+      "id": "grimsley",
+      "name": "Grimsley",
+      "kind": "elite-four",
+      "types": [
+        "dark"
+      ],
+      "aceLevel": 58
+    },
+    {
+      "id": "caitlin",
+      "name": "Caitlin",
+      "kind": "elite-four",
+      "types": [
+        "psychic"
+      ],
+      "aceLevel": 58
+    },
+    {
+      "id": "marshal",
+      "name": "Marshal",
+      "kind": "elite-four",
+      "types": [
+        "fighting"
+      ],
+      "aceLevel": 58
+    },
+    {
+      "id": "iris",
+      "name": "Iris",
+      "kind": "champion",
+      "types": [],
+      "aceLevel": 59
+    }
+  ]
+}

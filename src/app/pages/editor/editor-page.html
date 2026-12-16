@@ -1,5 +1,4 @@
 <main class="page">
-  <a class="back" [routerLink]="['/team', teamId]">{{ team()?.name ?? 'Team' }}</a>
 
   @switch (state()) {
     @case ('loading') {
@@ -13,7 +12,8 @@
     }
     @case ('ready') {
       @if (team(); as team) {
-        <nav class="tabs" aria-label="Team members" [attr.data-mode]="team.mode">
+        <section class="band" [attr.data-mode]="team.mode">
+        <nav class="tabs" aria-label="Team members">
           @for (m of team.members; track m.slot) {
             <a class="tab" [routerLink]="['/team', teamId, 'member', m.slot]" [class.active]="m.slot === slot()" [attr.aria-current]="m.slot === slot() ? 'page' : null">
               <app-sprite [index]="entryFor(m)?.sprite ?? null" [label]="m.species" [size]="40" />
@@ -40,13 +40,14 @@
             }
           </section>
         }
+        </section>
 
         @if (member(); as member) {
-          <div class="editor" [attr.data-mode]="team.mode">
+          <div class="editor rise" [attr.data-mode]="team.mode">
             <!-- identity and set details -->
             <section class="panel details" aria-label="Details">
               <div class="identity">
-                <app-sprite [index]="entry()?.sprite ?? null" [label]="member.species" [size]="96" />
+                <app-sprite [index]="entry()?.sprite ?? null" [label]="member.species" [size]="128" />
                 <div>
                   <h1>{{ member.species }}</h1>
                   <span class="types">
@@ -64,9 +65,9 @@
                       <button type="button" class="primary" (click)="autoBuild()">Auto-build</button>
                       <button type="button" class="quiet" (click)="confirmAutoBuild.set(false)">Keep</button>
                     } @else {
-                      <button type="button" class="quiet" (click)="autoBuildClick()" [disabled]="!entry() || building()">{{ building() ? 'Building…' : 'Auto-build' }}</button>
-                      <button type="button" class="quiet" (click)="changingSpecies.set(true)" [disabled]="!pokemon().length">Change Pokémon</button>
-                      <button type="button" class="quiet" (click)="confirmRemove.set(true)">Remove</button>
+                      <button type="button" class="quiet" (click)="autoBuildClick()" [disabled]="!entry() || building()"><app-icon name="sparkles" />{{ building() ? 'Building…' : 'Auto-build' }}</button>
+                      <button type="button" class="quiet" (click)="changingSpecies.set(true)" [disabled]="!pokemon().length"><app-icon name="swap" />Change Pokémon</button>
+                      <button type="button" class="quiet" (click)="confirmRemove.set(true)"><app-icon name="trash" />Remove</button>
                     }
                   </div>
                   @if (buildNote(); as note) {
@@ -158,7 +159,13 @@
 
             <!-- moves -->
             <section class="panel moves" aria-labelledby="moves-title">
-              <h2 id="moves-title">Moves</h2>
+              <header class="panel-head">
+                <span class="icon-badge"><app-icon name="bolt" /></span>
+                <div>
+                  <p class="eyebrow">Moveset</p>
+                  <h2 id="moves-title">Moves</h2>
+                </div>
+              </header>
               @if (showdownState() === 'failed') {
                 <p class="muted">Move data could not be loaded. Restart the app and try again.</p>
               }
@@ -199,7 +206,13 @@
             <!-- stats -->
             <section class="panel stats" aria-labelledby="stats-title">
               <div class="stats-head">
-                <h2 id="stats-title">Stats</h2>
+                <header class="panel-head">
+                  <span class="icon-badge"><app-icon name="chart" /></span>
+                  <div>
+                    <p class="eyebrow">Battle stats</p>
+                    <h2 id="stats-title">Stats</h2>
+                  </div>
+                </header>
                 @if (advanced()) {
                   <span class="ev-left" [class.full]="evsLeft() === 0">{{ evsLeft() }} EVs left of 510</span>
                 }

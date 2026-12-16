@@ -1,27 +1,6 @@
 .page {
   max-width: 76rem;
-  padding: 1.25rem 2rem 3rem;
-}
-
-[data-mode='competitive'] {
-  --mode: var(--mode-competitive);
-}
-[data-mode='normal'] {
-  --mode: var(--mode-normal);
-}
-[data-mode='nuzlocke'] {
-  --mode: var(--mode-nuzlocke);
-}
-
-.back {
-  color: var(--ink-muted);
-  font: 500 0.95rem var(--font-label);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--ink);
-    text-decoration: underline;
-  }
+  padding: var(--space-5) var(--space-6) var(--space-6);
 }
 
 .muted {
@@ -29,20 +8,23 @@
 }
 
 .small {
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 
 .error {
-  margin: 0 0 1rem;
-  padding: 0.6rem 0.8rem;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--danger);
+  border-radius: var(--radius-control);
   background: var(--glass);
 }
 
 .legality {
-  margin-bottom: 1rem;
-  padding: 0.6rem 0.8rem;
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
   border-left: 3px solid var(--danger);
+  border-radius: var(--radius-control);
   background: var(--glass);
 
   &.legal {
@@ -67,35 +49,44 @@
 
 // ---------- member tabs ----------
 
+// the six members as slot tiles on the band
 .tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0.75rem 0 1.25rem;
-  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
 }
 
 .tab {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.2rem 0.7rem 0.2rem 0.3rem;
-  margin-bottom: -1px;
-  border: 1px solid transparent;
-  border-radius: 4px 4px 0 0;
-  color: var(--ink-muted);
-  font: 500 0.9rem var(--font-label);
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border-radius: var(--radius-control);
+  background: var(--glass);
+  outline: 3px solid transparent;
+  color: var(--ink);
+  font: 600 var(--text-s) var(--font-label);
   text-decoration: none;
+  transition:
+    background 120ms,
+    outline-color 120ms;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   &:hover {
-    color: var(--ink);
+    outline-color: var(--gold);
   }
 
   &.active {
-    background: var(--glass);
-    border-color: var(--line);
-    border-bottom: 3px solid var(--mode);
-    color: var(--ink);
+    background: var(--band-chip);
+    color: var(--band);
+    font-weight: 800;
   }
 }
 
@@ -104,19 +95,20 @@
 .editor {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .panel {
-  padding: 1rem 1.25rem;
+  padding: var(--space-4) var(--space-5);
   background: var(--glass);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--glass-edge);
 
   h2 {
-    margin: 0 0 0.75rem;
-    font-size: 1.15rem;
-    font-weight: 600;
+    margin: 0;
+    font-size: var(--text-l);
+    font-weight: 800;
   }
 }
 
@@ -132,9 +124,9 @@
   margin-bottom: 1rem;
 
   h1 {
-    margin: 0 0 0.25rem;
-    font-size: 1.6rem;
-    font-weight: 600;
+    margin: 0 0 var(--space-1);
+    font-size: 2.25rem;
+    font-weight: 800;
     line-height: 1.15;
   }
 }
@@ -146,6 +138,7 @@
 
 .identity-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
   margin-top: 0.5rem;
@@ -207,20 +200,19 @@
   width: 100%;
   padding: 0.5rem 0.8rem;
   text-align: left;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--mode);
+  background: var(--sunken);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   font-family: var(--font-body);
   font-weight: 400;
 
   &:hover:not(:disabled) {
     border-color: var(--ink-muted);
-    border-left-color: var(--mode);
   }
 
   &.empty {
-    border-style: dashed;
-    border-left: 1px dashed var(--line);
+    background: transparent;
+    border: 1px dashed var(--line);
     color: var(--ink-muted);
   }
 }
@@ -254,20 +246,19 @@
   gap: 0.2rem;
   padding: 0.5rem 0.8rem;
   text-align: left;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--mode);
+  background: var(--sunken);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   font-family: var(--font-body);
   font-weight: 400;
 
   &:hover:not(:disabled) {
     border-color: var(--ink-muted);
-    border-left-color: var(--mode);
   }
 
   &.empty {
-    border-style: dashed;
-    border-left: 1px dashed var(--line);
+    background: transparent;
+    border: 1px dashed var(--line);
     color: var(--ink-muted);
   }
 }
@@ -288,13 +279,13 @@
 
 .stats-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
 }
 
 .ev-left {
   color: var(--ink-muted);
-  font-size: 0.875rem;
+  font: 500 var(--text-s) var(--font-label);
   font-variant-numeric: tabular-nums;
 
   &.full {
@@ -322,8 +313,9 @@
 
   input[type='range'] {
     width: 100%;
-    // chromium draws a dark track when the accent is light, so darken it a bit
-    accent-color: color-mix(in srgb, var(--mode) 80%, black);
+    // chromium picks the track color from the accent's lightness: mixing toward ink darkens it in light
+    // mode and lightens it in dark mode, so the track contrasts in both
+    accent-color: color-mix(in srgb, var(--mode) 80%, var(--ink));
   }
 }
 
@@ -349,21 +341,22 @@
   font-variant-numeric: tabular-nums;
 }
 
+// the stat that matters most, read like an instrument
 .final {
-  font-weight: 600;
+  font: 600 1.05rem var(--font-label);
 }
 
 .bar {
   height: 0.5rem;
-  background: var(--specimen);
+  background: var(--sunken);
   border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--line);
   overflow: hidden;
 
   span {
     display: block;
     height: 100%;
     background: var(--mode);
-    opacity: 0.75;
   }
 }
 
@@ -372,14 +365,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
-  margin-top: 1rem;
-  padding-top: 0.75rem;
+  margin: var(--space-4) 0 0 calc(-1 * var(--space-3));
+  padding-top: var(--space-3);
   border-top: 1px solid var(--line);
 }
 
 @media (max-width: 60rem) {
   .page {
-    padding: 1rem;
+    padding: var(--space-4);
   }
 
   .editor {

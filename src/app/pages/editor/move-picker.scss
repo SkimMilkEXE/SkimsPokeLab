@@ -3,8 +3,9 @@
   height: min(46rem, calc(100vh - 2rem));
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--specimen);
+  border-radius: var(--radius-dialog);
+  background: var(--raised);
+  box-shadow: var(--float); // dialogs float above the page
   color: var(--ink);
   flex-direction: column;
 
@@ -13,7 +14,7 @@
   }
 
   &::backdrop {
-    background: rgb(23 40 43 / 45%);
+    background: var(--scrim);
   }
 }
 
@@ -25,7 +26,7 @@
 
   h2 {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: var(--text-l);
     font-weight: 600;
   }
 }

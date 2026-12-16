@@ -24,13 +24,14 @@ import { ItemPicker } from './item-picker';
 import { MovePicker } from './move-picker';
 import { CatchPanel } from './catch-panel';
 import { UsagePanel } from './usage-panel';
+import { Icon } from '../../shared/icon/icon';
 
 const MOVE_SLOTS = [0, 1, 2, 3];
 
 // one team member in depth: identity, ability, nature, item, moves and stats
 @Component({
   selector: 'app-editor-page',
-  imports: [RouterLink, Sprite, TypeChip, DexPicker, MovePicker, ItemPicker, UsagePanel, CatchPanel],
+  imports: [Icon, RouterLink, Sprite, TypeChip, DexPicker, MovePicker, ItemPicker, UsagePanel, CatchPanel],
   templateUrl: './editor-page.html',
   styleUrl: './editor-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

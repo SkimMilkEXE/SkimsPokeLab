@@ -101,6 +101,22 @@
           </section>
         }
 
+        <div class="team-actions" aria-live="polite">
+          @if (confirmAction(); as action) {
+            <span>{{ action === 'random' ? 'Replace the whole team with a random one?' : action === 'build' ? 'Replace every member\'s set?' : 'Remove every Pokémon from this team?' }}</span>
+            <button type="button" [class]="action === 'clear' ? 'danger' : 'primary'" (click)="runAction(action)">
+              {{ action === 'random' ? 'Random team' : action === 'build' ? 'Auto-build everyone' : 'Clear' }}
+            </button>
+            <button type="button" class="quiet" (click)="confirmAction.set(null)">Keep</button>
+          } @else if (busy(); as action) {
+            <span class="muted">{{ action === 'random' ? 'Picking a random team…' : 'Building sets…' }}</span>
+          } @else {
+            <button type="button" class="quiet" (click)="teamAction('random')" [disabled]="!pokemon().length">Random team</button>
+            <button type="button" class="quiet" (click)="teamAction('build')" [disabled]="!pokemon().length || !team.members.length">Auto-build everyone</button>
+            <button type="button" class="quiet" (click)="teamAction('clear')" [disabled]="!team.members.length">Clear</button>
+          }
+        </div>
+
         <ol class="cards" [attr.data-mode]="team.mode" aria-label="Team members">
           @for (card of cards(); track card.slot) {
             @if (card.member; as member) {

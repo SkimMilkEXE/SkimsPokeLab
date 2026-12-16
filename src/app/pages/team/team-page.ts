@@ -4,11 +4,12 @@ import { exportBackup, teamFileName } from '../../core/backup';
 import { DexList, DexPokemon, inGame } from '../../core/dex';
 import { problemsByMember } from '../../core/legality';
 import { changeSpecies, formatEvs, newMember, removeMember, setMember } from '../../core/members';
-import { Team } from '../../core/models';
+import { Team, TeamMember } from '../../core/models';
 import { toID } from '../../core/names';
 import { exportTeam } from '../../core/showdown-text';
-import { GameVersion, MODES, playthroughGames } from '../../core/team-list';
+import { GameVersion, MODES, playthroughGames, teamGeneration } from '../../core/team-list';
 import { TeamRepository } from '../../data/team-repository';
+import { AutoBuildService } from '../../services/auto-build.service';
 import { FileService } from '../../services/file.service';
 import { GameDataService } from '../../services/game-data.service';
 import { ShowdownService } from '../../services/showdown.service';
@@ -25,6 +26,8 @@ type Legality =
   | { kind: 'problems'; format: string; problems: string[] };
 const MOVE_SLOTS = [0, 1, 2, 3];
 
+type TeamAction = 'random' | 'build' | 'clear';
+
 // one team: six cards, name, format or game, and the pokedex picker for filling slots
 @Component({
   selector: 'app-team-page',
@@ -38,6 +41,7 @@ export class TeamPage implements OnInit {
   private readonly gameData = inject(GameDataService);
   private readonly files = inject(FileService);
   private readonly showdown = inject(ShowdownService);
+  private readonly builder = inject(AutoBuildService);
   private readonly teamId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly moveSlots = MOVE_SLOTS;
@@ -56,6 +60,8 @@ export class TeamPage implements OnInit {
   protected readonly confirmRemoveSlot = signal<number | null>(null);
   protected readonly showExport = signal(false);
   protected readonly copyStatus = signal('');
+  protected readonly confirmAction = signal<TeamAction | null>(null);
+  protected readonly busy = signal<TeamAction | null>(null);
 
   protected readonly exportText = computed(() => exportTeam(this.team()?.members ?? []));
 
@@ -202,6 +208,51 @@ export class TeamPage implements OnInit {
     } catch (err) {
       console.error(err);
       this.error.set('The team file could not be saved. Check the folder can be written to and try again.');
+    }
+  }
+
+  // ---------- random team, auto-build, clear ----------
+
+  // replacing a filled team asks first
+  protected teamAction(action: TeamAction): Promise<void> {
+    if (this.team()?.members.length) {
+      this.confirmAction.set(action);
+      return Promise.resolve();
+    }
+    return this.runAction(action);
+  }
+
+  protected async runAction(action: TeamAction): Promise<void> {
+    const team = this.team();
+    this.confirmAction.set(null);
+    if (!team) return;
+    if (action === 'clear') return this.save({ ...team, members: [] });
+
+    this.busy.set(action);
+    try {
+      this.error.set(null);
+      const gen = teamGeneration(team, this.games());
+      const allowed = this.allowed();
+      let members: TeamMember[];
+      if (action === 'random') {
+        members = await this.builder.randomTeam(team, allowed ? this.pokemon().filter(allowed) : this.pokemon(), gen);
+        if (!members.length) {
+          this.error.set('No Pokémon could be picked for this team.');
+          return;
+        }
+      } else {
+        members = [];
+        for (const member of team.members) {
+          const entry = this.byShowdownId().get(toID(member.species));
+          members.push(entry ? await this.builder.build(member, entry, team, gen) : member);
+        }
+      }
+      await this.save({ ...team, members });
+    } catch (err) {
+      console.error(err);
+      this.error.set(`${action === 'random' ? 'Random team' : 'Auto-build'} failed because Showdown's data could not be loaded.`);
+    } finally {
+      this.busy.set(null);
     }
   }
 

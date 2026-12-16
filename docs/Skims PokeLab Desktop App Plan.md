@@ -484,7 +484,10 @@ Builder and helpers grow together, so there's something usable at every step. **
   - Editor usage panel (Competitive with a format): usage %, team count (flagged under 500), top moves, items, abilities, Tera types, spreads, teammates with lift, checks and counters, and the source line (format, month, cutoff, battles).
   - Editor item picker (all modes), grouped like Showdown's: items made for this Pokémon (its Mega Stone, Light Ball; a form that needs an item gets only that), common on it from usage stats with %, a fixed Popular list (`POPULAR_ITEMS`), then all items. Items with no battle use (Poké Balls, evolution items, fossils, sweets, TRs) are left out; National Dex formats also list older games' items. Rules in `core/items.ts` (tested). No item icons: there's no item sprite sheet to use.
   - Not yet: the bundled first-launch snapshot (7.1 step 1) and Settings for cutoff and minimum sample.
-- [ ] **Set auto-fill** from usage, plus Auto-build using common sets (6.2 D)
+- [x] **Set auto-fill** from usage, plus Auto-build using common sets (6.2 D)
+  - Auto-build (Editor, Auto-build everyone, Random team) in a Competitive format with usage stats fills the most common moves (top 4), item, ability, nature/EV spread (Smogon's "Other" bucket skipped) and Tera type; a form that needs an item keeps it. Pokémon on fewer than 500 teams, or missing from the stats, fall back to the simple rules. `core/common-set.ts` (tested); `ShowdownService.usageNames` turns Smogon ids into names, older games' items included.
+  - The Editor says where each set came from ("most common set from Smogon usage stats: gen9ou, 2026-11, 1695+ rating" or "simple rules"). Alternatives with percentages are the usage panel's lists; the Editor's legality check validates the result. With real Gen 9 OU data, Great Tusk, Gholdengo and Kingambit came out with 0 validator problems.
+  - Not yet: picking an alternative straight from the usage panel, and checking that the top 4 moves don't overlap (two moves that do the same job).
 - [ ] Usage % and tier on Pokédex cards
 - [ ] Role checklist (6.2 C)
 

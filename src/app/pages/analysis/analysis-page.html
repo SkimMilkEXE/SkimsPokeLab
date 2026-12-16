@@ -46,7 +46,7 @@
                 </thead>
                 <tbody>
                   @for (row of grid(); track row.attack) {
-                    <tr [class.gap]="row.weak >= 3 && row.weak > row.resist">
+                    <tr [class.gap]="isGap(row)">
                       <th scope="row"><app-type-chip [type]="row.attack" /></th>
                       @for (m of row.multipliers; track $index) {
                         <td class="cell" [class.weak]="m > 1" [class.resist]="m < 1 && m > 0" [class.immune]="m === 0">{{ label(m) }}</td>
@@ -58,6 +58,29 @@
                 </tbody>
               </table>
             </div>
+            @if (patches(); as patch) {
+              <div class="patches">
+                <h3>Patch the gaps</h3>
+                <p class="muted small">
+                  The most used Pokémon in {{ patch.source.format }} ({{ patch.source.month }}, {{ patch.source.cutoff }}+) that resist the types 3 or more of your team are weak to.
+                </p>
+                <ul>
+                  @for (entry of patch.byType; track entry[0]) {
+                    <li>
+                      <app-type-chip [type]="entry[0]" />
+                      @for (p of entry[1]; track p.species) {
+                        <span class="patch">
+                          <app-sprite [index]="spriteOf(p.species)" [label]="p.species" [size]="32" />
+                          {{ p.species }} <span class="muted small">{{ label(p.multiplier) }}, {{ p.usagePct }}%</span>
+                        </span>
+                      } @empty {
+                        <span class="muted small">No Pokémon with enough battles resists it.</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
           </section>
 
           <!-- attack coverage -->

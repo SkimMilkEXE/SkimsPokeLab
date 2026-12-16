@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { coverage, matchupGrid, multiplierLabel, TypeChart } from '../../core/analysis';
 import { DexPokemon } from '../../core/dex';
 import { Team } from '../../core/models';
 import { DOUBLES_ROLES, roleChecklist, SINGLES_ROLES } from '../../core/roles';
 import { toID } from '../../core/names';
+import { UsageSource } from '../../core/usage';
 import { calcStats, findNature } from '../../core/stats';
 import { GameVersion, teamGeneration } from '../../core/team-list';
 import { TeamRepository } from '../../data/team-repository';
 import { GameDataService } from '../../services/game-data.service';
+import { HelperService } from '../../services/helper.service';
 import { ShowdownService } from '../../services/showdown.service';
 import { Sprite } from '../../shared/sprite/sprite';
 import { TypeChip } from '../../shared/type-chip/type-chip';
@@ -25,6 +27,7 @@ export class AnalysisPage implements OnInit {
   private readonly repo = inject(TeamRepository);
   private readonly gameData = inject(GameDataService);
   private readonly showdown = inject(ShowdownService);
+  private readonly helper = inject(HelperService);
   protected readonly teamId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly label = multiplierLabel;
@@ -101,6 +104,33 @@ export class AnalysisPage implements OnInit {
     return roleChecklist(members, doubles ? DOUBLES_ROLES : SINGLES_ROLES, priority);
   });
   protected readonly rolesCovered = computed(() => this.roles().filter((r) => r.by.length).length);
+
+  // patch the gaps: for each weakness the team shares, the most used pokemon in the format that resist it
+  protected readonly isGap = (row: { weak: number; resist: number }) => row.weak >= 3 && row.weak > row.resist;
+  protected readonly patches = signal<{ source: UsageSource; byType: Map<string, { species: string; usagePct: number; multiplier: number }[]> } | null>(null);
+
+  constructor() {
+    effect(() => {
+      const team = this.team();
+      const chart = this.chart();
+      const gaps = this.grid().filter(this.isGap).map((r) => r.attack);
+      const byId = this.byShowdownId();
+      if (team?.mode !== 'competitive' || !team.format || !chart || !gaps.length) {
+        this.patches.set(null);
+        return;
+      }
+      const typesOf = (species: string) => byId.get(toID(species))?.types ?? null;
+      untracked(() =>
+        this.helper.patchGaps(team.format ?? '', gaps, team.members.map((m) => m.species), typesOf, chart, this.gen())
+          .then((result) => this.patches.set(result))
+          .catch((err) => console.error(err)), // patch the gaps is extra; the rest of the page still works
+      );
+    });
+  }
+
+  protected spriteOf(species: string): number | null {
+    return this.byShowdownId().get(toID(species))?.sprite ?? null;
+  }
 
   async ngOnInit(): Promise<void> {
     let team: Team | null;

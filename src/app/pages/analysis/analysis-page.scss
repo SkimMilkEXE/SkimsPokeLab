@@ -241,3 +241,35 @@
 .missing .role-name {
   color: var(--ink-muted);
 }
+
+// ---------- patch the gaps ----------
+
+.patches {
+  margin-top: 1rem;
+
+  h3 {
+    margin: 0 0 0.25rem;
+    font: 600 0.95rem var(--font-label);
+  }
+
+  ul {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+  }
+}
+
+.patch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}

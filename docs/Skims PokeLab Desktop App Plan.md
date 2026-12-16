@@ -270,7 +270,7 @@ Be a good citizen: Smogon has **no official API**, so download once a month and 
   - Output: `pokemon.json` (1,351 battle-distinct Pokémon and forms; cosmetic forms share a row), `games.json`, `dexes.json`, `evolutions.json`, and `encounters/<version>.json` (one file per game, loaded only when needed). About 8.5 MB in total.
   - Encounter rows are merged per Pokémon, area and method. Condition variants (time, season, Max Raid star rating) become one `conditions` list, and `rate` is the best of them. Area names use PokéAPI's location name, because its area text is sometimes wrong ("Road 101").
   - **Encounter gap:** PokéAPI has no encounter data for Brilliant Diamond/Shining Pearl, Legends: Arceus, Scarlet/Violet or Legends: Z-A (checked at commit `8ad6465`). Those games get their Pokédex but no "where to catch it" until a curated, sourced file fills it in.
-  - Per-game learnsets (PokéAPI `pokemon_moves`, about 11 MB) are built in milestone 6 with Normal run; Competitive uses `@pkmn/sim` move pools.
+  - Per-game learnsets (PokéAPI `pokemon_moves`, 11 MB as CSV) are built into `learnsets/<version-group>.json` (3.5 MB in all) for Normal run; Competitive uses `@pkmn/sim` move pools.
 - **Curated, in the repo** (`data/games/<game>/`), for what PokéAPI doesn't have:
   - `bosses.json`: gym leaders, rivals, Elite Four and champion, in story order, with their teams (species, level, moves, item, ability).
   - `level-caps.json`: derived from the bosses (usually the ace's level).
@@ -514,6 +514,8 @@ Builder and helpers grow together, so there's something usable at every step. **
 
 **6. Normal run mode**
 - [ ] Game picker; Pokédex and move lists filtered to the game; version exclusives marked
+  - Done: game picker and game-filtered Pokédex (milestone 2). Per-game move lists: `build-data.mjs` writes `learnsets/<version-group>.json` for all 27 PokéAPI version groups (3.5 MB, Scarlet/Violet and Legends: Z-A included), move names stored once per file and referred to by index. Normal run teams load only their game's file; the Editor's move list and Auto-build use it, with the game's own labels ("Lv 6", "TM09", "HM01", "Tutor", "Egg"), and say so ("Moves as learned in Emerald"). A Pokémon missing from that game's data falls back to Showdown's moves for the generation, with a note. Every PokéAPI move name matches a Showdown move.
+  - Still to do: version exclusives.
 - [ ] "Where to catch it" from encounter data; evolution info
 - [ ] Curated gym/boss lists for the first few games (`data/games/`)
 - [ ] Helper: gym coverage, catch suggestions, balance check

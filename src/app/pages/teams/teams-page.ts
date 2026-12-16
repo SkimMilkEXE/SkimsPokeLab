@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, resource, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { exportBackup, parseBackup } from '../../core/backup';
@@ -14,6 +14,8 @@ import { FileFilter, FileService } from '../../services/file.service';
 import { GameDataService } from '../../services/game-data.service';
 import { ShowdownService } from '../../services/showdown.service';
 import { FormatSelect } from '../../shared/format-select/format-select';
+import { Sprite } from '../../shared/sprite/sprite';
+import { Icon } from '../../shared/icon/icon';
 
 const SLOTS = [0, 1, 2, 3, 4, 5];
 const BACKUP_FILES: FileFilter[] = [{ name: 'Showdown backup', extensions: ['txt'] }];
@@ -21,7 +23,7 @@ const OPEN_FILES: FileFilter[] = [{ name: 'Teams and backups', extensions: ['tea
 
 @Component({
   selector: 'app-teams-page',
-  imports: [DatePipe, FormsModule, RouterLink, FormatSelect],
+  imports: [DatePipe, FormsModule, RouterLink, FormatSelect, Sprite, Icon],
   templateUrl: './teams-page.html',
   styleUrl: './teams-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +41,7 @@ export class TeamsPage implements OnInit {
   protected readonly teams = signal<Team[]>([]);
   protected readonly folders = signal<Folder[]>([]);
   protected readonly games = signal<GameVersion[]>([]);
+  private readonly sprites = signal(new Map<string, number>()); // showdown id -> sprite sheet index
   protected readonly error = signal<string | null>(null);
 
   protected readonly query = signal('');
@@ -74,6 +77,10 @@ export class TeamsPage implements OnInit {
 
   private readonly gameNames = computed(() => new Map(this.games().map((g) => [g.key, g.name])));
 
+  // showdown's display names ("[Gen 9] OU"); the ids show until they load, and for retired formats
+  private readonly formats = resource({ loader: () => this.showdown.formats() });
+  private readonly formatNames = computed(() => new Map((this.formats.hasValue() ? this.formats.value() : []).map((f) => [f.id, f.name])));
+
   protected readonly gamesByGeneration = computed(() => {
     const byGen = new Map<number, GameVersion[]>();
     for (const g of this.games()) byGen.set(g.generation, [...(byGen.get(g.generation) ?? []), g]);
@@ -81,7 +88,11 @@ export class TeamsPage implements OnInit {
   });
 
   protected readonly visible = computed(() =>
-    groupTeams(filterTeams(this.teams(), this.query(), this.folderId()), (key) => this.gameNames().get(key) ?? key),
+    groupTeams(
+      filterTeams(this.teams(), this.query(), this.folderId()),
+      (key) => this.gameNames().get(key) ?? key,
+      (id) => this.formatNames().get(id) ?? id,
+    ),
   );
 
   protected readonly folderCounts = computed(() => {
@@ -100,6 +111,17 @@ export class TeamsPage implements OnInit {
     } catch {
       this.error.set('The game list could not be loaded. Normal run teams can still be saved without a game.');
     }
+    // sprites for the racks; without them the tubes show names instead
+    try {
+      const pokemon = await this.gameData.getPokemon();
+      this.sprites.set(new Map(pokemon.flatMap((p) => (p.showdown && p.sprite !== null ? [[toID(p.showdown), p.sprite] as const] : []))));
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  protected spriteOf(species: string): number | null {
+    return this.sprites().get(toID(species)) ?? null;
   }
 
   protected memberAt(team: Team, slot: number): TeamMember | undefined {

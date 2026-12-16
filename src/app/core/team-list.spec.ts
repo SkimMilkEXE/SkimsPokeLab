@@ -37,6 +37,12 @@ describe('groupTeams', () => {
     expect(result[0].groups[0].teams.map((t) => t.id)).toEqual(['new', 'old']);
     expect(result[1].groups.map((g) => g.label)).toEqual(['Emerald', 'No game']);
   });
+
+  it('shows format display names when it has them', () => {
+    const teams = [makeTeam('a', { format: 'gen9nationaldexdoublesubers' }), makeTeam('b', { format: 'gen9retired' })];
+    const formatName = (id: string) => ({ gen9nationaldexdoublesubers: '[Gen 9] National Dex Doubles Ubers' })[id] ?? id;
+    expect(groupTeams(teams, gameName, formatName)[0].groups.map((g) => g.label)).toEqual(['[Gen 9] National Dex Doubles Ubers', 'gen9retired']);
+  });
 });
 
 describe('createTeam', () => {

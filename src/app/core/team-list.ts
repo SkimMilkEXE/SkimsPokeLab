@@ -58,12 +58,12 @@ export interface ModeGroup {
 }
 
 // mode first (in MODES order), then format or game name, teams newest first. empty modes are left out
-export function groupTeams(teams: Team[], gameName: (key: string) => string): ModeGroup[] {
+export function groupTeams(teams: Team[], gameName: (key: string) => string, formatName: (id: string) => string = (id) => id): ModeGroup[] {
   return MODES.map((mode) => {
     const byLabel = new Map<string, Team[]>();
     for (const team of teams.filter((t) => t.mode === mode.mode)) {
       const label = mode.mode === 'competitive'
-        ? (team.format ?? 'No format')
+        ? (team.format ? formatName(team.format) : 'No format')
         : team.game ? gameName(team.game) : 'No game';
       byLabel.set(label, [...(byLabel.get(label) ?? []), team]);
     }

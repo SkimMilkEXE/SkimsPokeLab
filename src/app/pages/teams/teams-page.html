@@ -1,7 +1,25 @@
+<section class="band">
+  <header class="bar">
+    <h1>{{ currentFolder()?.name ?? 'All teams' }}</h1>
+    <input
+      type="search"
+      class="search"
+      aria-label="Search teams"
+      placeholder="Search by team or Pokémon"
+      [(ngModel)]="query"
+    />
+    @if (currentFolder(); as folder) {
+      <button type="button" class="quiet" (click)="deleteFolder(folder)"><app-icon name="trash" />Delete folder</button>
+    }
+    <button type="button" class="quiet" (click)="backUp()" [disabled]="!teams().length"><app-icon name="download" />Back up</button>
+    <button type="button" class="quiet" (click)="openFile()"><app-icon name="folder" />Open file</button>
+    <button type="button" class="quiet" (click)="openImport()" [disabled]="importing()"><app-icon name="upload" />Import</button>
+    <button type="button" class="primary" (click)="openNewTeam()" [disabled]="creating()"><app-icon name="plus" />New team</button>
+  </header>
+</section>
+
 <div class="layout">
   <aside class="rail">
-    <p class="brand">Skim's PokeLab</p>
-
     <nav class="folders" aria-label="Folders">
       <button type="button" class="folder" [class.active]="folderId() === null" (click)="folderId.set(null)">
         <span>All teams</span>
@@ -27,29 +45,11 @@
         (blur)="saveFolder()"
       />
     } @else {
-      <button type="button" class="quiet add-folder" (click)="startFolder()">New folder</button>
+      <button type="button" class="quiet add-folder" (click)="startFolder()"><app-icon name="plus" />New folder</button>
     }
-    <a class="settings-link" routerLink="/settings">Settings</a>
   </aside>
 
   <main class="main">
-    <header class="bar">
-      <h1>{{ currentFolder()?.name ?? 'All teams' }}</h1>
-      <input
-        type="search"
-        class="search"
-        aria-label="Search teams"
-        placeholder="Search by team or Pokémon"
-        [(ngModel)]="query"
-      />
-      @if (currentFolder(); as folder) {
-        <button type="button" class="quiet" (click)="deleteFolder(folder)">Delete folder</button>
-      }
-      <button type="button" class="quiet" (click)="backUp()" [disabled]="!teams().length">Back up</button>
-      <button type="button" class="quiet" (click)="openFile()">Open file</button>
-      <button type="button" class="quiet" (click)="openImport()" [disabled]="importing()">Import</button>
-      <button type="button" class="primary" (click)="openNewTeam()" [disabled]="creating()">New team</button>
-    </header>
 
     @if (error(); as message) {
       <p class="error" role="alert">{{ message }}</p>
@@ -215,7 +215,18 @@
                 <ol class="rack" [attr.aria-label]="team.members.length + ' of 6 members'">
                   @for (slot of slots; track slot) {
                     @let member = memberAt(team, slot);
-                    <li class="cell" [class.empty]="!member" [attr.title]="member?.species">{{ member?.nickname || member?.species }}</li>
+                    @if (member) {
+                      @let sprite = spriteOf(member.species);
+                      <li class="tube" [attr.title]="member.nickname || member.species">
+                        @if (sprite !== null) {
+                          <app-sprite [index]="sprite" [label]="member.nickname || member.species" [size]="96" />
+                        } @else {
+                          <span class="tube-name">{{ member.nickname || member.species }}</span>
+                        }
+                      </li>
+                    } @else {
+                      <li class="tube empty"><span class="visually-hidden">Empty slot</span></li>
+                    }
                   }
                 </ol>
 
@@ -225,16 +236,16 @@
                     <button type="button" class="danger" (click)="confirmDelete(team)">Delete</button>
                     <button type="button" class="quiet" (click)="confirmDeleteId.set(null)">Keep</button>
                   } @else {
-                    <a class="sheet-link" [routerLink]="['/team', team.id, 'sheet']">Sheet</a>
-                    <button type="button" class="quiet" (click)="startRename(team)">Rename</button>
-                    <button type="button" class="quiet" (click)="duplicate(team)">Duplicate</button>
+                    <a class="button-link" [routerLink]="['/team', team.id, 'sheet']"><app-icon name="file" />Sheet</a>
+                    <button type="button" class="quiet" (click)="startRename(team)"><app-icon name="pencil" />Rename</button>
+                    <button type="button" class="quiet" (click)="duplicate(team)"><app-icon name="copy" />Duplicate</button>
                     <select #folderSelect class="move" aria-label="Folder" (change)="moveToFolder(team, folderSelect.value)">
                       <option value="" [selected]="!team.folderId">No folder</option>
                       @for (folder of folders(); track folder.id) {
                         <option [value]="folder.id" [selected]="team.folderId === folder.id">{{ folder.name }}</option>
                       }
                     </select>
-                    <button type="button" class="quiet" (click)="confirmDeleteId.set(team.id)">Delete</button>
+                    <button type="button" class="quiet" (click)="confirmDeleteId.set(team.id)"><app-icon name="trash" />Delete</button>
                   }
                 </div>
               </li>

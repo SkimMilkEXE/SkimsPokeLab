@@ -244,7 +244,7 @@ export class TeamPage implements OnInit {
         members = [];
         for (const member of team.members) {
           const entry = this.byShowdownId().get(toID(member.species));
-          members.push(entry ? await this.builder.build(member, entry, team, gen) : member);
+          members.push(entry ? (await this.builder.build(member, entry, team, gen)).member : member);
         }
       }
       await this.save({ ...team, members });

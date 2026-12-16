@@ -77,6 +77,7 @@ export class EditorPage {
   protected readonly confirmRemove = signal(false);
   protected readonly confirmAutoBuild = signal(false);
   protected readonly building = signal(false);
+  protected readonly buildNote = signal<{ slot: number; text: string } | null>(null);
 
   protected readonly member = computed(() => this.team()?.members.find((m) => m.slot === this.slot()) ?? null);
 
@@ -312,7 +313,7 @@ export class EditorPage {
     if (!team || !member || !entry) return;
     this.building.set(true);
     try {
-      const built = await this.builder.build(member, entry, team, this.gen());
+      const { member: built, source } = await this.builder.build(member, entry, team, this.gen());
       if (!built.moves.length) {
         this.error.set(team.mode === 'competitive'
           ? `${member.species} has no damaging moves to pick from.`
@@ -320,6 +321,13 @@ export class EditorPage {
         return;
       }
       await this.save(setMember(team, built));
+      // say where the set came from, so it can be trusted (or not)
+      const text = source
+        ? `Filled with the most common set from Smogon usage stats: ${source.format}, ${source.month}, ${source.cutoff}+ rating.`
+        : team.mode === 'competitive'
+          ? 'Built with simple rules: there are no usage stats (or too few teams) for this Pokémon in this format.'
+          : 'Built with simple rules: level-up moves it knows by now, and a nature for its stronger attacking stat.';
+      this.buildNote.set({ slot: member.slot, text });
     } catch (err) {
       console.error(err);
       this.error.set('Auto-build failed because Showdown\'s data could not be loaded.');

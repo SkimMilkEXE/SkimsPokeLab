@@ -1,19 +1,32 @@
 import { inject, Injectable } from '@angular/core';
 import { autoBuild, shuffle } from '../core/auto-build';
+import { commonSet } from '../core/common-set';
 import { DexPokemon } from '../core/dex';
 import { problemsByMember } from '../core/legality';
 import { newMember } from '../core/members';
 import { Team, TeamMember } from '../core/models';
+import { USAGE_LIMITS, UsageSource } from '../core/usage';
+import { UsageRepository } from '../data/usage-repository';
 import { ShowdownService } from './showdown.service';
+
+export interface Built {
+  member: TeamMember;
+  source: UsageSource | null; // the usage stats the set came from; null when it came from the simple rules
+}
 
 // auto-build and random team, shared by the team screen and the editor
 @Injectable({ providedIn: 'root' })
 export class AutoBuildService {
   private readonly showdown = inject(ShowdownService);
+  private readonly usage = inject(UsageRepository);
 
-  // fills moves and nature; competitive also gets evs and an item
-  async build(member: TeamMember, entry: DexPokemon, team: Team, gen: number): Promise<TeamMember> {
+  // competitive with usage stats: the most common set. otherwise the simple rules: moves and nature,
+  // and in competitive evs and an item
+  async build(member: TeamMember, entry: DexPokemon, team: Team, gen: number): Promise<Built> {
     const format = team.mode === 'competitive' ? team.format : null;
+    const common = format ? await this.common(member, format, gen) : null;
+    if (common) return common;
+
     const [pool, chart, items, requiredItem] = await Promise.all([
       this.showdown.movePool(member.species, gen, format), this.showdown.typeChart(gen), this.showdown.items(gen),
       this.showdown.requiredItem(member.species, gen),
@@ -23,11 +36,29 @@ export class AutoBuildService {
       moves: pool.moves, chart, items: items.map((i) => i.name), requiredItem,
     });
     return {
-      ...member,
-      moves: set.moves,
-      nature: set.nature,
-      evs: set.evs ?? member.evs,
-      item: set.item === undefined ? member.item : set.item,
+      member: { ...member, moves: set.moves, nature: set.nature, evs: set.evs ?? member.evs, item: set.item === undefined ? member.item : set.item },
+      source: null,
+    };
+  }
+
+  // set auto-fill (plan 6.2 D). small samples are skipped, so a rarely used pokemon falls back to the rules
+  private async common(member: TeamMember, format: string, gen: number): Promise<Built | null> {
+    const found = await this.usage.pokemon(format, member.species);
+    if (!found || found.usage.rawCount < USAGE_LIMITS.smallSample || !found.usage.moves.length) return null;
+    const [names, requiredItem] = await Promise.all([this.showdown.usageNames(gen), this.showdown.requiredItem(member.species, gen)]);
+    const set = commonSet(found.usage, gen);
+    const moves = set.moves.flatMap((id) => names.move(id) ?? []);
+    return {
+      member: {
+        ...member,
+        moves,
+        item: requiredItem ?? (set.item ? names.item(set.item) : null) ?? member.item,
+        ability: (set.ability ? names.ability(set.ability) : null) ?? member.ability,
+        nature: set.nature ?? member.nature,
+        evs: set.evs ?? member.evs,
+        teraType: set.tera ?? member.teraType,
+      },
+      source: found.source,
     };
   }
 
@@ -58,7 +89,7 @@ export class AutoBuildService {
       return null;
     };
     const make = (slot: number, entry: DexPokemon) =>
-      this.build(newMember(slot, entry.showdown ?? '', entry.abilities[0]?.name ?? null, team.mode), entry, team, gen);
+      this.build(newMember(slot, entry.showdown ?? '', entry.abilities[0]?.name ?? null, team.mode), entry, team, gen).then((b) => b.member);
 
     const members: TeamMember[] = [];
     for (let slot = 0; slot < 6; slot++) {

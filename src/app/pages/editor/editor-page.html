@@ -60,7 +60,7 @@
                       <button type="button" class="danger" (click)="remove()">Remove</button>
                       <button type="button" class="quiet" (click)="confirmRemove.set(false)">Keep</button>
                     } @else if (confirmAutoBuild()) {
-                      <span>Replace {{ team.mode === 'competitive' ? 'moves, nature, EVs and item' : 'moves and nature' }}?</span>
+                      <span>Replace {{ team.mode === 'competitive' ? 'this set' : 'moves and nature' }}?</span>
                       <button type="button" class="primary" (click)="autoBuild()">Auto-build</button>
                       <button type="button" class="quiet" (click)="confirmAutoBuild.set(false)">Keep</button>
                     } @else {
@@ -69,6 +69,11 @@
                       <button type="button" class="quiet" (click)="confirmRemove.set(true)">Remove</button>
                     }
                   </div>
+                  @if (buildNote(); as note) {
+                    @if (note.slot === member.slot) {
+                      <p class="build-note muted small" role="status">{{ note.text }}</p>
+                    }
+                  }
                 </div>
               </div>
 

@@ -1,0 +1,43 @@
+<dialog
+  #dialog
+  class="picker items"
+  aria-labelledby="item-picker-title"
+  (cancel)="$event.preventDefault(); close()"
+  (close)="closed.emit()"
+>
+  <header class="picker-head">
+    <h2 id="item-picker-title">Choose an item</h2>
+    <div class="head-actions">
+      @if (current()) {
+        <button type="button" class="quiet" (click)="pick(null)">Remove item</button>
+      }
+      <button type="button" class="quiet" (click)="close()">Close</button>
+    </div>
+  </header>
+
+  <div class="filters">
+    <input type="search" class="search" aria-label="Search items" placeholder="Search by name or effect" autofocus [(ngModel)]="query" />
+  </div>
+
+  <p class="summary" aria-live="polite">
+    {{ count() }} items
+    @if (source(); as s) {
+      <span class="note">Usage from Smogon, {{ s.format }} {{ s.month }}, {{ s.cutoff }}+ rating</span>
+    }
+  </p>
+
+  <div class="table">
+    @for (section of sections(); track section.title) {
+      <h3 class="section">{{ section.title }}</h3>
+      @for (entry of section.items; track entry.item.name) {
+        <button type="button" class="row item" [class.current]="entry.item.name === current()" (click)="pick(entry.item.name)">
+          <span class="name">{{ entry.item.name }}</span>
+          <span class="num">{{ entry.pct !== null ? entry.pct + '%' : '' }}</span>
+          <span class="desc">{{ entry.item.desc }}</span>
+        </button>
+      }
+    } @empty {
+      <p class="empty">No items match "{{ query() }}".</p>
+    }
+  </div>
+</dialog>

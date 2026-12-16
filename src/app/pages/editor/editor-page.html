@@ -112,18 +112,22 @@
                   </select>
                 </label>
 
-                <label class="wide">
-                  <span>Item</span>
-                  <input #item list="item-list" placeholder="No item" [value]="member.item ?? ''" (change)="setItem(item)" />
-                  <datalist id="item-list">
-                    @for (i of items(); track i.name) {
-                      <option [value]="i.name"></option>
+                <div class="wide field">
+                  <span id="item-label">Item</span>
+                  <button
+                    type="button"
+                    class="item-slot"
+                    [class.empty]="!member.item"
+                    aria-labelledby="item-label item-value"
+                    [disabled]="showdownState() !== 'ready'"
+                    (click)="pickingItem.set(true)"
+                  >
+                    <span id="item-value" class="item-name">{{ member.item ?? 'No item' }}</span>
+                    @if (itemDesc(); as desc) {
+                      <span class="item-desc">{{ desc }}</span>
                     }
-                  </datalist>
-                  @if (itemDesc(); as desc) {
-                    <small>{{ desc }}</small>
-                  }
-                </label>
+                  </button>
+                </div>
 
                 @if (showTera()) {
                   <label>
@@ -285,6 +289,16 @@
               [note]="movesNote()"
               (picked)="pickMove($event)"
               (closed)="movePickerSlot.set(null)"
+            />
+          }
+          @if (pickingItem()) {
+            <app-item-picker
+              [items]="items()"
+              [current]="member.item"
+              [species]="member.species"
+              [format]="team.mode === 'competitive' ? team.format : null"
+              (picked)="pickItem($event)"
+              (closed)="pickingItem.set(false)"
             />
           }
           @if (changingSpecies()) {

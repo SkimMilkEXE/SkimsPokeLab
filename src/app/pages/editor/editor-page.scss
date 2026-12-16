@@ -165,8 +165,16 @@
     font-size: 0.9rem;
   }
 
-  label > span {
+  label > span,
+  .field > span {
     color: var(--ink-muted);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.9rem;
   }
 
   .wide {
@@ -183,6 +191,42 @@
     flex-direction: row;
     align-items: center;
   }
+}
+
+// same look as a move slot
+.item-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  text-align: left;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--mode);
+  font-family: var(--font-body);
+  font-weight: 400;
+
+  &:hover:not(:disabled) {
+    border-color: var(--ink-muted);
+    border-left-color: var(--mode);
+  }
+
+  &.empty {
+    border-style: dashed;
+    border-left: 1px dashed var(--line);
+    color: var(--ink-muted);
+  }
+}
+
+.item-name {
+  font: 600 1rem/1.2 var(--font-label);
+}
+
+.item-desc {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
 }
 
 // ---------- moves ----------

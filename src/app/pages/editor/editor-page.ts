@@ -20,6 +20,7 @@ import { AbilityOption, ItemOption, MoveOption, ShowdownService } from '../../se
 import { Sprite } from '../../shared/sprite/sprite';
 import { TypeChip } from '../../shared/type-chip/type-chip';
 import { DexPicker } from '../dex/dex-picker';
+import { ItemPicker } from './item-picker';
 import { MovePicker } from './move-picker';
 import { UsagePanel } from './usage-panel';
 
@@ -28,7 +29,7 @@ const MOVE_SLOTS = [0, 1, 2, 3];
 // one team member in depth: identity, ability, nature, item, moves and stats
 @Component({
   selector: 'app-editor-page',
-  imports: [RouterLink, Sprite, TypeChip, DexPicker, MovePicker, UsagePanel],
+  imports: [RouterLink, Sprite, TypeChip, DexPicker, MovePicker, ItemPicker, UsagePanel],
   templateUrl: './editor-page.html',
   styleUrl: './editor-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,6 +73,7 @@ export class EditorPage {
   protected readonly showAdvanced = signal(false);
   protected readonly movePickerSlot = signal<number | null>(null);
   protected readonly changingSpecies = signal(false);
+  protected readonly pickingItem = signal(false);
   protected readonly confirmRemove = signal(false);
   protected readonly confirmAutoBuild = signal(false);
   protected readonly building = signal(false);
@@ -207,7 +209,7 @@ export class EditorPage {
     this.showdownState.set('loading');
     try {
       const [pool, abilities, items] = await Promise.all([
-        this.showdown.movePool(species, gen, format), this.showdown.abilities(species, gen), this.showdown.items(gen),
+        this.showdown.movePool(species, gen, format), this.showdown.abilities(species, gen), this.showdown.items(gen, species, format),
       ]);
       if (this.showdownKey() !== key) return; // a newer request took over
       this.moves.set(pool.moves);
@@ -248,18 +250,9 @@ export class EditorPage {
     return this.update({ level });
   }
 
-  // items are typed with suggestions; anything not in the list is refused so typos never get saved
-  protected setItem(input: HTMLInputElement): Promise<void> {
-    const text = input.value.trim();
-    if (!text) return this.update({ item: null });
-    const item = this.items().find((i) => i.name.toLowerCase() === text.toLowerCase());
-    if (!item) {
-      input.value = this.member()?.item ?? '';
-      this.error.set(`There's no item called "${text}" in Gen ${this.gen()}. Pick one from the suggestions.`);
-      return Promise.resolve();
-    }
-    input.value = item.name;
-    return this.update({ item: item.name });
+  protected pickItem(name: string | null): Promise<void> {
+    this.pickingItem.set(false);
+    return this.update({ item: name });
   }
 
   protected setEv(stat: StatKey, value: number, save: boolean): void {

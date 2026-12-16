@@ -36,3 +36,35 @@ export function newestGenWithData(codeLists: string[][], gen: number): number | 
   const gens = codeLists.flat().map(parseSource).filter((s): s is LearnSource => s !== null && s.gen <= gen).map((s) => s.gen);
   return gens.length ? Math.max(...gens) : null;
 }
+
+// one game's learnsets as scripts/build-data.mjs writes them (assets/data/learnsets/<version-group>.json)
+export interface GameLearnsetFile {
+  moves: string[]; // move names, referred to by index below
+  machines: Record<string, string>; // move index -> "TM26", "HM01", "TR12"
+  pokemon: [number, { L?: [number, number][]; M?: number[]; T?: number[]; E?: number[]; O?: number[] }][]; // pokeapi id
+}
+
+export interface GameMove {
+  name: string;
+  labels: string[]; // "Lv 27", "TM26", "Tutor", "Egg", "Other"
+  level: number | null;
+}
+
+// what one pokemon learns in that game; null when the game's data doesn't have it
+export function gameMoves(file: GameLearnsetFile, pokemonId: number): GameMove[] | null {
+  const entry = file.pokemon.find(([id]) => id === pokemonId)?.[1];
+  if (!entry) return null;
+  const moves = new Map<number, GameMove>();
+  const add = (index: number, label: string, level: number | null = null) => {
+    const move = moves.get(index) ?? { name: file.moves[index], labels: [], level: null };
+    move.labels.push(label);
+    if (level !== null) move.level = level;
+    moves.set(index, move);
+  };
+  for (const [index, level] of entry.L ?? []) add(index, `${LABELS.level} ${level}`, level);
+  for (const index of entry.M ?? []) add(index, file.machines[index] ?? LABELS.machine);
+  for (const index of entry.T ?? []) add(index, LABELS.tutor);
+  for (const index of entry.E ?? []) add(index, LABELS.egg);
+  for (const index of entry.O ?? []) if (!moves.has(index)) add(index, LABELS.other); // e.g. move reminder, already listed
+  return [...moves.values()];
+}

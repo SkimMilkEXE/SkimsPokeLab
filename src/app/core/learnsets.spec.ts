@@ -1,4 +1,4 @@
-import { learnLabels, newestGenWithData, parseSource } from './learnsets';
+import { gameMoves, GameLearnsetFile, learnLabels, newestGenWithData, parseSource } from './learnsets';
 
 describe('parseSource', () => {
   it('reads generation, method and level', () => {
@@ -21,5 +21,26 @@ describe('newestGenWithData', () => {
   it('finds the latest generation at or below the target', () => {
     expect(newestGenWithData([['8L1', '7M'], ['8E']], 9)).toBe(8);
     expect(newestGenWithData([['9M']], 3)).toBeNull();
+  });
+});
+
+describe('gameMoves', () => {
+  const file: GameLearnsetFile = {
+    moves: ['Absorb', 'Pound', 'Cut', 'Leer'],
+    machines: { 2: 'HM01' },
+    pokemon: [[252, { L: [[1, 1], [3, 3], [0, 6]], M: [2], E: [0], O: [1] }]],
+  };
+
+  it('labels each move with every way the game teaches it', () => {
+    expect(gameMoves(file, 252)).toEqual([
+      { name: 'Pound', labels: ['Lv 1'], level: 1 }, // the "other" row is dropped: already learned by level
+      { name: 'Leer', labels: ['Lv 3'], level: 3 },
+      { name: 'Absorb', labels: ['Lv 6', 'Egg'], level: 6 },
+      { name: 'Cut', labels: ['HM01'], level: null },
+    ]);
+  });
+
+  it('is null for a pokemon the game has no data for', () => {
+    expect(gameMoves(file, 1)).toBeNull();
   });
 });

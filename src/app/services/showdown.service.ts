@@ -3,11 +3,32 @@ import type { ID, PokemonSet } from '@pkmn/sim'; // types only, so the package s
 import { chartFromShowdown, TypeChart } from '../core/analysis';
 import { tierField } from '../core/dex';
 import { itemFits } from '../core/items';
-import { learnLabels, newestGenWithData } from '../core/learnsets';
+import { GameMove, learnLabels, newestGenWithData } from '../core/learnsets';
 import { validatorName } from '../core/legality';
 import { TeamMember } from '../core/models';
 import { toID } from '../core/names';
 import { NameLookup } from '../core/showdown-text';
+
+// the move fields the editor needs, from a @pkmn/sim move
+function moveOption(
+  move: { id: string; name: string; type: string; category: MoveOption['category']; basePower: number; accuracy: number | true; pp: number;
+    shortDesc: string; desc: string; flags: { charge?: 1; recharge?: 1; futuremove?: 1 }; selfdestruct?: unknown },
+  learned: string[], level: number | null,
+): MoveOption {
+  return {
+    id: move.id,
+    name: move.name,
+    type: move.type.toLowerCase(),
+    category: move.category,
+    power: move.basePower,
+    accuracy: move.accuracy === true ? null : move.accuracy,
+    pp: move.pp,
+    desc: move.shortDesc || move.desc,
+    learned,
+    level,
+    drawback: !!(move.flags.charge || move.flags.recharge || move.flags.futuremove || move.selfdestruct),
+  };
+}
 
 export interface MoveOption {
   id: string;
@@ -120,21 +141,19 @@ export class ShowdownService {
         if (!validator || validator.checkCanLearn(validator.dex.moves.get(id), validator.dex.species.get(species))) continue;
         labels.push('Older game');
       }
-      moves.push({
-        id,
-        name: move.name,
-        type: move.type.toLowerCase(),
-        category: move.category,
-        power: move.basePower,
-        accuracy: move.accuracy === true ? null : move.accuracy,
-        pp: move.pp,
-        desc: move.shortDesc || move.desc,
-        learned: labels,
-        level,
-        drawback: !!(move.flags.charge || move.flags.recharge || move.flags.futuremove || move.selfdestruct),
-      });
+      moves.push(moveOption(move, labels, level));
     }
     return { moves, gen: usedGen };
+  }
+
+  // a playthrough game's own move list (pokeapi learnsets), with showdown's move details for that generation.
+  // a move showdown doesn't know yet is left out
+  async gameMovePool(gameMoves: GameMove[], gen: number): Promise<MoveOption[]> {
+    const dex = await this.dex(gen);
+    return gameMoves.flatMap((m) => {
+      const move = dex.moves.get(toID(m.name));
+      return move.exists ? [moveOption(move, m.labels, m.level)] : [];
+    });
   }
 
   // species from `names` the format allows, with whether each is fully evolved. null for an unknown format

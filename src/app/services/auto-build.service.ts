@@ -1,13 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { autoBuild, shuffle } from '../core/auto-build';
 import { commonSet } from '../core/common-set';
+import { gameMoves } from '../core/learnsets';
 import { DexPokemon } from '../core/dex';
 import { problemsByMember } from '../core/legality';
 import { newMember } from '../core/members';
 import { Team, TeamMember } from '../core/models';
 import { PokemonUsage, USAGE_LIMITS, UsageSource } from '../core/usage';
 import { UsageRepository } from '../data/usage-repository';
-import { ShowdownService } from './showdown.service';
+import { GameDataService } from './game-data.service';
+import { MoveOption, ShowdownService } from './showdown.service';
 
 export interface Built {
   member: TeamMember;
@@ -18,6 +20,7 @@ export interface Built {
 @Injectable({ providedIn: 'root' })
 export class AutoBuildService {
   private readonly showdown = inject(ShowdownService);
+  private readonly gameData = inject(GameDataService);
   private readonly usage = inject(UsageRepository);
 
   // competitive with usage stats: the most common set. otherwise the simple rules: moves and nature,
@@ -28,7 +31,7 @@ export class AutoBuildService {
     if (common) return common;
 
     const [pool, chart, items, requiredItem] = await Promise.all([
-      this.showdown.movePool(member.species, gen, format), this.showdown.typeChart(gen), this.showdown.items(gen),
+      this.movePool(member.species, entry, team, gen), this.showdown.typeChart(gen), this.showdown.items(gen),
       this.showdown.requiredItem(member.species, gen),
     ]);
     const set = autoBuild({
@@ -39,6 +42,20 @@ export class AutoBuildService {
       member: { ...member, moves: set.moves, nature: set.nature, evs: set.evs ?? member.evs, item: set.item === undefined ? member.item : set.item },
       source: null,
     };
+  }
+
+  // the moves a member can pick: a playthrough game's own list when pokeapi has one (`game` names it), otherwise
+  // showdown's list for the generation (`gen` says which one, for pokemon missing from that generation)
+  async movePool(species: string, entry: DexPokemon | null, team: Team, gen: number):
+    Promise<{ moves: MoveOption[]; gen: number | null; game: string | null }> {
+    if (team.mode !== 'competitive' && team.game && entry) {
+      const version = (await this.gameData.getVersions()).find((v) => v.key === team.game);
+      const file = version ? await this.gameData.getLearnset(version.versionGroup) : null;
+      const moves = file ? gameMoves(file, entry.id) : null;
+      if (version && moves) return { moves: await this.showdown.gameMovePool(moves, gen), gen, game: version.name };
+    }
+    const pool = await this.showdown.movePool(species, gen, team.mode === 'competitive' ? team.format : null);
+    return { ...pool, game: null };
   }
 
   // set auto-fill (plan 6.2 D). small samples are skipped, so a rarely used pokemon falls back to the rules

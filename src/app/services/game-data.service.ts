@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { DexList, DexPokemon } from '../core/dex';
+import { GameLearnsetFile } from '../core/learnsets';
 import { GameVersion } from '../core/team-list';
 
 // bundled game data from src/assets/data (built by scripts/build-data.mjs). each file loads once and is shared
@@ -17,6 +18,11 @@ export class GameDataService {
 
   getDexes(): Promise<DexList[]> {
     return this.load<DexList[]>('dexes.json');
+  }
+
+  // one game's learnsets (version group key, e.g. "emerald"); null when pokeapi has none for it
+  getLearnset(versionGroup: string): Promise<GameLearnsetFile | null> {
+    return this.load<GameLearnsetFile>(`learnsets/${versionGroup}.json`).catch(() => null);
   }
 
   private load<T>(file: string): Promise<T> {

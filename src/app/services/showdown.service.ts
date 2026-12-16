@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import type { ID, PokemonSet } from '@pkmn/sim'; // types only, so the package still loads lazily
 import { chartFromShowdown, TypeChart } from '../core/analysis';
+import { itemFits } from '../core/items';
 import { learnLabels, newestGenWithData } from '../core/learnsets';
 import { validatorName } from '../core/legality';
 import { TeamMember } from '../core/models';
@@ -30,6 +31,7 @@ export interface AbilityOption {
 export interface ItemOption {
   name: string;
   desc: string;
+  forSpecies: boolean; // made for one pokemon (Light Ball, a mega stone, Ogerpon's masks)
 }
 
 export interface FormatOption {
@@ -161,12 +163,17 @@ export class ShowdownService {
     }));
   }
 
-  async items(gen: number): Promise<ItemOption[]> {
+  // held items for the generation. with a species, only items that do something for it (see itemFits);
+  // national dex formats also allow items from older games
+  async items(gen: number, species: string | null = null, format: string | null = null): Promise<ItemOption[]> {
     const dex = await this.dex(gen);
+    const holder = species ? dex.species.get(species) : null;
+    const olderGames = !!format?.includes('nationaldex');
     return dex.items
       .all()
-      .filter((item) => !item.isNonstandard)
-      .map((item) => ({ name: item.name, desc: item.shortDesc || item.desc }))
+      .filter((item) => !item.isNonstandard || (olderGames && item.isNonstandard === 'Past') || holder?.requiredItems?.includes(item.name))
+      .filter((item) => !holder?.exists || itemFits(item, holder))
+      .map((item) => ({ name: item.name, desc: item.shortDesc || item.desc, forSpecies: !!item.itemUser?.length }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 

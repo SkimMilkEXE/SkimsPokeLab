@@ -469,7 +469,11 @@ Builder and helpers grow together, so there's something usable at every step. **
   - Route `team/:id/analysis`, linked from the Team screen, for every mode. The type chart is built from `@pkmn/sim`'s type data for the team's generation (`chartFromShowdown`), so Gen 1's 15 types and quirks, pre-Fairy charts and Steel's old resistances come out right without a hand-typed table. `core/analysis.ts` holds the maths, tested against Showdown's chart.
   - The matchup grid counts abilities that change type damage (Levitate, Flash Fire, Thick Fat, the absorb abilities; Lightning Rod and Storm Drain only from Gen 5; no abilities before Gen 3) and marks types three or more members are weak to. Coverage counts damaging moves only; Speed order uses final Speed before items and boosts.
   - Not yet: Patch the gaps (needs usage data, milestone 4), Tera types, and moves with special type rules (Freeze-Dry, Flying Press, Scrappy).
-- [ ] Random team, Auto-build (simple rules version, like the prototype)
+- [x] Random team, Auto-build (simple rules version, like the prototype)
+  - `core/auto-build.ts` (tested, weights in `BUILD_WEIGHTS`): the attacking side comes from base Atk vs SpA; it picks the strongest STAB moves, then the moves that add the most super-effective coverage, skipping status, charge/recharge/self-KO and awkward moves (Focus Punch, Fake Out...). Fast Pokémon (base Spe 80+) get 252 attack / 252 Spe / Jolly or Timid / Life Orb; slower ones 252 HP / 252 attack / Adamant or Modest / Leftovers. Gen 1-2 get no nature and max EVs. A form that only exists holding an item (Ogerpon-Cornerstone, Zacian-Crowned, Giratina-Origin) always gets that item, from Showdown's `requiredItems`, in every mode.
+  - Normal run: only level-up moves reached by the member's level, plus a nature; EVs and item are left alone.
+  - Team screen: **Random team**, **Auto-build everyone**, **Clear** (each confirms before replacing a filled team). Editor: **Auto-build** for one member. Random team picks six different species: in Competitive, those the format's validator allows (fully evolved first) and swaps out any set the validator rejects; in Normal run, the game's Pokédex without legendaries or mythicals.
+  - Not yet: status moves, roles and smarter items (milestone 4 uses usage data); a rejected random pick is swapped rather than given another ability (Garchomp's Sand Veil in OU).
 
 **4. Competitive: usage data + first helper features**
 - [ ] Import Smogon chaos JSON into SQLite; Pokémon usage panel

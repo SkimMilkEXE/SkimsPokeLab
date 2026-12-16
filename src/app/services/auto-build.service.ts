@@ -6,9 +6,10 @@ import { DexPokemon } from '../core/dex';
 import { problemsByMember } from '../core/legality';
 import { newMember } from '../core/members';
 import { Team, TeamMember } from '../core/models';
-import { PokemonUsage, USAGE_LIMITS, UsageSource } from '../core/usage';
+import { PokemonUsage, UsageSource } from '../core/usage';
 import { UsageRepository } from '../data/usage-repository';
 import { GameDataService } from './game-data.service';
+import { SettingsService } from './settings.service';
 import { MoveOption, ShowdownService } from './showdown.service';
 
 export interface Built {
@@ -22,6 +23,7 @@ export class AutoBuildService {
   private readonly showdown = inject(ShowdownService);
   private readonly gameData = inject(GameDataService);
   private readonly usage = inject(UsageRepository);
+  private readonly settings = inject(SettingsService);
 
   // competitive with usage stats: the most common set. otherwise the simple rules: moves and nature,
   // and in competitive evs and an item
@@ -61,7 +63,7 @@ export class AutoBuildService {
   // set auto-fill (plan 6.2 D). small samples are skipped, so a rarely used pokemon falls back to the rules
   private async common(member: TeamMember, format: string, gen: number): Promise<Built | null> {
     const found = await this.usage.pokemon(format, member.species);
-    if (!found || found.usage.rawCount < USAGE_LIMITS.smallSample || !found.usage.moves.length) return null;
+    if (!found || found.usage.rawCount < this.settings.value().minBattles || !found.usage.moves.length) return null;
     return { member: await this.fromUsage(member, found.usage, gen), source: found.source };
   }
 

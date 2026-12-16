@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { isTauri } from '@tauri-apps/api/core';
-import { USAGE_LIMITS, UsageShare } from '../../core/usage';
+import { UsageShare } from '../../core/usage';
 import { UsageRepository, UsageResult } from '../../data/usage-repository';
+import { SettingsService } from '../../services/settings.service';
 import { ShowdownService } from '../../services/showdown.service';
 import { StatsUpdateService } from '../../services/stats-update.service';
 
@@ -20,6 +21,7 @@ interface Row {
 export class UsagePanel {
   private readonly repo = inject(UsageRepository);
   private readonly showdown = inject(ShowdownService);
+  private readonly settings = inject(SettingsService);
   protected readonly updates = inject(StatsUpdateService);
 
   readonly format = input.required<string>();
@@ -42,7 +44,7 @@ export class UsagePanel {
     { title: 'Spreads', rows: this.spreads() },
   ]);
 
-  protected readonly smallSample = computed(() => (this.result()?.usage.rawCount ?? Infinity) < USAGE_LIMITS.smallSample);
+  protected readonly smallSample = computed(() => (this.result()?.usage.rawCount ?? Infinity) < this.settings.value().minBattles);
   protected readonly moves = computed(() => this.names()?.move ?? []);
   protected readonly items = computed(() => this.names()?.item ?? []);
   protected readonly abilities = computed(() => this.names()?.ability ?? []);

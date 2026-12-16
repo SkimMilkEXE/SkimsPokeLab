@@ -5,9 +5,10 @@ import { newMember } from '../core/members';
 import { TeamMember } from '../core/models';
 import { toID } from '../core/names';
 import { THREAT_RULES, ThreatRequest, ThreatResult } from '../core/threats';
-import { PokemonUsage, USAGE_LIMITS, UsageSource } from '../core/usage';
+import { PokemonUsage, UsageSource } from '../core/usage';
 import { UsageRepository } from '../data/usage-repository';
 import { AutoBuildService } from './auto-build.service';
+import { SettingsService } from './settings.service';
 import { ShowdownService } from './showdown.service';
 import { StatsUpdateService } from './stats-update.service';
 
@@ -24,6 +25,7 @@ export class HelperService {
   private readonly showdown = inject(ShowdownService);
   private readonly updates = inject(StatsUpdateService);
   private readonly builder = inject(AutoBuildService);
+  private readonly settings = inject(SettingsService);
 
   // a month is ~290 pokemon; load it once per format and keep it until a new month is imported
   private readonly cache = new Map<string, Promise<FormatData | null>>();
@@ -63,7 +65,7 @@ export class HelperService {
     if (!data) return null;
     const onTeam = new Set(team.map((m) => toID(m.species)));
     const top = data.pokemon
-      .filter((p) => p.rawCount >= USAGE_LIMITS.smallSample && p.moves.length && !onTeam.has(toID(p.species)))
+      .filter((p) => p.rawCount >= this.settings.value().minBattles && p.moves.length && !onTeam.has(toID(p.species)))
       .slice(0, THREAT_RULES.count);
     const threats = await Promise.all(top.map(async (p) => ({
       member: await this.builder.fromUsage(newMember(0, p.species, null, 'competitive'), p, gen),
@@ -78,15 +80,16 @@ export class HelperService {
     const data = await this.formatData(format);
     if (!data) return null;
     const names = await this.showdown.usageNames(gen);
+    const { minBattles, weights } = this.settings.value();
     return {
       source: data.source,
-      input: { team, pokemon: data.pokemon, typesOf, chart, gen, doubles: data.doubles, moveName: (id) => names.move(id) ?? id },
+      input: { team, pokemon: data.pokemon, typesOf, chart, gen, doubles: data.doubles, moveName: (id) => names.move(id) ?? id, minBattles, weights },
     };
   }
 
   async patchGaps(format: string, gaps: string[], onTeam: string[], typesOf: (species: string) => string[] | null, chart: TypeChart, gen: number) {
     const data = await this.formatData(format);
-    return data ? { source: data.source, byType: patchGaps(gaps, data.pokemon, typesOf, chart, gen, onTeam) } : null;
+    return data ? { source: data.source, byType: patchGaps(gaps, data.pokemon, typesOf, chart, gen, onTeam, 3, this.settings.value().minBattles) } : null;
   }
 }
 

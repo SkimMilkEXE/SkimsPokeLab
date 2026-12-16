@@ -63,5 +63,13 @@ for (const [name, make] of [
       expect((await repo.latestSource('gen9ou'))?.month).toBe('2026-11');
       expect((await repo.pokemon('gen9ou', 'Great Tusk'))?.usage.moves.length).toBe(3); // not doubled
     });
+
+    it('replaces a month saved at another cutoff', async () => {
+      const repo = await make();
+      await repo.saveImport(month('2026-11'));
+      const all = month('2026-11');
+      await repo.saveImport({ ...all, source: { ...all.source, cutoff: 0, battles: 5000 } });
+      expect(await repo.latestSource('gen9ou')).toEqual({ format: 'gen9ou', month: '2026-11', cutoff: 0, battles: 5000 });
+    });
   });
 }

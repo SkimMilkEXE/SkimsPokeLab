@@ -17,8 +17,8 @@ export class MemoryUsageRepository extends UsageRepository {
   }
 
   async saveImport(imp: UsageImport): Promise<void> {
-    const { format, month, cutoff } = imp.source;
-    this.imports = this.imports.filter((i) => !(i.source.format === format && i.source.month === month && i.source.cutoff === cutoff));
+    const { format, month } = imp.source;
+    this.imports = this.imports.filter((i) => !(i.source.format === format && i.source.month === month));
     this.imports.push(structuredClone(imp));
     const keep = [...new Set(this.imports.filter((i) => i.source.format === format).map((i) => i.source.month))]
       .sort().reverse().slice(0, USAGE_LIMITS.keepMonths);

@@ -3,6 +3,7 @@ import { isTauri } from '@tauri-apps/api/core';
 import { formatCutoffs, latestMonth, pickCutoff, UsageImport } from '../core/usage';
 import { TeamRepository } from '../data/team-repository';
 import { UsageRepository } from '../data/usage-repository';
+import { SettingsService } from './settings.service';
 
 const STATS_URL = 'https://www.smogon.com/stats/';
 const USER_AGENT = "SkimsPokeLab/0.1 (+https://github.com/SkimMilkEXE/SkimsPokeLab)";
@@ -15,6 +16,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export class StatsUpdateService {
   private readonly teams = inject(TeamRepository);
   private readonly usage = inject(UsageRepository);
+  private readonly settings = inject(SettingsService);
 
   readonly status = signal<string | null>(null); // what's downloading right now
   readonly error = signal<string | null>(null);
@@ -32,12 +34,12 @@ export class StatsUpdateService {
 
       const month = latestMonth(await this.get(''));
       if (!month) throw new Error('no months in the smogon stats listing');
-      let listing: string | null = null;
+      const listing = await this.get(`${month}/chaos/`);
       for (const format of formats) {
-        const saved = (await this.usage.latestSource(format))?.month === month;
-        if (!saved) listing ??= await this.get(`${month}/chaos/`);
-        const cutoff = saved || !listing ? null : pickCutoff(formatCutoffs(listing, format));
-        if (cutoff !== null) { // smogon only has stats for ladder formats
+        // a month already saved at the chosen cutoff is never downloaded again; a changed cutoff setting fetches it once
+        const latest = await this.usage.latestSource(format);
+        const cutoff = pickCutoff(formatCutoffs(listing, format), this.settings.value().cutoff);
+        if (cutoff !== null && !(latest?.month === month && latest.cutoff === cutoff)) { // smogon only has stats for ladder formats
           this.status.set(`Downloading ${format} usage stats for ${month}…`);
           const imp = await parseInWorker(await this.get(`${month}/chaos/${format}-${cutoff}.json`), month);
           await this.usage.saveImport(imp);
@@ -52,6 +54,16 @@ export class StatsUpdateService {
     } finally {
       this.status.set(null);
     }
+  }
+
+  // when each format was last checked (settings screen)
+  lastChecked(): Record<string, number> {
+    return readChecked();
+  }
+
+  // forgets the daily checks, so the next launch checks every format again (never downloads on a click)
+  checkAgainNextLaunch(): void {
+    localStorage.removeItem(CHECKED_KEY);
   }
 
   // the http plugin sends the request from rust, so smogon's missing cors header doesn't matter

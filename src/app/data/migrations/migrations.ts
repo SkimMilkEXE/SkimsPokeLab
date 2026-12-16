@@ -46,6 +46,50 @@ export const MIGRATIONS: Migration[] = [
         PRIMARY KEY (team_id, slot)
       );`,
   },
+  {
+    version: 2,
+    // smogon usage stats (milestone 4). species are smogon's display names; values are smogon ids
+    sql: `
+      CREATE TABLE stats_meta (
+        format TEXT NOT NULL,
+        month TEXT NOT NULL,
+        cutoff INTEGER NOT NULL,
+        battles INTEGER NOT NULL,
+        imported_at INTEGER NOT NULL,
+        PRIMARY KEY (format, month, cutoff)
+      );
+      CREATE TABLE usage (
+        format TEXT NOT NULL, month TEXT NOT NULL, cutoff INTEGER NOT NULL, species TEXT NOT NULL,
+        usage_pct REAL NOT NULL,
+        raw_count INTEGER NOT NULL,
+        viability_ceiling INTEGER,
+        PRIMARY KEY (format, month, cutoff, species)
+      );
+      CREATE TABLE usage_detail (
+        format TEXT NOT NULL, month TEXT NOT NULL, cutoff INTEGER NOT NULL, species TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('move','item','ability','spread','tera')),
+        value TEXT NOT NULL,
+        pct REAL NOT NULL,
+        PRIMARY KEY (format, month, cutoff, species, kind, value)
+      );
+      CREATE TABLE usage_teammates (
+        format TEXT NOT NULL, month TEXT NOT NULL, cutoff INTEGER NOT NULL, species TEXT NOT NULL,
+        teammate TEXT NOT NULL,
+        pct REAL NOT NULL,
+        lift REAL NOT NULL,
+        PRIMARY KEY (format, month, cutoff, species, teammate)
+      );
+      CREATE TABLE usage_counters (
+        format TEXT NOT NULL, month TEXT NOT NULL, cutoff INTEGER NOT NULL, species TEXT NOT NULL,
+        counter TEXT NOT NULL,
+        score REAL NOT NULL,
+        pct REAL NOT NULL,
+        dev REAL NOT NULL,
+        matchups INTEGER NOT NULL,
+        PRIMARY KEY (format, month, cutoff, species, counter)
+      );
+      CREATE INDEX idx_usage_rank ON usage(format, month, cutoff, usage_pct DESC);`,
+  },
 ];
 
 // applies every migration newer than the stored schema_version, each in its own transaction

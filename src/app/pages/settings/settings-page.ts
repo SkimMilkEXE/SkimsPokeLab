@@ -1,13 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { isTauri } from '@tauri-apps/api/core';
-import { AppSettings, DEFAULT_SETTINGS, SETTING_LIMITS, WEIGHT_KEYS, WeightKey } from '../../core/settings';
+import { AppSettings, DEFAULT_SETTINGS, SETTING_LIMITS, Theme, WEIGHT_KEYS, WeightKey } from '../../core/settings';
 import { CutoffChoice, UsageSource } from '../../core/usage';
 import { TeamRepository } from '../../data/team-repository';
 import { UsageRepository } from '../../data/usage-repository';
 import { SettingsService } from '../../services/settings.service';
 import { StatsUpdateService } from '../../services/stats-update.service';
+import { Icon } from '../../shared/icon/icon';
 
 interface SavedStats {
   format: string;
@@ -21,6 +21,12 @@ const CUTOFF_OPTIONS: { value: CutoffChoice; label: string; note: string }[] = [
   { value: 'all', label: 'Every battle', note: 'Cutoff 0: every rated battle. The biggest sample, but it includes new and casual players.' },
 ];
 
+const THEME_OPTIONS: { value: Theme; label: string }[] = [
+  { value: 'system', label: 'Match Windows' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
 const WEIGHT_INFO: Record<WeightKey, { label: string; note: string }> = {
   synergy: { label: 'Teammate synergy', note: 'How often it is paired with your team, beyond its usual usage' },
   threats: { label: 'Threats answered', note: 'Top threats it checks that nobody on your team does' },
@@ -29,10 +35,10 @@ const WEIGHT_INFO: Record<WeightKey, { label: string; note: string }> = {
   usage: { label: 'Usage', note: 'How popular it is in the format' },
 };
 
-// settings: usage stats cutoff and minimum sample, teammate suggestion weights, and the saved stats
+// settings: appearance, usage stats cutoff and minimum sample, teammate suggestion weights, and the saved stats
 @Component({
   selector: 'app-settings-page',
-  imports: [DatePipe, RouterLink],
+  imports: [Icon, DatePipe],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +49,7 @@ export class SettingsPage implements OnInit {
   protected readonly settings = inject(SettingsService);
   protected readonly updates = inject(StatsUpdateService);
 
+  protected readonly themeOptions = THEME_OPTIONS;
   protected readonly cutoffOptions = CUTOFF_OPTIONS;
   protected readonly weightKeys = WEIGHT_KEYS;
   protected readonly weightInfo = WEIGHT_INFO;

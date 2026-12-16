@@ -6,6 +6,13 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    // applies the saved theme before angular starts so a dark window never flashes light (SettingsService keeps it in sync after)
+    try {
+      const theme = JSON.parse(localStorage.getItem('pokelab.settings') ?? 'null')?.theme;
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
 </head>
 <body>
   <app-root></app-root>

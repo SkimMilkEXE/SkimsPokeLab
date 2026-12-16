@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
 import { AppSettings, DEFAULT_SETTINGS, readSettings } from '../core/settings';
 
 const SETTINGS_KEY = 'pokelab.settings';
@@ -7,6 +7,16 @@ const SETTINGS_KEY = 'pokelab.settings';
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
   readonly value = signal<AppSettings>(load());
+  private readonly root = inject(DOCUMENT).documentElement;
+
+  // puts the theme on <html> for styles.scss. system removes it so prefers-color-scheme decides (index.html does this before startup too)
+  constructor() {
+    effect(() => {
+      const theme = this.value().theme;
+      if (theme === 'system') delete this.root.dataset['theme'];
+      else this.root.dataset['theme'] = theme;
+    });
+  }
 
   update(patch: Partial<AppSettings>): void {
     const next = readSettings({ ...this.value(), ...patch });

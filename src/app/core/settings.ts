@@ -7,10 +7,14 @@ import { CutoffChoice, USAGE_LIMITS } from './usage';
 export const WEIGHT_KEYS = ['synergy', 'threats', 'roles', 'types', 'usage'] as const;
 export type WeightKey = (typeof WEIGHT_KEYS)[number];
 
+export const THEMES = ['system', 'light', 'dark'] as const;
+export type Theme = (typeof THEMES)[number]; // system follows the windows light/dark setting
+
 export interface AppSettings {
   cutoff: CutoffChoice;
   minBattles: number; // usage on fewer teams is flagged and left out of suggestions
   weights: Record<WeightKey, number>; // teammate suggestion parts, 0 turns one off
+  theme: Theme;
 }
 
 export const SETTING_LIMITS = { minBattles: { min: 0, max: 100000 }, weight: { min: 0, max: 3 } };
@@ -19,6 +23,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   cutoff: 'second',
   minBattles: USAGE_LIMITS.smallSample,
   weights: Object.fromEntries(WEIGHT_KEYS.map((k) => [k, SUGGEST_WEIGHTS[k]])) as Record<WeightKey, number>,
+  theme: 'system',
 };
 
 const CUTOFFS: CutoffChoice[] = ['second', 'highest', 'all'];
@@ -33,5 +38,6 @@ export function readSettings(raw: unknown): AppSettings {
     cutoff: CUTOFFS.includes(saved.cutoff as CutoffChoice) ? (saved.cutoff as CutoffChoice) : DEFAULT_SETTINGS.cutoff,
     minBattles: Math.round(clamp(saved.minBattles, SETTING_LIMITS.minBattles, DEFAULT_SETTINGS.minBattles)),
     weights: Object.fromEntries(WEIGHT_KEYS.map((k) => [k, clamp(weights[k], SETTING_LIMITS.weight, DEFAULT_SETTINGS.weights[k])])) as Record<WeightKey, number>,
+    theme: THEMES.includes(saved.theme as Theme) ? (saved.theme as Theme) : DEFAULT_SETTINGS.theme,
   };
 }

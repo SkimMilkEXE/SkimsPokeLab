@@ -1,15 +1,38 @@
 <main class="page">
-  <a class="back" routerLink="/">My teams</a>
-
-  <header class="head">
+  <header class="band slim">
     <h1>Settings</h1>
     <p class="muted">Saved on this computer and used by every team.</p>
   </header>
 
   @let s = settings.value();
 
+  <section class="panel" aria-labelledby="appearance-title">
+    <header class="panel-head">
+      <span class="icon-badge"><app-icon name="palette" /></span>
+      <div>
+        <p class="eyebrow">Look</p>
+        <h2 id="appearance-title">Appearance</h2>
+      </div>
+    </header>
+    <fieldset class="themes">
+      <legend class="muted small">Match Windows follows the light or dark setting in Windows.</legend>
+      @for (option of themeOptions; track option.value) {
+        <label class="choice">
+          <input type="radio" name="theme" [value]="option.value" [checked]="s.theme === option.value" (change)="settings.update({ theme: option.value })" />
+          <strong>{{ option.label }}</strong>
+        </label>
+      }
+    </fieldset>
+  </section>
+
   <section class="panel" aria-labelledby="usage-title">
-    <h2 id="usage-title">Usage stats</h2>
+    <header class="panel-head">
+      <span class="icon-badge"><app-icon name="chart" /></span>
+      <div>
+        <p class="eyebrow">Smogon data</p>
+        <h2 id="usage-title">Usage stats</h2>
+      </div>
+    </header>
     <p class="muted small">Competitive helpers use Smogon's monthly usage stats for the format.</p>
 
     <fieldset>
@@ -37,7 +60,13 @@
   </section>
 
   <section class="panel" aria-labelledby="weights-title">
-    <h2 id="weights-title">Teammate suggestions</h2>
+    <header class="panel-head">
+      <span class="icon-badge"><app-icon name="sliders" /></span>
+      <div>
+        <p class="eyebrow">Helper</p>
+        <h2 id="weights-title">Teammate suggestions</h2>
+      </div>
+    </header>
     <p class="muted small">How much each part counts in a suggestion's score, from 0 (ignored) to 3. Every suggestion still lists its reasons.</p>
 
     <div class="weights">
@@ -57,7 +86,13 @@
   </section>
 
   <section class="panel" aria-labelledby="data-title">
-    <h2 id="data-title">Data updates</h2>
+    <header class="panel-head">
+      <span class="icon-badge"><app-icon name="download" /></span>
+      <div>
+        <p class="eyebrow">Updates</p>
+        <h2 id="data-title">Data updates</h2>
+      </div>
+    </header>
     <p class="muted small">
       Smogon has no official API, so the app checks for a new month at most once a day per format, only when it starts,
       and only for formats you have Competitive teams in. A month already saved is never downloaded again.

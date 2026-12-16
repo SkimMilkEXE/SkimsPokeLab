@@ -90,6 +90,54 @@ export const MIGRATIONS: Migration[] = [
       );
       CREATE INDEX idx_usage_rank ON usage(format, month, cutoff, usage_pct DESC);`,
   },
+  {
+    version: 3,
+    // nuzlocke runs (milestone 8). only adds tables and one nullable column, saved teams are untouched.
+    // a run's party is a nuzlocke team pointing at it through teams.run_id
+    sql: `
+      CREATE TABLE runs (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        game TEXT NOT NULL,
+        rules TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','won','lost','abandoned')),
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE TABLE run_pokemon (
+        id TEXT PRIMARY KEY,
+        run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+        species TEXT NOT NULL,
+        nickname TEXT,
+        level INTEGER CHECK (level BETWEEN 1 AND 100),
+        area TEXT NOT NULL,
+        shiny INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL CHECK (status IN ('party','box','dead','released')),
+        party_slot INTEGER CHECK (party_slot BETWEEN 0 AND 5),
+        died_at TEXT,
+        died_to TEXT,
+        set_json TEXT,
+        caught_at INTEGER NOT NULL,
+        CHECK ((status = 'party') = (party_slot IS NOT NULL))
+      );
+      CREATE INDEX idx_run_pokemon_run ON run_pokemon(run_id);
+      CREATE UNIQUE INDEX idx_run_party_slot ON run_pokemon(run_id, party_slot) WHERE party_slot IS NOT NULL;
+      CREATE TABLE run_encounters (
+        run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+        area TEXT NOT NULL,
+        species TEXT,
+        outcome TEXT NOT NULL CHECK (outcome IN ('caught','failed','fled','skipped','dupe')),
+        run_pokemon_id TEXT REFERENCES run_pokemon(id) ON DELETE SET NULL,
+        PRIMARY KEY (run_id, area)
+      );
+      CREATE TABLE run_bosses (
+        run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+        boss_id TEXT NOT NULL,
+        beaten_at INTEGER NOT NULL,
+        PRIMARY KEY (run_id, boss_id)
+      );
+      ALTER TABLE teams ADD COLUMN run_id TEXT REFERENCES runs(id) ON DELETE CASCADE;`,
+  },
 ];
 
 // applies every migration newer than the stored schema_version, each in its own transaction

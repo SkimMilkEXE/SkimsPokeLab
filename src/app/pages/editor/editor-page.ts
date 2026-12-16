@@ -66,6 +66,7 @@ export class EditorPage {
 
   protected readonly moves = signal<MoveOption[]>([]);
   protected readonly movesGen = signal<number | null>(null);
+  protected readonly movesGame = signal<string | null>(null); // a playthrough game's own move list was used
   protected readonly abilities = signal<AbilityOption[]>([]);
   protected readonly items = signal<ItemOption[]>([]);
   protected readonly showdownState = signal<'loading' | 'ready' | 'failed'>('loading');
@@ -128,9 +129,12 @@ export class EditorPage {
 
   protected readonly movesNote = computed(() => {
     const used = this.movesGen();
-    return used !== null && used !== this.gen()
-      ? `${this.member()?.species} isn't in Gen ${this.gen()} games, so its Gen ${used} moves are shown.`
-      : null;
+    const team = this.team();
+    const game = this.games().find((g) => g.key === team?.game);
+    if (this.movesGame()) return `Moves as learned in ${this.movesGame()}.`;
+    if (used !== null && used !== this.gen()) return `${this.member()?.species} isn't in Gen ${this.gen()} games, so its Gen ${used} moves are shown.`;
+    if (team?.mode !== 'competitive' && game) return `There's no ${game.name} move list for ${this.member()?.species}, so all Gen ${this.gen()} moves are shown.`;
+    return null;
   });
 
   // same picker limits as the team screen
@@ -159,7 +163,8 @@ export class EditorPage {
   private readonly showdownKey = computed(() => {
     const member = this.member();
     const format = this.team()?.mode === 'competitive' ? (this.team()?.format ?? null) : null;
-    return member ? JSON.stringify([member.species, this.gen(), format]) : null;
+    const game = this.team()?.mode === 'competitive' ? null : (this.team()?.game ?? null);
+    return member ? JSON.stringify([member.species, this.gen(), format, game, this.entry()?.id ?? null]) : null;
   });
 
   // this member's problems from showdown's validator; null when there's no check to show
@@ -207,14 +212,17 @@ export class EditorPage {
 
   private async loadShowdown(key: string): Promise<void> {
     const [species, gen, format] = JSON.parse(key) as [string, number, string | null];
+    const team = this.team();
+    if (!team) return;
     this.showdownState.set('loading');
     try {
       const [pool, abilities, items] = await Promise.all([
-        this.showdown.movePool(species, gen, format), this.showdown.abilities(species, gen), this.showdown.items(gen, species, format),
+        this.builder.movePool(species, this.entry(), team, gen), this.showdown.abilities(species, gen), this.showdown.items(gen, species, format),
       ]);
       if (this.showdownKey() !== key) return; // a newer request took over
       this.moves.set(pool.moves);
       this.movesGen.set(pool.gen);
+      this.movesGame.set(pool.game);
       this.abilities.set(abilities);
       this.items.set(items);
       this.showdownState.set('ready');

@@ -42,7 +42,7 @@ export class MovePicker implements AfterViewInit {
         (!q || m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q)) &&
         (!this.type() || m.type === this.type()) &&
         (!this.category() || m.category === this.category()) &&
-        (!this.method() || m.learned.some((l) => l.startsWith(this.method()))),
+        (!this.method() || m.learned.some((l) => (this.method() === 'TM' ? /^(TM|HM|TR)/.test(l) : l.startsWith(this.method())))),
     );
     const byName = (a: MoveOption, b: MoveOption) => a.name.localeCompare(b.name);
     const compare: Record<MoveSort, (a: MoveOption, b: MoveOption) => number> = {

@@ -519,7 +519,9 @@ Builder and helpers grow together, so there's something usable at every step. **
 - [x] "Where to catch it" from encounter data; evolution info
   - Done: "Where to catch it" panel in the Editor (Normal run with a game): area, method, levels, chance and conditions from PokéAPI, lowest level first. A Pokémon not found in the wild points at the nearest earlier stage that is ("Catch Treecko and evolve it"). Sword/Shield include their DLC areas (PokéAPI keeps Isle of Armor and Crown Tundra as versions of their own; `dlcVersions` in `core/team-list.ts`), for exclusives too. Conditions use PokéAPI's English text ("Start a max raid with a difficulty of 4 stars."), stored in `games.json`. Games without encounter data (Scarlet/Violet, Legends games, BDSP) say so.
   - Done: "How it evolves" under it: every evolution still ahead in that game ("Charmeleon into Charizard: Level 36"), from PokéAPI's per-game evolution rows (`core/evolutions.ts`). Each method holds from the game it was added in until a newer game changes it (Magnezone: Mt. Coronet in Platinum, Thunder Stone in Sword). Regional forms only follow their own rows (Galarian Meowth into Perrserker), and inside its region a regional evolution replaces the usual one (Pikachu into Alolan Raichu in Sun). Works for games without encounter data too. Personality-based splits (Wurmple) and cosmetic forms (Burmy cloaks) are noted, not worked out.
-- [ ] Curated gym/boss lists for the first few games (`data/games/`)
+- [x] Curated gym/boss lists for the first few games (`data/games/`)
+  - Done: `data/games/<version group>/bosses.json` for Emerald, Platinum and Black 2/White 2: the 8 gyms (city, badge, type), Elite Four and champion in story order, each with the level of their strongest Pokémon (first battle only, ready for Nuzlocke level caps). Full boss teams wait for version 2. The files are copied into the app as `assets/games/` and loaded by `GameDataService.getBosses`. Every file is checked by a test (`core/bosses.ts`): https sources, real types, levels 1–100, gyms before Elite Four before champion, and 8 gyms. The Team screen of a Normal run shows the list in a sidebar; other games say there's no list yet.
+  - Source: Bulbapedia blocks automated fetches (403), so these were taken from Pokémon Database's per-game gym pages (`pokemondb.net/<game>/gymleaders-elitefour`), recorded in each file. Credit Pokémon Database alongside Bulbapedia in the About screen.
 - [ ] Helper: gym coverage, catch suggestions, balance check
 
 **7. Ship version 1**
@@ -716,7 +718,7 @@ export class UpdateService {
 - **Curated game data:** boss teams and level caps differ between versions (for example Emerald vs. Ruby/Sapphire). Store them per game, record the source for every file, and never guess. Wrong boss data would ruin a Nuzlocke run.
 - **Bulbapedia license:** Creative Commons BY-NC-SA. Fine for a free app with attribution; check the current terms, and credit it in the About screen.
 - **Scope:** three modes is a lot. Finish version 1 (Competitive + Normal run) before starting Nuzlocke.
-- **Credits:** PokéAPI, Pokémon Showdown (`@pkmn`, MIT), `@smogon/calc`, Smogon usage statistics, Bulbapedia (curated game data). Include the standard notice that Pokémon is a trademark of Nintendo, Game Freak and The Pokémon Company, and keep it non-commercial.
+- **Credits:** PokéAPI, Pokémon Showdown (`@pkmn`, MIT), `@smogon/calc`, Smogon usage statistics, Bulbapedia and Pokémon Database (curated game data). Include the standard notice that Pokémon is a trademark of Nintendo, Game Freak and The Pokémon Company, and keep it non-commercial.
 
 ---
 

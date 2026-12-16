@@ -1,4 +1,4 @@
-<main class="page" [class.wide]="helperState()">
+<main class="page" [class.wide]="helperState() || bosses()">
   <a class="back" routerLink="/">My teams</a>
 
   @switch (state()) {
@@ -105,7 +105,7 @@
           </section>
         }
 
-        <div class="layout" [class.with-helper]="helperState()">
+        <div class="layout" [class.with-helper]="helperState() || bosses()">
         <div class="roster">
         <div class="team-actions" aria-live="polite">
           @if (confirmAction(); as action) {
@@ -242,6 +242,38 @@
                   }
                 </ol>
               }
+            }
+          </aside>
+        }
+
+        @if (bosses(); as list) {
+          <aside class="helper gyms" aria-labelledby="gyms-title">
+            <h2 id="gyms-title">Gyms in {{ game()?.name }}</h2>
+            @if (list === 'none') {
+              <p class="muted small">There's no gym list for {{ game()?.name }} yet.</p>
+            } @else {
+              <ol class="boss-list">
+                @for (boss of list.bosses; track boss.id) {
+                  <li class="boss">
+                    <div class="boss-name">
+                      <strong>{{ boss.name }}</strong>
+                      <span class="muted small">{{ bossLabel(boss) }}</span>
+                    </div>
+                    <span class="types">
+                      @for (t of boss.types; track t) {
+                        <app-type-chip [type]="t" />
+                      } @empty {
+                        <span class="muted small">Mixed team</span>
+                      }
+                    </span>
+                    <span class="small level">Strongest Lv {{ boss.aceLevel }}</span>
+                  </li>
+                }
+              </ol>
+              @if (list.notes) {
+                <p class="muted small">{{ list.notes }}</p>
+              }
+              <p class="muted small">Source: {{ list.sources.join(', ') }}</p>
             }
           </aside>
         }

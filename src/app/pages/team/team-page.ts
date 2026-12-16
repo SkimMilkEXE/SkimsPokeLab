@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { exportBackup, teamFileName } from '../../core/backup';
+import { Boss, BossFile } from '../../core/bosses';
 import { DexList, DexPokemon, inGame } from '../../core/dex';
 import { problemsByMember } from '../../core/legality';
 import { changeSpecies, formatEvs, newMember, removeMember, setMember } from '../../core/members';
@@ -109,7 +110,12 @@ export class TeamPage implements OnInit {
     });
   });
 
-  private readonly game = computed(() => this.games().find((g) => g.key === this.team()?.game) ?? null);
+  protected readonly game = computed(() => this.games().find((g) => g.key === this.team()?.game) ?? null);
+
+  // a normal run's gyms, elite four and champion; 'none' when that game isn't curated yet
+  protected readonly bosses = signal<BossFile | 'none' | null>(null);
+  private readonly bossGroup = computed(() => (this.team()?.mode === 'normal' ? (this.game()?.versionGroup ?? null) : null));
+  private bossesRun = 0;
 
   // a normal run only picks from its game's pokedex; competitive legality comes with the format list later
   protected readonly allowed = computed(() => {
@@ -133,6 +139,22 @@ export class TeamPage implements OnInit {
       this.statsUpdates.imported(); // a new month reloads the suggestions
       untracked(() => this.suggest(team, byId));
     });
+    effect(() => {
+      const group = this.bossGroup();
+      untracked(() => this.loadBosses(group));
+    });
+  }
+
+  private async loadBosses(group: string | null): Promise<void> {
+    const run = ++this.bossesRun;
+    const file = group ? await this.gameData.getBosses(group) : null;
+    if (run === this.bossesRun) this.bosses.set(group ? (file ?? 'none') : null);
+  }
+
+  protected bossLabel(boss: Boss): string {
+    if (boss.kind === 'elite-four') return 'Elite Four';
+    if (boss.kind === 'champion') return 'Champion';
+    return [boss.location, boss.badge].filter(Boolean).join(', ');
   }
 
   private async checkLegality(team: Team): Promise<void> {

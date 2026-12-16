@@ -378,3 +378,38 @@
   width: 100%;
   margin-bottom: 0.75rem;
 }
+
+// ---------- normal run gym list ----------
+
+.helper.gyms {
+  border-top-color: var(--mode-normal);
+}
+
+.boss-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.boss {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--specimen);
+}
+
+.boss-name {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+}
+
+.boss .level {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}

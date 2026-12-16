@@ -8,5 +8,6 @@ export const routes: Routes = [
   { path: 'team/:id/threats', loadComponent: () => import('./pages/threats/threats-page').then((m) => m.ThreatsPage), title: "Threats - Skim's PokeLab" },
   { path: 'team/:id/sheet', loadComponent: () => import('./pages/sheet/sheet-page').then((m) => m.SheetPage), title: "Team sheet - Skim's PokeLab" },
   { path: 'team/:id/member/:slot', loadComponent: () => import('./pages/editor/editor-page').then((m) => m.EditorPage), title: "Editor - Skim's PokeLab" },
+  { path: 'settings', loadComponent: () => import('./pages/settings/settings-page').then((m) => m.SettingsPage), title: "Settings - Skim's PokeLab" },
   { path: '**', redirectTo: '' },
 ];

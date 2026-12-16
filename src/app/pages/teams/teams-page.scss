@@ -58,6 +58,20 @@
   align-self: flex-start;
 }
 
+// pinned to the bottom of the rail
+.settings-link {
+  margin-top: auto;
+  padding: 0.4rem 0.5rem;
+  color: var(--ink-muted);
+  font: 500 0.95rem var(--font-label);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+}
+
 .folder-input {
   width: 100%;
 }

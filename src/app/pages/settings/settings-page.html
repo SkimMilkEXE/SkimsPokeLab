@@ -1,0 +1,118 @@
+<main class="page">
+  <a class="back" routerLink="/">My teams</a>
+
+  <header class="head">
+    <h1>Settings</h1>
+    <p class="muted">Saved on this computer and used by every team.</p>
+  </header>
+
+  @let s = settings.value();
+
+  <section class="panel" aria-labelledby="usage-title">
+    <h2 id="usage-title">Usage stats</h2>
+    <p class="muted small">Competitive helpers use Smogon's monthly usage stats for the format.</p>
+
+    <fieldset>
+      <legend>Rating cutoff</legend>
+      @for (option of cutoffOptions; track option.value) {
+        <label class="choice">
+          <input type="radio" name="cutoff" [value]="option.value" [checked]="s.cutoff === option.value" (change)="setCutoff(option.value)" />
+          <span>
+            <strong>{{ option.label }}</strong>
+            <span class="muted small">{{ option.note }}</span>
+          </span>
+        </label>
+      }
+    </fieldset>
+
+    <label class="field">
+      <span>Minimum teams</span>
+      <input #minBattles type="number" [min]="limits.minBattles.min" [max]="limits.minBattles.max" step="50"
+        [value]="s.minBattles" (change)="setMinBattles(minBattles)" />
+      <span class="muted small">
+        Pokémon on fewer teams than this are flagged as a small sample and left out of suggestions, the threat check and set auto-fill.
+        Default {{ defaults.minBattles }}.
+      </span>
+    </label>
+  </section>
+
+  <section class="panel" aria-labelledby="weights-title">
+    <h2 id="weights-title">Teammate suggestions</h2>
+    <p class="muted small">How much each part counts in a suggestion's score, from 0 (ignored) to 3. Every suggestion still lists its reasons.</p>
+
+    <div class="weights">
+      @for (key of weightKeys; track key) {
+        <label class="weight">
+          <span class="weight-name">
+            <strong>{{ weightInfo[key].label }}</strong>
+            <span class="muted small">{{ weightInfo[key].note }}</span>
+          </span>
+          <input #weight type="range" [min]="limits.weight.min" [max]="limits.weight.max" step="0.25"
+            [value]="s.weights[key]" (input)="setWeight(key, weight)" [attr.aria-valuetext]="s.weights[key] + ' times'" />
+          <output class="weight-value">{{ s.weights[key] }}×</output>
+        </label>
+      }
+    </div>
+    <button type="button" class="quiet" (click)="settings.resetWeights()" [disabled]="!weightsChanged(s)">Reset to defaults</button>
+  </section>
+
+  <section class="panel" aria-labelledby="data-title">
+    <h2 id="data-title">Data updates</h2>
+    <p class="muted small">
+      Smogon has no official API, so the app checks for a new month at most once a day per format, only when it starts,
+      and only for formats you have Competitive teams in. A month already saved is never downloaded again.
+    </p>
+
+    @if (updates.status(); as status) {
+      <p class="small" role="status">{{ status }}</p>
+    }
+    @if (updates.error(); as error) {
+      <p class="error small" role="alert">{{ error }}</p>
+    }
+    @if (!inApp) {
+      <p class="muted small">Running in a browser: stats only download in the desktop app.</p>
+    }
+
+    @if (loadError()) {
+      <p class="error small" role="alert">Your saved stats could not be read.</p>
+    } @else if (saved(); as list) {
+      @if (!list.length) {
+        <p class="muted small">No Competitive teams with a format yet, so there's nothing to download.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Format</th>
+              <th scope="col">Month</th>
+              <th scope="col">Cutoff</th>
+              <th scope="col">Battles</th>
+              <th scope="col">Last checked</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of list; track row.format) {
+              <tr>
+                <td>{{ row.format }}</td>
+                @if (row.source; as src) {
+                  <td>{{ src.month }}</td>
+                  <td>{{ src.cutoff }}+</td>
+                  <td>{{ src.battles.toLocaleString() }}</td>
+                } @else {
+                  <td colspan="3" class="muted">Not downloaded yet</td>
+                }
+                <td>{{ row.checkedAt ? (row.checkedAt | date: 'medium') : 'Never' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    } @else {
+      <p class="muted small">Loading saved stats…</p>
+    }
+
+    <button type="button" class="quiet" (click)="checkAgain()">Check again next launch</button>
+    @if (recheckNote(); as note) {
+      <p class="muted small" role="status">{{ note }}</p>
+    }
+  </section>
+</main>

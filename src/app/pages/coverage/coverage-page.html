@@ -1,0 +1,213 @@
+<main class="page">
+  <header class="band slim">
+    <h1>Coverage calc</h1>
+    <p>Pick your attacking move types and see what they hit, what walls them, and what to add.</p>
+    <label class="gen-pick">
+      <span>Generation</span>
+      <select #genSelect (change)="setGen(genSelect.value)">
+        @for (g of gens; track g) {
+          <option [value]="g" [selected]="g === gen()">Gen {{ g }}{{ g === gens[0] ? ' (current)' : '' }}</option>
+        }
+      </select>
+    </label>
+  </header>
+
+  @if (chart.error()) {
+    <p class="error" role="alert">Showdown's type data could not be loaded, so coverage can't be worked out.</p>
+  } @else if (!chart.hasValue()) {
+    <p class="muted">Loading the Gen {{ gen() }} type chart…</p>
+  } @else {
+    @let picked = attacks();
+    @let c = counts();
+
+    <div class="top">
+      <section class="panel" aria-labelledby="moves-title">
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="bolt" /></span>
+          <div>
+            <p class="eyebrow">{{ picked.length }} picked, a moveset has {{ slots }} slots</p>
+            <h2 id="moves-title">Your move types</h2>
+          </div>
+          <button type="button" class="quiet" (click)="clear()" [disabled]="!picked.length">Clear</button>
+        </header>
+        <div class="toggles" role="group" aria-label="Attacking move types">
+          @for (t of types(); track t) {
+            <button type="button" class="toggle" [class.on]="picked.includes(t)" [attr.aria-pressed]="picked.includes(t)" (click)="toggle(t)">
+              <app-type-chip [type]="t" />
+            </button>
+          }
+        </div>
+        @if (picked.length > slots) {
+          <p class="muted small">That's more types than one Pokémon's {{ slots }} moves, so this reads as a whole team's coverage.</p>
+        }
+        @if (teams.value()?.length) {
+          <label class="team-pick">
+            <span>Use a team's moves</span>
+            <select #teamSelect (change)="useTeam(teamSelect.value)">
+              <option value="" selected disabled>Pick a team</option>
+              @for (team of teams.value(); track team.id) {
+                <option [value]="team.id">{{ team.name }}</option>
+              }
+            </select>
+          </label>
+        }
+        @if (teamNote(); as note) {
+          <p class="muted small" role="status">{{ note }}</p>
+        }
+      </section>
+
+      <section class="panel readout" aria-labelledby="readout-title">
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="target" /></span>
+          <div>
+            <p class="eyebrow">All {{ total() }} single and dual types in Gen {{ gen() }}</p>
+            <h2 id="readout-title">Coverage</h2>
+          </div>
+        </header>
+        @if (!picked.length) {
+          <p class="muted">Pick at least one move type to see its coverage.</p>
+        } @else {
+          <div class="bar" role="img"
+            [attr.aria-label]="c.super + ' super effective, ' + c.neutral + ' neutral, ' + c.resisted + ' resisted, ' + c.immune + ' no effect'">
+            @for (b of buckets; track b.key) {
+              @if (c[b.key]) {
+                <span [class]="'seg ' + b.key" [style.flex-grow]="c[b.key]"></span>
+              }
+            }
+          </div>
+          <div class="pills">
+            @for (b of buckets; track b.key) {
+              <span class="pill" [attr.data-bucket]="b.key">
+                <strong>{{ c[b.key] }}</strong>
+                {{ b.label }} ({{ percent(c[b.key]) }}%)
+              </span>
+            }
+          </div>
+          <p class="muted small">Each typing counts the best multiplier any of your move types gets on it.</p>
+        }
+      </section>
+    </div>
+
+    @if (picked.length) {
+      <section class="panel" aria-labelledby="singles-title">
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="chart" /></span>
+          <div>
+            <p class="eyebrow">Your best hit on each type</p>
+            <h2 id="singles-title">Single types</h2>
+          </div>
+        </header>
+        <ol class="singles">
+          @for (h of singles(); track h.types[0]) {
+            <li class="single" [attr.data-bucket]="bucketOf(h.multiplier)">
+              <app-type-chip [type]="h.types[0]" />
+              <strong>{{ h.multiplier === 1 ? '1×' : label(h.multiplier) }}</strong>
+              <span class="muted small">{{ h.by.length ? 'with ' + h.by.map(cap).join(', ') : 'nothing hits it' }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <div class="columns">
+        <section class="panel" aria-labelledby="gaps-title">
+          <header class="panel-head">
+            <span class="icon-badge"><app-icon name="shield" /></span>
+            <div>
+              <p class="eyebrow">{{ gaps().length }} of {{ total() - singles().length }} type pairs</p>
+              <h2 id="gaps-title">Pairs that resist you</h2>
+            </div>
+          </header>
+          @if (!gaps().length) {
+            <p class="muted">Every type pair takes at least neutral damage from your moves.</p>
+          } @else {
+            <ul class="gaps">
+              @for (h of gaps(); track typingName(h.types)) {
+                <li>
+                  <span class="key" [class.immune]="h.multiplier === 0" [class.resist]="h.multiplier > 0">{{ label(h.multiplier) }}</span>
+                  <span class="chips">
+                    @for (t of h.types; track t) {
+                      <app-type-chip [type]="t" />
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="panel" aria-labelledby="add-title">
+          <header class="panel-head">
+            <span class="icon-badge"><app-icon name="plus" /></span>
+            <div>
+              <p class="eyebrow">What one more move type would change</p>
+              <h2 id="add-title">Best type to add</h2>
+            </div>
+          </header>
+          @if (!suggestions().length) {
+            <p class="muted">No single type would hit anything harder than your moves already do.</p>
+          } @else {
+            <ol class="adds">
+              @for (s of suggestions(); track s.type; let i = $index) {
+                <li>
+                  <button type="button" class="add" (click)="toggle(s.type)" [attr.aria-label]="'Add ' + cap(s.type)">
+                    <app-type-chip [type]="s.type" />
+                  </button>
+                  <span>
+                    @if (s.wallsFixed) {
+                      Gets past <strong>{{ s.wallsFixed }}</strong> {{ s.wallsFixed === 1 ? 'typing that resists' : 'typings that resist' }} you.
+                    }
+                    @if (s.newSuper) {
+                      Adds <strong>{{ s.newSuper }}</strong> super-effective {{ s.newSuper === 1 ? 'typing' : 'typings' }}.
+                    }
+                  </span>
+                </li>
+              }
+            </ol>
+            <p class="muted small">Click a type to add it. Ranked by walls fixed, then new super-effective hits.</p>
+          }
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="walls-title">
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="stone" /></span>
+          <div>
+            <p class="eyebrow">Real Pokémon from Gen {{ gen() }} and earlier, strongest first</p>
+            <h2 id="walls-title">{{ walls().length }} Pokémon wall these moves</h2>
+          </div>
+        </header>
+        @if (!walls().length) {
+          <p class="muted">No Pokémon resists all of your move types.</p>
+        } @else {
+          <ul class="walls">
+            @for (w of shownWalls(); track w.pokemon.id) {
+              <li class="wall">
+                <app-sprite [index]="w.pokemon.sprite" [label]="w.pokemon.name" [size]="56" />
+                <span class="wall-name">
+                  <strong>{{ w.pokemon.name }}</strong>
+                  <span class="chips">
+                    @for (t of w.pokemon.types; track t) {
+                      <app-type-chip [type]="t" />
+                    }
+                  </span>
+                  <span class="muted small">
+                    {{ w.multiplier === 0 ? 'Takes nothing' : 'Takes ' + label(w.multiplier) + ' at most' }}{{ w.ability ? ' with ' + w.ability : '' }}
+                  </span>
+                </span>
+              </li>
+            }
+          </ul>
+          @if (walls().length > shownWalls().length || showAllWalls()) {
+            <button type="button" class="quiet" (click)="showAllWalls.set(!showAllWalls())">
+              {{ showAllWalls() ? 'Show fewer' : 'Show all ' + walls().length }}
+            </button>
+          }
+        }
+        <p class="muted small">
+          Uses each Pokémon's current typing and counts abilities that block a type (Levitate, Flash Fire, Wonder Guard…).
+          Megas and other battle-only forms are left out.
+        </p>
+      </section>
+    }
+  }
+</main>

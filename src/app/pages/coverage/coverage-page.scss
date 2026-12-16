@@ -1,0 +1,287 @@
+.page {
+  max-width: 82rem;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.small {
+  font-size: var(--text-xs);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.gen-pick,
+.team-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.gen-pick {
+  margin-top: var(--space-3);
+}
+
+.team-pick {
+  margin-top: var(--space-4);
+}
+
+.panel {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+}
+
+.top,
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+
+  @media (max-width: 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// what each result bucket means for the attacker: green good, red bad
+[data-bucket='super'] {
+  --bucket: var(--good-ink);
+}
+
+[data-bucket='neutral'] {
+  --bucket: var(--ink-muted);
+}
+
+[data-bucket='resisted'] {
+  --bucket: var(--warn);
+}
+
+[data-bucket='immune'] {
+  --bucket: var(--danger);
+}
+
+// ---------- move type picker ----------
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// unpicked types sit faded; a picked one is full color with a reagent ring
+.toggle {
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  opacity: 0.45;
+  cursor: pointer;
+  transition: opacity 120ms, border-color 120ms;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  &.on {
+    border-color: var(--reagent);
+    opacity: 1;
+  }
+
+  app-type-chip {
+    display: block;
+    min-width: 4.5rem;
+    text-align: center;
+  }
+}
+
+// ---------- readout ----------
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 0.9rem;
+  margin-bottom: var(--space-4);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sunken);
+}
+
+.seg {
+  flex-basis: 0;
+
+  &.super {
+    background: var(--good-ink);
+  }
+
+  &.neutral {
+    background: var(--line);
+  }
+
+  &.resisted {
+    background: var(--warn);
+  }
+
+  &.immune {
+    background: var(--danger);
+  }
+}
+
+.pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+
+  .pill {
+    justify-items: start;
+    border-left-color: var(--bucket);
+  }
+}
+
+// ---------- single types ----------
+
+.singles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.single {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--bucket);
+  border-radius: var(--radius-control);
+  background: var(--sunken);
+
+  app-type-chip {
+    justify-self: start;
+  }
+
+  strong {
+    color: var(--bucket);
+    font-size: var(--text-l);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ---------- pairs that resist ----------
+
+.key {
+  display: inline-block;
+  min-width: 2.2rem;
+  padding: 0 var(--space-2);
+  border-radius: 6px;
+  font-weight: 700;
+  text-align: center;
+
+  &.resist {
+    background: var(--good-bg);
+    color: var(--good-ink);
+  }
+
+  &.immune {
+    background: var(--ink);
+    color: var(--specimen);
+  }
+}
+
+.gaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 3px var(--space-2) 3px 3px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--sunken);
+  }
+}
+
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+// ---------- best type to add ----------
+
+.adds {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+  }
+}
+
+.add {
+  padding: 3px;
+  border: 2px dashed var(--line);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--reagent);
+  }
+
+  app-type-chip {
+    display: block;
+    min-width: 4.5rem;
+    text-align: center;
+  }
+}
+
+// ---------- walls ----------
+
+.walls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.wall {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--sunken);
+}
+
+.wall-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}

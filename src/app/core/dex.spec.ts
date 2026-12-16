@@ -1,4 +1,4 @@
-import { DexList, DexPokemon, filterDex, inGame, sortDex } from './dex';
+import { DexList, DexPokemon, filterDex, inGame, sortDex, tierField } from './dex';
 import { toID } from './names';
 
 const mon = (over: Partial<DexPokemon>): DexPokemon => ({
@@ -61,5 +61,16 @@ describe('toID', () => {
     expect(toID('Farfetch’d')).toBe('farfetchd');
     expect(toID('Indeedee-F')).toBe('indeedeef');
     expect(toID('Type: Null')).toBe('typenull');
+  });
+});
+
+describe('tierField', () => {
+  it('picks the tier list that fits the format', () => {
+    expect(tierField('gen9ou', false)).toBe('tier');
+    expect(tierField('gen9nationaldex', false)).toBe('natDexTier');
+    expect(tierField('gen9doublesou', true)).toBe('doublesTier');
+    expect(tierField('gen9nationaldexdoublesubers', true)).toBe('doublesTier');
+    expect(tierField('gen9vgc2025regi', true)).toBeNull();
+    expect(tierField('gen9bssregi', false)).toBeNull();
   });
 });

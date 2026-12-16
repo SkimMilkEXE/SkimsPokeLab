@@ -92,3 +92,12 @@ export function inGame(dexes: DexList[], pokedexKeys: string[]): (p: DexPokemon)
   const regions = new Set(lists.map((d) => d.region));
   return (p) => species.has(p.speciesId) && (p.isDefault || (p.region !== null && regions.has(p.region)));
 }
+
+export type TierField = 'tier' | 'doublesTier' | 'natDexTier';
+
+// which smogon tier list fits a format. vgc and battle stadium are played without tiers
+export function tierField(formatId: string, doubles: boolean): TierField | null {
+  if (/vgc|bss|battlestadium/.test(formatId)) return null;
+  if (doubles) return 'doublesTier';
+  return formatId.includes('nationaldex') ? 'natDexTier' : 'tier';
+}

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import type { ID, PokemonSet } from '@pkmn/sim'; // types only, so the package still loads lazily
 import { chartFromShowdown, TypeChart } from '../core/analysis';
+import { tierField } from '../core/dex';
 import { itemFits } from '../core/items';
 import { learnLabels, newestGenWithData } from '../core/learnsets';
 import { validatorName } from '../core/legality';
@@ -140,9 +141,11 @@ export class ShowdownService {
   async legalSpecies(format: string | null, names: string[]): Promise<{ name: string; fullyEvolved: boolean }[] | null> {
     const validator = await this.validator(format);
     if (!validator) return null;
+    // the species check lets gigantamax, totem and cosplay forms through; their "Illegal" tier catches them
+    const field = tierField(validator.format.id, validator.format.gameType === 'doubles') ?? 'tier';
     return names.flatMap((name) => {
       const species = validator.dex.species.get(name);
-      if (!species.exists) return [];
+      if (!species.exists || species[field] === 'Illegal') return [];
       const set: PokemonSet = { name, species: species.name, item: '', ability: '', moves: [], nature: '', gender: '', evs: {} as PokemonSet['evs'], ivs: {} as PokemonSet['ivs'], level: 100 };
       return validator.checkSpecies(set, species, species, {}) ? [] : [{ name, fullyEvolved: !species.nfe }];
     });
@@ -193,6 +196,15 @@ export class ShowdownService {
       },
       move: (name) => (dex.moves.get(name).exists ? dex.moves.get(name).name : null),
     };
+  }
+
+  // each species' smogon tier in the format's tier list (see tierField), keyed by id. null for an unknown
+  // format or one played without tiers (vgc)
+  async tiers(format: string | null): Promise<Map<string, string> | null> {
+    const validator = await this.validator(format);
+    const field = validator && tierField(validator.format.id, validator.format.gameType === 'doubles');
+    if (!validator || !field) return null;
+    return new Map(validator.dex.species.all().map((s) => [s.id as string, s[field]]));
   }
 
   // display names for smogon usage ids ("heavydutyboots" -> "Heavy-Duty Boots"). unlike nameLookup it accepts

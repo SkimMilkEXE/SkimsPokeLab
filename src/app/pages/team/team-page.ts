@@ -162,12 +162,7 @@ export class TeamPage implements OnInit {
     if (!this.helperState()) this.helperState.set({ kind: 'loading' });
     let result: Helper;
     try {
-      const gen = teamGeneration(team, this.games());
-      const typesOf = (species: string) => byId.get(toID(species))?.types ?? null;
-      const members = team.members.map((m) => ({
-        name: m.nickname || m.species, species: m.species, types: typesOf(m.species) ?? [], ability: m.ability, item: m.item, moves: m.moves,
-      }));
-      const chart = await this.showdown.typeChart(gen);
+      const { gen, typesOf, members, chart } = await this.helperInput(team, byId);
       const found = await this.helper.suggestions(team.format, members, typesOf, chart, gen);
       result = found
         ? { kind: 'ready', source: found.source, suggestions: found.suggestions.slice(0, SHOWN_SUGGESTIONS) }
@@ -181,6 +176,49 @@ export class TeamPage implements OnInit {
 
   protected spriteOf(species: string): number | null {
     return this.byShowdownId().get(toID(species))?.sprite ?? null;
+  }
+
+  private async helperInput(team: Team, byId: Map<string, DexPokemon>) {
+    const gen = teamGeneration(team, this.games());
+    const typesOf = (species: string) => byId.get(toID(species))?.types ?? null;
+    const members = team.members.map((m) => ({
+      name: m.nickname || m.species, species: m.species, types: typesOf(m.species) ?? [], ability: m.ability, item: m.item, moves: m.moves,
+    }));
+    return { gen, typesOf, members, chart: await this.showdown.typeChart(gen) };
+  }
+
+  // fills every empty slot, each with the top suggestion for the team as it stands after the one before
+  protected readonly completeNote = signal<string | null>(null);
+  protected async completeTeam(): Promise<void> {
+    const team = this.team();
+    const byId = this.byShowdownId();
+    const empty = this.cards().filter((c) => !c.member).map((c) => c.slot);
+    if (!team?.format || !empty.length) return;
+    this.adding.set('team');
+    this.completeNote.set(null);
+    try {
+      this.error.set(null);
+      const { gen, typesOf, members, chart } = await this.helperInput(team, byId);
+      const found = await this.helper.complete(team.format, members, typesOf, chart, gen, empty.length);
+      const picks = (found?.picks ?? []).filter((p) => byId.get(toID(p.species))?.showdown);
+      if (!picks.length) {
+        this.error.set('Nothing could be added. There are no usage stats for this format, or no Pokémon with enough battles left.');
+        return;
+      }
+      let updated = team;
+      for (const [i, pick] of picks.entries()) {
+        const entry = byId.get(toID(pick.species)) as DexPokemon;
+        const member = newMember(empty[i], entry.showdown ?? '', entry.abilities[0]?.name ?? null, team.mode);
+        updated = setMember(updated, (await this.builder.build(member, entry, updated, gen)).member);
+      }
+      await this.save(updated);
+      this.completeNote.set(`Added ${picks.map((p) => p.species).join(', ')}, each the top suggestion after the one before, with its most common set.`);
+    } catch (err) {
+      console.error(err);
+      this.error.set('The team could not be completed because the usage stats or Showdown\'s data failed to load.');
+    } finally {
+      this.adding.set(null);
+    }
   }
 
   protected readonly firstEmptySlot = computed(() => this.cards().find((c) => !c.member)?.slot ?? null);

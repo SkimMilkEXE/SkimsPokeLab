@@ -203,6 +203,13 @@
                 </p>
                 @if (firstEmptySlot() === null) {
                   <p class="muted small">The team is full. Remove a member to add one of these.</p>
+                } @else if (helper.suggestions.length) {
+                  <button type="button" class="primary complete" (click)="completeTeam()" [disabled]="adding() !== null">
+                    {{ adding() === 'team' ? 'Completing…' : 'Complete my team' }}
+                  </button>
+                }
+                @if (completeNote(); as note) {
+                  <p class="muted small" role="status">{{ note }}</p>
                 }
                 @if (!helper.suggestions.length) {
                   <p class="muted small">Nothing to suggest. Every Pokémon with enough battles is already on the team.</p>

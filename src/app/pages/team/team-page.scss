@@ -218,7 +218,7 @@
   }
 }
 
-// a slice of liquid in the mode color, with the meniscus line on top and bubbles
+// a slice of liquid in the mode color, with the meniscus line on top
 .specimen {
   position: relative;
   display: flex;
@@ -226,10 +226,7 @@
   height: 7.5rem;
   margin: 0 calc(-1 * var(--space-4));
   padding: 0 var(--space-3);
-  background:
-    radial-gradient(circle at 78% 70%, color-mix(in srgb, var(--glass) 55%, transparent) 0 3px, transparent 4px),
-    radial-gradient(circle at 86% 45%, color-mix(in srgb, var(--glass) 55%, transparent) 0 2px, transparent 3px),
-    linear-gradient(transparent 38%, color-mix(in srgb, var(--mode) 22%, transparent) 38% 40%, color-mix(in srgb, var(--mode) 12%, transparent) 40%);
+  background: linear-gradient(transparent 38%, color-mix(in srgb, var(--mode) 22%, transparent) 38% 40%, color-mix(in srgb, var(--mode) 12%, transparent) 40%);
   border-bottom: 2px solid color-mix(in srgb, var(--mode) 45%, transparent);
 
   app-sprite {

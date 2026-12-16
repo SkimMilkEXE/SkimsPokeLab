@@ -15,7 +15,7 @@
   --radius-panel: 18px;
   --radius-dialog: 20px;
   --control-h: 2.5rem;
-  --bar-h: 3.25rem; // app bar height, sticky things sit under it
+  --bar-h: 3.75rem; // app bar height, sticky things sit under it
 
   --text-xs: 0.8rem;
   --text-s: 0.875rem;
@@ -36,7 +36,6 @@
   --gold-ink: #1b1b22;
   --band-chip: #fff; // white pills and tiles on a band
   --lift: 0 6px 18px rgb(0 0 0 / 8%); // cards that sit on the page
-  --cap-shade: inset 0 -4px 0 rgb(0 0 0 / 15%); // the darker lip on a vial cap
   --sprite-drop: drop-shadow(0 4px 3px rgb(0 0 0 / 18%)); // a sprite standing on something
 
   accent-color: var(--reagent);
@@ -398,10 +397,9 @@ button {
   flex: none;
   place-items: center;
   width: 2.25rem;
-  height: 2.5rem;
-  border-radius: var(--radius-control) var(--radius-control) 4px 4px;
+  height: 2.25rem;
+  border-radius: var(--radius-control);
   background: var(--mode, var(--reagent));
-  box-shadow: var(--cap-shade);
   color: var(--glass);
   font-size: 1.15rem;
 }

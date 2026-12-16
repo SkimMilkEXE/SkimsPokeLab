@@ -1,49 +1,41 @@
-// the app bar: always on top, the same on every screen. inside a team it takes the team's mode color
+// the app bar: always on top, the same on every screen. a deep shade of the band color under it,
+// so home is red and an open team takes its mode color. colors are set per element, not by
+// overriding --ink, because the dropdowns live inside the bar and keep the normal page tokens
 .app-bar {
+  --on-bar: var(--band-chip);
+  --bar-hover: color-mix(in srgb, var(--band-chip) 14%, transparent);
   position: sticky;
   top: 0;
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-4);
   height: var(--bar-h);
   padding: 0 var(--space-5);
-  background: var(--glass);
-
-  // the three mode colors from the app icon, as a thin stripe along the bottom
-  &::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 3px;
-    background: linear-gradient(
-      to right,
-      var(--band-competitive) 0 33.3%,
-      var(--band-normal) 33.3% 66.6%,
-      var(--band-nuzlocke) 66.6%
-    );
-  }
+  background: color-mix(in srgb, var(--band, var(--band-home)) 62%, black);
+  color: var(--on-bar);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  color: var(--ink);
+  gap: var(--space-3);
+  padding-right: var(--space-4);
+  border-right: 1px solid var(--bar-hover);
+  color: var(--on-bar);
   text-decoration: none;
 }
 
-// the flask badge in the home red, like the My teams band
+// the app icon's tube on a gold badge, which tilts on hover
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius-control) var(--radius-control) 6px 6px;
-  background: var(--band-home);
-  box-shadow: var(--cap-shade);
-  color: var(--band-chip);
-  font-size: 1.1rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: var(--radius-control);
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-size: 1.5rem;
   transition: rotate 160ms;
 }
 
@@ -51,13 +43,17 @@
   rotate: -8deg;
 }
 
+// stacked wordmark: a small gold tag over the big name
 .wordmark {
-  font: 800 1.1rem var(--font-label);
-  letter-spacing: -0.01em;
+  display: grid;
+  font: 800 1.45rem/1 var(--font-label);
+  letter-spacing: -0.02em;
 
   .light {
-    font-weight: 400;
-    color: var(--ink-muted);
+    color: var(--gold);
+    font: 700 0.62rem/1.2 var(--font-label);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
   }
 }
 
@@ -68,38 +64,33 @@
   gap: var(--space-1);
 }
 
-// top-level links and menu buttons share one look: a pill that fills in the mode color when active
+// top-level links and menu buttons share one look: bold white text, a solid gold pill when active
 .top-link,
 .menu-button {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: 2.25rem;
+  height: 2.4rem;
   padding: 0 var(--space-3);
   border: 0;
   border-radius: 99px;
   background: transparent;
-  color: var(--ink-muted);
-  font: 600 var(--text-s) var(--font-label);
+  color: var(--on-bar);
+  font: 700 0.95rem var(--font-label);
   text-decoration: none;
   transition:
     color 120ms,
     background 120ms;
 
   &:hover {
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
-    color: var(--ink);
+    background: var(--bar-hover);
   }
 }
 
 .top-link.active,
 .menu.active .menu-button {
-  background: color-mix(in srgb, var(--mode, var(--reagent)) 16%, transparent);
-  color: var(--ink);
-
-  app-icon {
-    color: var(--mode, var(--reagent));
-  }
+  background: var(--gold);
+  color: var(--gold-ink);
 }
 
 .menu {
@@ -119,13 +110,16 @@
 }
 
 .menu:has(.menu-list:popover-open) .menu-button {
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-  color: var(--ink);
+  background: var(--bar-hover);
 
   &::after {
     margin-top: 0.2rem;
     transform: rotate(-135deg);
   }
+}
+
+.menu.active:has(.menu-list:popover-open) .menu-button {
+  background: var(--gold);
 }
 
 // the open team: a little test tube filled with its mode color, and its name
@@ -137,15 +131,15 @@
   height: 2.25rem;
   margin-left: auto;
   padding: 0 var(--space-3) 0 var(--space-2);
-  border: 1px solid var(--line);
   border-radius: 99px;
-  color: var(--ink);
+  background: var(--bar-hover);
+  color: var(--on-bar);
   font: 700 var(--text-s) var(--font-label);
   text-decoration: none;
-  transition: border-color 120ms;
+  transition: background 120ms;
 
   &:hover {
-    border-color: var(--mode, var(--reagent));
+    background: color-mix(in srgb, var(--band-chip) 24%, transparent);
   }
 }
 
@@ -153,9 +147,9 @@
   flex: none;
   width: 0.6rem;
   height: 1.2rem;
-  border: 1.5px solid var(--mode, var(--reagent));
+  border: 1.5px solid var(--on-bar);
   border-radius: 2px 2px 99px 99px;
-  background: linear-gradient(transparent 35%, var(--mode, var(--reagent)) 35%);
+  background: linear-gradient(transparent 35%, var(--gold) 35%);
 }
 
 .open-name {

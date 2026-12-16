@@ -50,3 +50,37 @@
     }
   }
 </section>
+
+<section class="panel" aria-labelledby="evolve-title">
+  <h2 id="evolve-title">How it evolves</h2>
+  @let steps = evolutions();
+  @if (steps === null) {
+    <p class="muted">Loading evolutions…</p>
+  } @else if (steps === 'failed') {
+    <p class="error">Evolution data could not be loaded.</p>
+  } @else if (!steps.length) {
+    <p class="muted">{{ entry().name }} doesn't evolve any further in {{ gameName() }}.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Evolves</th>
+          <th scope="col">How</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (step of steps; track step.into.key) {
+          <tr>
+            <td>{{ step.from.name }} into {{ step.into.name }}</td>
+            <td>
+              @for (how of step.how; track $index) {
+                <span class="condition">{{ how }}</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="muted small source">From PokéAPI's evolution data for {{ gameName() }}.</p>
+  }
+</section>

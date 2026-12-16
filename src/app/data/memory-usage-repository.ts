@@ -1,5 +1,5 @@
 import { toID } from '../core/names';
-import { USAGE_LIMITS, UsageImport, UsageSource } from '../core/usage';
+import { PokemonUsage, USAGE_LIMITS, UsageImport, UsageSource } from '../core/usage';
 import { UsageRepository, UsageResult } from './usage-repository';
 
 // in-memory stand-in for the browser (npm start) and tests. starts empty: smogon is only downloaded in the desktop app
@@ -28,6 +28,11 @@ export class MemoryUsageRepository extends UsageRepository {
   async ranking(format: string): Promise<{ source: UsageSource; usage: Map<string, number> } | null> {
     const found = this.newest(format);
     return found ? { source: { ...found.source }, usage: new Map(found.pokemon.map((p) => [toID(p.species), p.usagePct])) } : null;
+  }
+
+  async month(format: string): Promise<{ source: UsageSource; pokemon: PokemonUsage[] } | null> {
+    const found = this.newest(format);
+    return found ? structuredClone({ source: found.source, pokemon: found.pokemon }) : null;
   }
 
   async pokemon(format: string, species: string): Promise<UsageResult | null> {

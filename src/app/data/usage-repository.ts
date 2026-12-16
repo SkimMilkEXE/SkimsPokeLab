@@ -11,5 +11,6 @@ export abstract class UsageRepository {
   abstract saveImport(imp: UsageImport): Promise<void>; // replaces that month, keeps only the newest few
   abstract pokemon(format: string, species: string): Promise<UsageResult | null>; // from the newest month
   // every pokemon's usage % in the newest month, keyed by id (toID of the species)
+  abstract month(format: string): Promise<{ source: UsageSource; pokemon: PokemonUsage[] } | null>; // the whole newest month
   abstract ranking(format: string): Promise<{ source: UsageSource; usage: Map<string, number> } | null>;
 }

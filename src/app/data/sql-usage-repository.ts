@@ -1,5 +1,5 @@
 import { toID } from '../core/names';
-import { importSql, ShareKind, UsageImport, UsageShare, UsageSource } from '../core/usage';
+import { importSql, PokemonUsage, ShareKind, UsageImport, UsageShare, UsageSource } from '../core/usage';
 import { SqlDb } from './migrations/migrations';
 import { UsageRepository, UsageResult } from './usage-repository';
 
@@ -34,27 +34,41 @@ export class SqlUsageRepository extends UsageRepository {
   async pokemon(format: string, species: string): Promise<UsageResult | null> {
     const source = await this.latestSource(format);
     if (!source) return null;
+    // smogon's names can differ in punctuation from ours, so match by id
+    const usage = (await this.load(source)).find((p) => toID(p.species) === toID(species));
+    return usage ? { source, usage } : null;
+  }
+
+  async month(format: string): Promise<{ source: UsageSource; pokemon: PokemonUsage[] } | null> {
+    const source = await this.latestSource(format);
+    return source ? { source, pokemon: await this.load(source) } : null;
+  }
+
+  // every pokemon of one saved month, one query per table, most used first
+  private async load(source: UsageSource): Promise<PokemonUsage[]> {
     const db = await this.db;
     const key = [source.format, source.month, source.cutoff];
-    // smogon's names can differ in punctuation from ours, so match by id
-    const rows = await db.select<{ species: string; usage_pct: number; raw_count: number; viability_ceiling: number | null }[]>(
-      'SELECT species, usage_pct, raw_count, viability_ceiling FROM usage WHERE format = $1 AND month = $2 AND cutoff = $3', key,
-    );
-    const row = rows.find((r) => toID(r.species) === toID(species));
-    if (!row) return null;
-    const params = [...key, row.species];
-    const where = 'format = $1 AND month = $2 AND cutoff = $3 AND species = $4';
-    const [details, mates, counters] = await Promise.all([
-      db.select<{ kind: ShareKind; value: string; pct: number }[]>(`SELECT kind, value, pct FROM usage_detail WHERE ${where} ORDER BY pct DESC`, params),
-      db.select<{ teammate: string; pct: number; lift: number }[]>(`SELECT teammate, pct, lift FROM usage_teammates WHERE ${where} ORDER BY lift DESC`, params),
-      db.select<{ counter: string; score: number; pct: number; dev: number; matchups: number }[]>(
-        `SELECT counter, score, pct, dev, matchups FROM usage_counters WHERE ${where} ORDER BY score DESC`, params,
+    const where = 'format = $1 AND month = $2 AND cutoff = $3';
+    const [rows, details, mates, counters] = await Promise.all([
+      db.select<{ species: string; usage_pct: number; raw_count: number; viability_ceiling: number | null }[]>(
+        `SELECT species, usage_pct, raw_count, viability_ceiling FROM usage WHERE ${where} ORDER BY usage_pct DESC`, key,
+      ),
+      db.select<{ species: string; kind: ShareKind; value: string; pct: number }[]>(`SELECT species, kind, value, pct FROM usage_detail WHERE ${where} ORDER BY pct DESC`, key),
+      db.select<{ species: string; teammate: string; pct: number; lift: number }[]>(`SELECT species, teammate, pct, lift FROM usage_teammates WHERE ${where} ORDER BY lift DESC`, key),
+      db.select<{ species: string; counter: string; score: number; pct: number; dev: number; matchups: number }[]>(
+        `SELECT species, counter, score, pct, dev, matchups FROM usage_counters WHERE ${where} ORDER BY score DESC`, key,
       ),
     ]);
-    const of = (kind: ShareKind): UsageShare[] => details.filter((d) => d.kind === kind).map(({ value, pct }) => ({ value, pct }));
-    return {
-      source,
-      usage: {
+    const group = <T extends { species: string }>(list: T[]) => {
+      const out = new Map<string, T[]>();
+      for (const row of list) out.set(row.species, [...(out.get(row.species) ?? []), row]);
+      return out;
+    };
+    const [detailsBy, matesBy, countersBy] = [group(details), group(mates), group(counters)];
+    return rows.map((row) => {
+      const of = (kind: ShareKind): UsageShare[] =>
+        (detailsBy.get(row.species) ?? []).filter((d) => d.kind === kind).map(({ value, pct }) => ({ value, pct }));
+      return {
         species: row.species,
         usagePct: row.usage_pct,
         rawCount: row.raw_count,
@@ -64,9 +78,9 @@ export class SqlUsageRepository extends UsageRepository {
         abilities: of('ability'),
         spreads: of('spread'),
         tera: of('tera'),
-        teammates: mates.map((m) => ({ species: m.teammate, pct: m.pct, lift: m.lift })),
-        counters: counters.map((c) => ({ species: c.counter, score: c.score, pct: c.pct, dev: c.dev, matchups: c.matchups })),
-      },
-    };
+        teammates: (matesBy.get(row.species) ?? []).map((m) => ({ species: m.teammate, pct: m.pct, lift: m.lift })),
+        counters: (countersBy.get(row.species) ?? []).map((c) => ({ species: c.counter, score: c.score, pct: c.pct, dev: c.dev, matchups: c.matchups })),
+      };
+    });
   }
 }

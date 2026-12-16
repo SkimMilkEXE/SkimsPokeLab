@@ -52,6 +52,9 @@ for (const [name, make] of [
       expect(await repo.pokemon('gen9uu', 'Great Tusk')).toBeNull();
       expect((await repo.ranking('gen9ou'))?.usage).toEqual(new Map([['greattusk', 30], ['gholdengo', 25]]));
       expect(await repo.ranking('gen9uu')).toBeNull();
+      const saved = await repo.month('gen9ou');
+      expect(saved?.pokemon.map((p) => [p.species, p.moves.length, p.teammates.length])).toEqual([['Great Tusk', 3, 2], ['Gholdengo', 1, 0]]);
+      expect(saved?.pokemon[0].counters[0].species).toBe('Corviknight');
     });
 
     it('replaces a month on re-import and keeps only the newest three', async () => {

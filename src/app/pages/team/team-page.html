@@ -185,6 +185,7 @@
           <app-dex-picker
             [pokemon]="pokemon()"
             [allowed]="allowed()"
+            [format]="team.mode === 'competitive' ? team.format : null"
             [limitNote]="pickerNote()"
             (picked)="pick($event)"
             (closed)="pickerSlot.set(null)"

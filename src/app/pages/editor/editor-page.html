@@ -307,7 +307,7 @@
             />
           }
           @if (changingSpecies()) {
-            <app-dex-picker [pokemon]="pokemon()" [allowed]="allowed()" heading="Change Pokémon" (picked)="pickSpecies($event)" (closed)="changingSpecies.set(false)" />
+            <app-dex-picker [pokemon]="pokemon()" [allowed]="allowed()" [format]="team.mode === 'competitive' ? team.format : null" heading="Change Pokémon" (picked)="pickSpecies($event)" (closed)="changingSpecies.set(false)" />
           }
         } @else {
           <div class="missing">

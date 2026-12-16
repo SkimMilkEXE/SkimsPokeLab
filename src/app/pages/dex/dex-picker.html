@@ -43,13 +43,25 @@
       <option value="bst">Sort by base stat total</option>
       <option value="speed">Sort by Speed</option>
       <option value="name">Sort by name</option>
+      @if (usageSource()) {
+        <option value="usage">Sort by usage</option>
+      }
     </select>
+    @if (canFilterLegal()) {
+      <label class="legal-toggle">
+        <input type="checkbox" [checked]="legalOnly()" (change)="legalOnly.set(!legalOnly())" />
+        <span>Legal in this format</span>
+      </label>
+    }
   </div>
 
   <p class="summary" aria-live="polite">
     {{ results().length }} Pokémon
     @if (limitNote(); as note) {
       <span class="limit">{{ note }}</span>
+    }
+    @if (usageSource(); as s) {
+      <span class="limit">Usage from Smogon, {{ s.format }} {{ s.month }}, {{ s.cutoff }}+ rating</span>
     }
   </p>
 
@@ -61,6 +73,16 @@
           <span class="entry-text">
             <span class="entry-name">{{ p.name }}</span>
             <span class="entry-meta">#{{ p.speciesId }}, {{ bst(p) }} total, {{ p.stats.spe }} Speed</span>
+            @if (tierOf(p) || usageOf(p) !== null) {
+              <span class="entry-meta competitive">
+                @if (tierOf(p); as tier) {
+                  <span class="tier" title="Smogon tier">{{ tier }}</span>
+                }
+                @if (usageOf(p); as pct) {
+                  <span>{{ pct }}% usage</span>
+                }
+              </span>
+            }
             <span class="entry-types">
               @for (t of p.types; track t) {
                 <app-type-chip [type]="t" />

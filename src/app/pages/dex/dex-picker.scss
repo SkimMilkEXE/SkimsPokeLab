@@ -98,6 +98,27 @@
   font-variant-numeric: tabular-nums;
 }
 
+.legal-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.competitive {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tier {
+  padding: 0 0.3rem;
+  border: 1px solid var(--mode-competitive);
+  border-radius: 3px;
+  color: var(--mode-competitive);
+  font: 600 0.7rem/1.4 var(--font-label);
+}
+
 .entry-types {
   display: flex;
   gap: 0.25rem;

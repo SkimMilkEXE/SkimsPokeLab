@@ -1,0 +1,219 @@
+.page {
+  max-width: 72rem;
+  padding: 1.25rem 2rem 3rem;
+}
+
+.back {
+  color: var(--ink-muted);
+  font: 500 0.95rem var(--font-label);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.error {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--danger);
+  background: var(--glass);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.head {
+  margin: 0.75rem 0 1.25rem;
+
+  h1 {
+    margin: 0;
+    font: 600 1.7rem/1.2 var(--font-label);
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}
+
+.panel {
+  margin-bottom: 1.25rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--glass);
+
+  h2 {
+    margin: 0 0 0.6rem;
+    font: 600 1.2rem var(--font-label);
+  }
+}
+
+// ---------- the two sides ----------
+
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+
+  @media (max-width: 52rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.side > p {
+  margin: 0.5rem 0;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+}
+
+.types {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+
+  label,
+  .label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  label.check {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--ink);
+  }
+
+  input[type='number'] {
+    width: 5rem;
+  }
+}
+
+.field-button {
+  min-width: 9rem;
+  text-align: left;
+}
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+}
+
+// ---------- results ----------
+
+.speed {
+  margin: 0 0 1rem;
+  font: 500 0.95rem var(--font-label);
+}
+
+.rows {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li.inactive {
+    color: var(--ink-muted);
+  }
+}
+
+.row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+
+  strong {
+    min-width: 9rem;
+    font-family: var(--font-label);
+  }
+}
+
+.range {
+  font: 600 1rem var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.ko {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+// the defender's hp: solid part is the damage it always takes, striped part the roll range
+.bar {
+  position: relative;
+  height: 0.55rem;
+  margin: 0.3rem 0;
+  border: 1px solid var(--line);
+  background: var(--specimen);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+  }
+
+  &::before {
+    width: var(--to);
+    background: repeating-linear-gradient(-45deg, var(--danger) 0 3px, transparent 3px 6px);
+  }
+
+  &::after {
+    width: var(--from);
+    background: var(--danger);
+  }
+}
+
+.desc {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}

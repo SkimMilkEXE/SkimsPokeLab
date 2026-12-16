@@ -1,0 +1,231 @@
+<main class="page">
+  <a class="back" [routerLink]="['/team', teamId]">Back to team</a>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="muted">Loading team…</p>
+    }
+    @case ('missing') {
+      <div>
+        <h1>Team not found</h1>
+        <p class="muted">It may have been deleted. Go back to <a routerLink="/">My teams</a> to pick another one.</p>
+      </div>
+    }
+    @case ('ready') {
+      @if (team(); as team) {
+        <header class="head">
+          <h1>Damage calc</h1>
+          <p class="muted">{{ team.name }}, Gen {{ gen() }}{{ doubles() ? ', doubles: spread moves do 0.75×' : '' }}</p>
+        </header>
+
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        @if (!members().length) {
+          <p class="muted">Add Pokémon on the team screen to calc them against an opponent.</p>
+        } @else {
+          <div class="sides">
+            <!-- your side -->
+            <section class="panel side" aria-labelledby="mine-title">
+              <h2 id="mine-title">Your Pokémon</h2>
+              <select #memberSelect aria-label="Team member" (change)="mineSlot.set(+memberSelect.value)">
+                @for (m of members(); track m.slot) {
+                  <option [value]="m.slot" [selected]="m.slot === mineSlot()">{{ m.nickname || m.species }}</option>
+                }
+              </select>
+              @if (mine(); as m) {
+                <div class="who">
+                  <app-sprite [index]="entryOf(m.species)?.sprite ?? null" [label]="m.species" [size]="64" />
+                  <div>
+                    <strong>{{ m.species }}</strong>
+                    <span class="types">
+                      @for (t of entryOf(m.species)?.types ?? []; track t) {
+                        <app-type-chip [type]="t" />
+                      }
+                    </span>
+                    <span class="muted small">
+                      Level {{ m.level }} · {{ m.item ?? 'No item' }} · {{ m.ability ?? 'No ability' }}
+                      @if (m.nature) { · {{ m.nature }} }
+                    </span>
+                    @if (formatEvs(m.evs); as evs) {
+                      <span class="muted small">{{ evs }}</span>
+                    }
+                  </div>
+                </div>
+                <p class="muted small">Edit this set in the <a [routerLink]="['/team', team.id, 'member', m.slot]">editor</a>.</p>
+                <fieldset class="toggles">
+                  <legend class="visually-hidden">Your side</legend>
+                  @if (hasTera()) {
+                    <label><input type="checkbox" [checked]="mineTera()" [disabled]="!m.teraType" (change)="mineTera.set(!mineTera())" />
+                      Terastallized{{ m.teraType ? ' (' + m.teraType + ')' : ' (no Tera type set)' }}</label>
+                  }
+                  <label><input type="checkbox" [checked]="mineScreens().reflect" (change)="toggleScreen('mine', 'reflect')" /> Reflect</label>
+                  <label><input type="checkbox" [checked]="mineScreens().lightScreen" (change)="toggleScreen('mine', 'lightScreen')" /> Light Screen</label>
+                </fieldset>
+              }
+            </section>
+
+            <!-- their side -->
+            <section class="panel side" aria-labelledby="theirs-title">
+              <h2 id="theirs-title">Opponent</h2>
+              <button type="button" class="quiet" (click)="picking.set('opponent')" [disabled]="!pokemon().length || building()">
+                {{ building() ? 'Building its set…' : opponent() ? 'Change opponent' : 'Choose an opponent' }}
+              </button>
+              @if (opponent(); as opp) {
+                @if (theirs(); as t) {
+                  <div class="who">
+                    <app-sprite [index]="opp.entry.sprite" [label]="t.species" [size]="64" />
+                    <div>
+                      <strong>{{ t.species }}</strong>
+                      <span class="types">
+                        @for (type of opp.entry.types; track type) {
+                          <app-type-chip [type]="type" />
+                        }
+                      </span>
+                      <span class="muted small">{{ t.moves.join(', ') || 'No moves' }}</span>
+                    </div>
+                  </div>
+                  <p class="muted small">
+                    @if (opp.source; as s) {
+                      Typical build: the most common set in {{ s.format }} ({{ s.month }}, {{ s.cutoff }}+ rating).
+                    } @else {
+                      Typical build from simple rules: no usage stats for it here.
+                    }
+                  </p>
+                  <div class="fields">
+                    @if (hasPresets()) {
+                      <label>
+                        <span>Spread</span>
+                        <select #presetSelect (change)="setPreset(presetSelect.value)">
+                          @for (p of presets; track p.key) {
+                            <option [value]="p.key" [selected]="p.key === preset()">{{ p.label }}</option>
+                          }
+                        </select>
+                      </label>
+                    }
+                    <label>
+                      <span>Level</span>
+                      <input #levelInput type="number" min="1" max="100" [value]="oppLevel()" (change)="setLevel(levelInput)" />
+                    </label>
+                    <label>
+                      <span>Ability</span>
+                      <select #abilitySelect (change)="oppAbility.set(abilitySelect.value || null)">
+                        @for (a of oppAbilities(); track a.name) {
+                          <option [value]="a.name" [selected]="a.name === oppAbility()">{{ a.name }}{{ a.hidden ? ' (hidden)' : '' }}</option>
+                        }
+                      </select>
+                    </label>
+                    <div class="label">
+                      <span id="opp-item-label">Item</span>
+                      <button type="button" class="field-button" aria-labelledby="opp-item-label opp-item-value" (click)="picking.set('item')">
+                        <span id="opp-item-value">{{ oppItem() ?? 'None' }}</span>
+                      </button>
+                    </div>
+                  </div>
+                  <p class="muted small">{{ t.nature ?? 'Neutral nature' }} · {{ formatEvs(t.evs) || 'No EVs' }}</p>
+                  <fieldset class="toggles">
+                    <legend class="visually-hidden">Opponent's side</legend>
+                    @if (hasTera()) {
+                      <label><input type="checkbox" [checked]="theirTera()" [disabled]="!t.teraType" (change)="theirTera.set(!theirTera())" />
+                        Terastallized{{ t.teraType ? ' (' + t.teraType + ')' : ' (no Tera type)' }}</label>
+                    }
+                    <label><input type="checkbox" [checked]="theirScreens().reflect" (change)="toggleScreen('theirs', 'reflect')" /> Reflect</label>
+                    <label><input type="checkbox" [checked]="theirScreens().lightScreen" (change)="toggleScreen('theirs', 'lightScreen')" /> Light Screen</label>
+                  </fieldset>
+                }
+              } @else {
+                <p class="muted small">Pick any Pokémon. It starts with its most common set from usage stats when there are any.</p>
+              }
+            </section>
+          </div>
+
+          <!-- field -->
+          <section class="panel field" aria-labelledby="field-title">
+            <h2 id="field-title">Field</h2>
+            <div class="fields">
+              <label>
+                <span>Weather</span>
+                <select #weatherSelect (change)="setWeather(weatherSelect.value)">
+                  <option value="">None</option>
+                  @for (w of weathers; track w) {
+                    <option [value]="w" [selected]="w === weather()">{{ w }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>Terrain</span>
+                <select #terrainSelect (change)="setTerrain(terrainSelect.value)">
+                  <option value="">None</option>
+                  @for (t of terrains; track t) {
+                    <option [value]="t" [selected]="t === terrain()">{{ t }}</option>
+                  }
+                </select>
+              </label>
+              <label class="check"><input type="checkbox" [checked]="crit()" (change)="crit.set(!crit())" /> Critical hits</label>
+            </div>
+          </section>
+
+          <!-- results -->
+          @if (results(); as r) {
+            @if (r.unknown.length) {
+              <p class="error" role="alert">The damage calculator doesn't know {{ r.unknown.join(' or ') }} in Gen {{ gen() }}.</p>
+            } @else {
+              @if (r.speed; as speed) {
+                <p class="speed">
+                  Speed: {{ mine()?.species }} {{ speed.mine }}, {{ theirs()?.species }} {{ speed.theirs }}.
+                  {{ speed.mine === speed.theirs ? 'A speed tie.' : (speed.mine > speed.theirs ? mine()?.species : theirs()?.species) + ' moves first.' }}
+                </p>
+              }
+              @for (dir of [{ title: (mine()?.species ?? '') + ' attacking', rows: r.mine }, { title: (theirs()?.species ?? '') + ' attacking', rows: r.theirs }]; track $index) {
+                <section class="panel" [attr.aria-label]="dir.title">
+                  <h2>{{ dir.title }}</h2>
+                  @if (!dir.rows.length) {
+                    <p class="muted small">No moves set.</p>
+                  }
+                  <ul class="rows">
+                    @for (row of dir.rows; track $index) {
+                      <li [class.inactive]="row.kind !== 'damage'">
+                        <div class="row-top">
+                          <strong>{{ row.move }}</strong>
+                          @if (row.kind === 'damage') {
+                            <span class="range">{{ row.min }} – {{ row.max }}%</span>
+                            <span class="ko">{{ row.ko }}</span>
+                          }
+                        </div>
+                        @if (row.kind === 'damage') {
+                          <div class="bar" [attr.style]="barStyle(row.min, row.max)" aria-hidden="true"></div>
+                        }
+                        <p class="desc">{{ row.desc }}</p>
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+            }
+          }
+        }
+
+        @if (picking() === 'opponent') {
+          <app-dex-picker
+            heading="Choose an opponent"
+            [pokemon]="pokemon()"
+            [format]="team.mode === 'competitive' ? team.format : null"
+            (picked)="pickOpponent($event)"
+            (closed)="picking.set(null)"
+          />
+        }
+        @if (picking() === 'item' && theirs(); as t) {
+          <app-item-picker
+            [items]="oppItems()"
+            [current]="oppItem()"
+            [species]="t.species"
+            [format]="team.mode === 'competitive' ? team.format : null"
+            (picked)="oppItem.set($event); picking.set(null)"
+            (closed)="picking.set(null)"
+          />
+        }
+      }
+    }
+  }
+</main>

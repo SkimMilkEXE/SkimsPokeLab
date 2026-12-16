@@ -6,10 +6,10 @@ import { UsageRepository } from '../data/usage-repository';
 
 const STATS_URL = 'https://www.smogon.com/stats/';
 const USER_AGENT = "SkimsPokeLab/0.1 (+https://github.com/SkimMilkEXE/SkimsPokeLab)";
-const CHECKED_KEY = 'pokelab.statsCheckedAt';
+const CHECKED_KEY = 'pokelab.statsCheckedAt'; // { format: last check time }
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// keeps smogon usage stats current. smogon has no api, so: at most one check a day, on launch only, for formats
+// keeps smogon usage stats current. smogon has no api, so: at most one check a day per format, on launch only, for formats
 // the user has competitive teams in, and a month that's already saved is never downloaded again
 @Injectable({ providedIn: 'root' })
 export class StatsUpdateService {
@@ -22,27 +22,30 @@ export class StatsUpdateService {
 
   async checkOnLaunch(): Promise<void> {
     if (!isTauri()) return; // smogon blocks browser downloads; the mock repository stays empty
-    const last = Number(localStorage.getItem(CHECKED_KEY)) || 0;
-    if (Date.now() - last < DAY_MS) return;
+    const checked = readChecked();
     try {
+      // each format has its own day, so a team made today in a new format gets stats on the next launch
       const formats = [...new Set((await this.teams.listTeams())
-        .flatMap((t) => (t.mode === 'competitive' && t.format ? [t.format] : [])))];
-      if (!formats.length) return; // check again next launch, a competitive team may exist by then
+        .flatMap((t) => (t.mode === 'competitive' && t.format ? [t.format] : [])))]
+        .filter((format) => Date.now() - (checked[format] ?? 0) >= DAY_MS);
+      if (!formats.length) return;
 
       const month = latestMonth(await this.get(''));
       if (!month) throw new Error('no months in the smogon stats listing');
       let listing: string | null = null;
       for (const format of formats) {
-        if ((await this.usage.latestSource(format))?.month === month) continue;
-        listing ??= await this.get(`${month}/chaos/`);
-        const cutoff = pickCutoff(formatCutoffs(listing, format));
-        if (cutoff === null) continue; // smogon only has stats for ladder formats
-        this.status.set(`Downloading ${format} usage stats for ${month}…`);
-        const imp = await parseInWorker(await this.get(`${month}/chaos/${format}-${cutoff}.json`), month);
-        await this.usage.saveImport(imp);
-        this.imported.update((n) => n + 1);
+        const saved = (await this.usage.latestSource(format))?.month === month;
+        if (!saved) listing ??= await this.get(`${month}/chaos/`);
+        const cutoff = saved || !listing ? null : pickCutoff(formatCutoffs(listing, format));
+        if (cutoff !== null) { // smogon only has stats for ladder formats
+          this.status.set(`Downloading ${format} usage stats for ${month}…`);
+          const imp = await parseInWorker(await this.get(`${month}/chaos/${format}-${cutoff}.json`), month);
+          await this.usage.saveImport(imp);
+          this.imported.update((n) => n + 1);
+        }
+        checked[format] = Date.now();
+        localStorage.setItem(CHECKED_KEY, JSON.stringify(checked)); // saved per format, so a later failure keeps earlier ones
       }
-      localStorage.setItem(CHECKED_KEY, String(Date.now()));
     } catch (err) {
       console.error(err);
       this.error.set('Usage stats could not be updated. The app will try again next time it starts.');
@@ -57,6 +60,16 @@ export class StatsUpdateService {
     const res = await fetch(STATS_URL + path, { headers: { 'User-Agent': USER_AGENT } });
     if (!res.ok) throw new Error(`${STATS_URL + path} answered ${res.status}`);
     return res.text();
+  }
+}
+
+// older versions stored one number for every format; that reads as nothing checked yet
+function readChecked(): Record<string, number> {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(CHECKED_KEY) ?? '{}');
+    return value && typeof value === 'object' ? (value as Record<string, number>) : {};
+  } catch {
+    return {};
   }
 }
 

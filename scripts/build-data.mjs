@@ -27,7 +27,7 @@ const CSV_FILES = [
   'pokemon_types', 'pokemon_stats', 'pokemon_abilities', 'ability_names', 'types',
   'versions', 'version_names', 'version_groups', 'pokedexes', 'pokedex_prose', 'pokedex_version_groups',
   'pokemon_dex_numbers', 'regions', 'encounters', 'encounter_slots', 'encounter_methods',
-  'encounter_method_prose', 'encounter_condition_value_map', 'encounter_condition_values',
+  'encounter_method_prose', 'encounter_condition_value_map', 'encounter_condition_values', 'encounter_condition_value_prose',
   'location_areas', 'location_area_prose', 'location_names', 'pokemon_evolution', 'evolution_triggers',
   'item_names', 'move_names', 'pokemon_moves', 'machines', 'pokemon_move_methods',
 ];
@@ -157,7 +157,12 @@ export function buildGames(t) {
   const encounterMethods = Object.fromEntries(
     t.encounter_methods.map((m) => [m.identifier, methodNames.get(m.id) ?? m.identifier]),
   );
-  return { versions, encounterMethods };
+  // condition key -> english text ("time-night" -> "At night"); the encounter files store the keys
+  const conditionNames = english(t.encounter_condition_value_prose, 'encounter_condition_value_id');
+  const encounterConditions = Object.fromEntries(
+    t.encounter_condition_values.map((c) => [c.identifier, conditionNames.get(c.id) ?? c.identifier]),
+  );
+  return { versions, encounterMethods, encounterConditions };
 }
 
 // main-series regional pokedexes, species ids in dex order
@@ -504,6 +509,7 @@ function checkOutput(pokemon, games, dexes, encounters, learnsets) {
   assert.equal(new Set(names).size, names.length, 'two pokemon share a showdown name');
   assert.ok(names.length > 1300, 'expected 1300+ showdown names');
   assert.ok(games.versions.some((v) => v.key === 'scarlet'));
+  assert.equal(games.encounterConditions['max-den-rating-1-star'], 'Start a max raid with a difficulty of 1 star.');
   assert.ok(encounters.get('red').length > 0);
   assert.ok(encounters.get('emerald').some((e) => e.area === 'Route 101'), 'area names use location names');
   // emerald treecko: pound at level 1, cut is hm01

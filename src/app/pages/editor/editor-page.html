@@ -282,6 +282,11 @@
             @if (team.mode === 'competitive' && team.format) {
               <app-usage-panel [format]="team.format" [species]="member.species" [gen]="gen()" />
             }
+            @if (team.mode !== 'competitive' && runGame(); as game) {
+              @if (entry(); as e) {
+                <app-catch-panel [game]="game.key" [gameName]="game.name" [entry]="e" />
+              }
+            }
           </div>
 
           @if (movePickerSlot() !== null) {
@@ -307,7 +312,7 @@
             />
           }
           @if (changingSpecies()) {
-            <app-dex-picker [pokemon]="pokemon()" [allowed]="allowed()" [format]="team.mode === 'competitive' ? team.format : null" heading="Change Pokémon" (picked)="pickSpecies($event)" (closed)="changingSpecies.set(false)" />
+            <app-dex-picker [pokemon]="pokemon()" [allowed]="allowed()" [format]="team.mode === 'competitive' ? team.format : null" [game]="team.mode === 'competitive' ? null : team.game" heading="Change Pokémon" (picked)="pickSpecies($event)" (closed)="changingSpecies.set(false)" />
           }
         } @else {
           <div class="missing">

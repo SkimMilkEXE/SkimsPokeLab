@@ -1,0 +1,52 @@
+<section class="panel" aria-labelledby="catch-title">
+  <h2 id="catch-title">Where to catch it</h2>
+  @let s = state();
+  @switch (s.kind) {
+    @case ('loading') {
+      <p class="muted">Loading {{ gameName() }} encounters…</p>
+    }
+    @case ('failed') {
+      <p class="error">{{ gameName() }}'s encounter data could not be loaded.</p>
+    }
+    @case ('no-data') {
+      <p class="muted">There's no encounter data for {{ gameName() }} yet, so locations can't be shown.</p>
+    }
+    @case ('ready') {
+      @if (s.kind === 'ready') {
+        @if (!s.rows.length) {
+          <p class="muted">{{ entry().name }} isn't found in the wild in {{ gameName() }}, and neither is anything it evolves from. It may come from a trade, an event or another game.</p>
+        } @else {
+          @if (s.via; as via) {
+            <p class="muted">{{ entry().name }} isn't found in the wild in {{ gameName() }}. Catch {{ via.name }} and evolve it.</p>
+          }
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Area</th>
+                <th scope="col">How</th>
+                <th scope="col">Level</th>
+                <th scope="col">Chance</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of s.rows; track $index) {
+                <tr>
+                  <td>{{ row.area }}</td>
+                  <td>
+                    {{ row.methodName }}
+                    @for (c of row.conditionNames; track $index) {
+                      <span class="condition muted small">{{ c }}</span>
+                    }
+                  </td>
+                  <td class="level">{{ row.minLevel === row.maxLevel ? row.minLevel : row.minLevel + '–' + row.maxLevel }}</td>
+                  <td>{{ row.rate ? row.rate + '%' : '' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        <p class="muted small source">From PokéAPI's encounter data.</p>
+      }
+    }
+  }
+</section>

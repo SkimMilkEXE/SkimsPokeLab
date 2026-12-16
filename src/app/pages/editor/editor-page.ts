@@ -22,6 +22,7 @@ import { TypeChip } from '../../shared/type-chip/type-chip';
 import { DexPicker } from '../dex/dex-picker';
 import { ItemPicker } from './item-picker';
 import { MovePicker } from './move-picker';
+import { CatchPanel } from './catch-panel';
 import { UsagePanel } from './usage-panel';
 
 const MOVE_SLOTS = [0, 1, 2, 3];
@@ -29,7 +30,7 @@ const MOVE_SLOTS = [0, 1, 2, 3];
 // one team member in depth: identity, ability, nature, item, moves and stats
 @Component({
   selector: 'app-editor-page',
-  imports: [RouterLink, Sprite, TypeChip, DexPicker, MovePicker, ItemPicker, UsagePanel],
+  imports: [RouterLink, Sprite, TypeChip, DexPicker, MovePicker, ItemPicker, UsagePanel, CatchPanel],
   templateUrl: './editor-page.html',
   styleUrl: './editor-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -136,6 +137,8 @@ export class EditorPage {
     if (team?.mode !== 'competitive' && game) return `There's no ${game.name} move list for ${this.member()?.species}, so all Gen ${this.gen()} moves are shown.`;
     return null;
   });
+
+  protected readonly runGame = computed(() => this.games().find((g) => g.key === this.team()?.game) ?? null);
 
   // same picker limits as the team screen
   protected readonly allowed = computed(() => {

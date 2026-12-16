@@ -3,12 +3,26 @@ import { DexPokemon } from '../core/dex';
 import { dlcVersions, GameVersion } from '../core/team-list';
 import { CatchInfo, Encounter, ExclusiveMark, familyOf, versionExclusives, whereToCatch } from '../core/encounters';
 import { nextEvolutions } from '../core/evolutions';
+import { BossFile } from '../core/bosses';
+import { gameMoves } from '../core/learnsets';
+import { TeamMember } from '../core/models';
+import { balanceCheck, catchSuggestions, CatchSuggestion, gapLines, gymCoverage, GymCoverage, RunMember } from '../core/run-helper';
 import { GameDataService } from './game-data.service';
+import { ShowdownService } from './showdown.service';
 
 export interface EvolutionStep {
   from: DexPokemon;
   into: DexPokemon;
   how: string[]; // "Level 36", "Use a Thunder Stone"
+}
+
+export interface RunHelper {
+  bosses: BossFile;
+  coverage: GymCoverage[]; // one per boss, same order
+  gaps: string[];
+  catches: CatchSuggestion[];
+  balance: string[];
+  catchSource: string; // "Emerald's wild encounters"
 }
 
 export interface CatchRow extends Encounter {
@@ -20,6 +34,7 @@ export interface CatchRow extends Encounter {
 @Injectable({ providedIn: 'root' })
 export class RunService {
   private readonly gameData = inject(GameDataService);
+  private readonly showdown = inject(ShowdownService);
 
   // mark for each pokemon in a two-version game ("Only in Ruby", "Sapphire only"); null when the game has no
   // partner version or either version lacks encounter data
@@ -84,6 +99,58 @@ export class RunService {
     };
     walk(entry);
     return steps;
+  }
+
+  // the normal run helper for a team in one game; null when the game has no curated gym list
+  async helper(game: GameVersion, members: { member: TeamMember; entry: DexPokemon | null }[]): Promise<RunHelper | null> {
+    const bosses = await this.gameData.getBosses(game.versionGroup);
+    if (!bosses) return null;
+    const gen = game.generation;
+    const versions = await this.gameData.getVersions();
+    const [chart, moves, encounters, pokemon, evolutions, learnset] = await Promise.all([
+      this.showdown.typeChart(gen),
+      this.showdown.moveInfo(members.flatMap((m) => m.member.moves), gen),
+      this.encounters(versions, game.key),
+      this.gameData.getPokemon(),
+      this.gameData.getEvolutions(),
+      this.gameData.getLearnset(game.versionGroup),
+    ]);
+
+    const known = members.filter((m): m is { member: TeamMember; entry: DexPokemon } => m.entry !== null);
+    const team: RunMember[] = known.map(({ member, entry }) => ({
+      name: member.nickname || member.species,
+      types: entry.types,
+      ability: member.ability,
+      attacks: member.moves.flatMap((move) => {
+        const info = moves.get(move);
+        return info && info.category !== 'Status' ? [{ move, type: info.type, category: info.category }] : [];
+      }),
+    }));
+
+    const coverage = gymCoverage(team, bosses.bosses, chart, gen);
+    const family = familyOf(evolutions);
+    const byId = new Map(pokemon.map((p) => [p.id, p]));
+    const catches = !team.length ? [] : catchSuggestions({
+      bosses: bosses.bosses, coverage, encounters, chart, family,
+      pokemonById: (id) => byId.get(id) ?? null,
+      teamFamilies: new Set(known.map((m) => family(m.entry.speciesId))),
+    });
+
+    // hms in this game (older games only), and who on the team can learn each
+    const hms = learnset
+      ? Object.entries(learnset.machines).filter(([, label]) => label.startsWith('HM')).map(([index, label]) => {
+        const move = learnset.moves[Number(index)];
+        const learners = known.filter((m) => gameMoves(learnset, m.entry.id)?.some((g) => g.name === move)).map((m) => m.member.species);
+        return { move, label, learners };
+      }).sort((a, b) => a.label.localeCompare(b.label))
+      : [];
+
+    return {
+      bosses, coverage, catches,
+      gaps: team.length ? gapLines(bosses.bosses, coverage) : [],
+      balance: balanceCheck(team, chart, gen, hms),
+      catchSource: `${game.name}'s wild encounters`,
+    };
   }
 
   // a version's encounters plus its dlc's

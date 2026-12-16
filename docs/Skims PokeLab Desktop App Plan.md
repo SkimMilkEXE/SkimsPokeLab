@@ -531,6 +531,12 @@ Builder and helpers grow together, so there's something usable at every step. **
 
 **7. Ship version 1**
 - [ ] Monthly stats update flow; Settings (rating cutoff, helper weights, data updates)
+  - Done: Settings screen (`/settings`, linked at the bottom of the My teams rail). Settings are kept in localStorage (`SettingsService`, no migration), read through `readSettings` in `core/settings.ts` (tested), which falls back to the defaults for anything missing or out of range. Defaults come from `USAGE_LIMITS` and `SUGGEST_WEIGHTS`, so each still lives in one place.
+    - **Rating cutoff:** second-highest (default), highest, or every battle (cutoff 0). Changing it clears the daily checks, so the next launch downloads the month at the new cutoff; saving a month now replaces it at any cutoff, so the old one can't keep winning. The app still never downloads on a click.
+    - **Minimum teams** (default 500): used by teammate suggestions, Patch the gaps, the threat check, set auto-fill and the usage panel's "Small sample" flag.
+    - **Teammate suggestion weights:** synergy, threats, roles, types and usage, 0 to 3, with a reset.
+    - **Data updates:** each Competitive format's saved month, cutoff, battles and last check, plus **Check again next launch**.
+  - Still to do: the bundled first-launch snapshot (7.1 step 1). The monthly check, download, import and prune (steps 2 to 5) were done in milestone 4.
 - [ ] Icons, signing key, release workflow and `UpdateService` (section 13)
 - [ ] Test an update from v1.0.0 to v1.0.1 on Windows 10 and Windows 11
 - [ ] README with screenshots and a demo video

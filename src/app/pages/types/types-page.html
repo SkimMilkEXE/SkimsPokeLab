@@ -1,0 +1,204 @@
+<main class="page">
+  <header class="band slim">
+    <h1>Type chart</h1>
+    <p>Every type matchup, for any generation. Works without a team.</p>
+    <label class="gen-pick">
+      <span>Generation</span>
+      <select #genSelect (change)="setGen(genSelect.value)">
+        @for (g of gens; track g) {
+          <option [value]="g" [selected]="g === gen()">Gen {{ g }}{{ g === gens[0] ? ' (current)' : '' }}</option>
+        }
+      </select>
+    </label>
+  </header>
+
+  @if (chart.error()) {
+    <p class="error" role="alert">Showdown's type data could not be loaded, so the chart can't be shown.</p>
+  } @else if (!chart.hasValue()) {
+    <p class="muted">Loading the Gen {{ gen() }} type chart…</p>
+  } @else {
+    @let all = types();
+
+    <section class="panel" aria-labelledby="read-title">
+      <header class="panel-head">
+        <span class="icon-badge"><app-icon name="bulb" /></span>
+        <div>
+          <p class="eyebrow">Notes</p>
+          <h2 id="read-title">How to read it</h2>
+        </div>
+      </header>
+      <ul class="notes">
+        <li><strong>Rows attack, columns defend.</strong> Find the row for the move's type, then the column for the target's type.</li>
+        <li>
+          <span class="key weak">2×</span> super effective, <span class="key resist">½</span> not very effective,
+          <span class="key immune">0</span> no effect. A blank cell is normal damage (1×).
+        </li>
+        <li><strong>Dual types multiply.</strong> Grass on Water/Ground is 2 × 2 = 4×. Electric on Water/Ground is 2 × 0 = 0: an immunity always wins.</li>
+        <li><strong>STAB comes on top.</strong> A move that matches one of the user's own types does 1.5× damage (2× with Adaptability), before the matchup.</li>
+        <li><strong>The chart ignores abilities and items.</strong> Levitate dodges Ground moves and Thick Fat halves Fire and Ice, for example. The Analysis tool counts common ones for your team.</li>
+        <li><strong>A Terastallized Pokémon defends as its Tera type only</strong> (Gen 9), so use the single type column for it.</li>
+        <li><strong>The chart changed over time.</strong> Dark and Steel arrived in Gen 2 and Fairy in Gen 6, when Steel also stopped resisting Ghost and Dark. Pick a generation above to see its own chart.</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="chart-title">
+      <header class="panel-head">
+        <span class="icon-badge"><app-icon name="chart" /></span>
+        <div>
+          <p class="eyebrow">Gen {{ gen() }}, {{ all.length }} types</p>
+          <h2 id="chart-title">Type chart</h2>
+        </div>
+      </header>
+      <div class="table-wrap">
+        <table class="grid">
+          <caption class="muted small">Attacking type down the side, defending type along the top.</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="corner">Atk ↓ Def →</th>
+              @for (d of all; track d) {
+                <th scope="col" class="col-head" [attr.aria-label]="cap(d)" [attr.title]="cap(d)"><app-type-chip [type]="d" [label]="d.slice(0, 3)" /></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of all; track a) {
+              <tr>
+                <th scope="row"><app-type-chip [type]="a" /></th>
+                @for (d of all; track d) {
+                  @let m = single(a, d);
+                  <td class="cell" [class.weak]="m > 1" [class.resist]="m < 1 && m > 0" [class.immune]="m === 0"
+                    [attr.title]="cap(a) + ' on ' + cap(d) + ': ' + m + '×'">{{ label(m) }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="dual-title">
+      <header class="panel-head">
+        <span class="icon-badge"><app-icon name="flask" /></span>
+        <div>
+          <p class="eyebrow">Every type pair against one attacking type</p>
+          <h2 id="dual-title">Dual-type chart</h2>
+        </div>
+        <label class="inline-pick">
+          <span>Attacking type</span>
+          <select #attackSelect (change)="set('attack', attackSelect.value)">
+            @for (t of all; track t) {
+              <option [value]="t" [selected]="t === attack()">{{ cap(t) }}</option>
+            }
+          </select>
+        </label>
+      </header>
+      <div class="dual-layout">
+        <div class="table-wrap">
+          <table class="grid dual">
+            <caption class="muted small">
+              {{ cap(attack()) }} moves against a Pokémon with the side type and the top type. The diagonal is a single-type Pokémon.
+              Click a cell to see everything that hits that pair.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" class="corner">Type 1 ↓ Type 2 →</th>
+                @for (b of all; track b) {
+                  <th scope="col" class="col-head" [attr.aria-label]="cap(b)" [attr.title]="cap(b)"><app-type-chip [type]="b" [label]="b.slice(0, 3)" /></th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of all; track a) {
+                <tr>
+                  <th scope="row"><app-type-chip [type]="a" /></th>
+                  @for (b of all; track b) {
+                    @let m = pair(a, b);
+                    <td class="cell" [class.weak]="m > 1" [class.double]="m > 2" [class.resist]="m < 1 && m > 0" [class.immune]="m === 0"
+                      [class.selected]="(a === first() && b === second()) || (a === second() && b === first())">
+                      <button type="button" (click)="selectPair(a, b)"
+                        [attr.aria-label]="cap(attack()) + ' on ' + (a === b ? cap(a) : cap(a) + '/' + cap(b)) + ': ' + m + '×'">{{ label(m) }}</button>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="pair" aria-live="polite">
+          <h3>{{ pairName() }}</h3>
+          <div class="pair-picks">
+            <select #firstSelect aria-label="First type" (change)="set('first', firstSelect.value)">
+              @for (t of all; track t) {
+                <option [value]="t" [selected]="t === first()">{{ cap(t) }}</option>
+              }
+            </select>
+            <select #secondSelect aria-label="Second type" (change)="set('second', secondSelect.value)">
+              @for (t of all; track t) {
+                <option [value]="t" [selected]="t === second()">{{ t === first() ? 'None' : cap(t) }}</option>
+              }
+            </select>
+          </div>
+          <dl class="groups">
+            @for (g of pairGroups(); track g.multiplier) {
+              <div>
+                <dt><span class="key" [class.weak]="g.multiplier > 1" [class.resist]="g.multiplier < 1 && g.multiplier > 0"
+                  [class.immune]="g.multiplier === 0">{{ g.multiplier === 1 ? '1×' : label(g.multiplier) }}</span></dt>
+                <dd>
+                  @for (t of g.types; track t) {
+                    <app-type-chip [type]="t" />
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="explore-title">
+      <header class="panel-head">
+        <span class="icon-badge"><app-icon name="search" /></span>
+        <div>
+          <p class="eyebrow">How one type attacks and defends</p>
+          <h2 id="explore-title">Single type explorer</h2>
+        </div>
+        <label class="inline-pick">
+          <span>Type</span>
+          <select #exploreSelect (change)="set('explore', exploreSelect.value)">
+            @for (t of all; track t) {
+              <option [value]="t" [selected]="t === explore()">{{ cap(t) }}</option>
+            }
+          </select>
+        </label>
+      </header>
+      @if (profile(); as p) {
+        <div class="explorer">
+          <ng-container *ngTemplateOutlet="box; context: { title: 'Attacks effectively', key: '2×', kind: 'weak', types: p.attacks.strong }" />
+          <ng-container *ngTemplateOutlet="box; context: { title: 'Attacks are resisted', key: '½', kind: 'resist', types: p.attacks.resisted }" />
+          <ng-container *ngTemplateOutlet="box; context: { title: 'Cannot hit', key: '0', kind: 'immune', types: p.attacks.none }" />
+          <ng-container *ngTemplateOutlet="box; context: { title: 'Weak to', key: '2×', kind: 'weak', types: p.defends.weak }" />
+          <ng-container *ngTemplateOutlet="box; context: { title: 'Resists', key: '½', kind: 'resist', types: p.defends.resists }" />
+          <ng-container *ngTemplateOutlet="box; context: { title: 'Immune to', key: '0', kind: 'immune', types: p.defends.immune }" />
+        </div>
+        <p class="muted small">Top row: {{ cap(explore()) }} moves. Bottom row: a pure {{ cap(explore()) }} Pokémon being hit.</p>
+      }
+    </section>
+  }
+</main>
+
+<ng-template #box let-title="title" let-key="key" let-kind="kind" let-types="types">
+  <div class="box">
+    <div class="box-head">
+      <strong>{{ title }}</strong>
+      <span class="key" [class]="kind">{{ key }}</span>
+    </div>
+    <div class="box-types">
+      @for (t of types; track t) {
+        <app-type-chip [type]="t" />
+      } @empty {
+        <span class="muted small">None</span>
+      }
+    </div>
+  </div>
+</ng-template>

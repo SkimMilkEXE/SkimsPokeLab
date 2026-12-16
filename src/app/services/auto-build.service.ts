@@ -5,7 +5,7 @@ import { DexPokemon } from '../core/dex';
 import { problemsByMember } from '../core/legality';
 import { newMember } from '../core/members';
 import { Team, TeamMember } from '../core/models';
-import { USAGE_LIMITS, UsageSource } from '../core/usage';
+import { PokemonUsage, USAGE_LIMITS, UsageSource } from '../core/usage';
 import { UsageRepository } from '../data/usage-repository';
 import { ShowdownService } from './showdown.service';
 
@@ -45,20 +45,22 @@ export class AutoBuildService {
   private async common(member: TeamMember, format: string, gen: number): Promise<Built | null> {
     const found = await this.usage.pokemon(format, member.species);
     if (!found || found.usage.rawCount < USAGE_LIMITS.smallSample || !found.usage.moves.length) return null;
+    return { member: await this.fromUsage(member, found.usage, gen), source: found.source };
+  }
+
+  // a member with the most common set from one pokemon's usage stats (also used for the threat check's opponents)
+  async fromUsage(member: TeamMember, usage: PokemonUsage, gen: number): Promise<TeamMember> {
     const [names, requiredItem] = await Promise.all([this.showdown.usageNames(gen), this.showdown.requiredItem(member.species, gen)]);
-    const set = commonSet(found.usage, gen);
+    const set = commonSet(usage, gen);
     const moves = set.moves.flatMap((id) => names.move(id) ?? []);
     return {
-      member: {
-        ...member,
-        moves,
-        item: requiredItem ?? (set.item ? names.item(set.item) : null) ?? member.item,
-        ability: (set.ability ? names.ability(set.ability) : null) ?? member.ability,
-        nature: set.nature ?? member.nature,
-        evs: set.evs ?? member.evs,
-        teraType: set.tera ?? member.teraType,
-      },
-      source: found.source,
+      ...member,
+      moves,
+      item: requiredItem ?? (set.item ? names.item(set.item) : null) ?? member.item,
+      ability: (set.ability ? names.ability(set.ability) : null) ?? member.ability,
+      nature: set.nature ?? member.nature,
+      evs: set.evs ?? member.evs,
+      teraType: set.tera ?? member.teraType,
     };
   }
 

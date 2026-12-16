@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, resource, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { exportBackup, teamFileName } from '../../core/backup';
 import { Boss } from '../../core/bosses';
@@ -8,6 +8,7 @@ import { changeSpecies, formatEvs, newMember, removeMember, setMember } from '..
 import { Team, TeamMember } from '../../core/models';
 import { toID } from '../../core/names';
 import { Suggestion } from '../../core/suggest';
+import { teamIssues } from '../../core/team-issues';
 import { UsageSource } from '../../core/usage';
 import { exportTeam } from '../../core/showdown-text';
 import { GameVersion, MODES, playthroughGames, teamGeneration } from '../../core/team-list';
@@ -20,6 +21,7 @@ import { FileService } from '../../services/file.service';
 import { GameDataService } from '../../services/game-data.service';
 import { ShowdownService } from '../../services/showdown.service';
 import { FormatSelect } from '../../shared/format-select/format-select';
+import { Icon } from '../../shared/icon/icon';
 import { Sprite } from '../../shared/sprite/sprite';
 import { TypeChip } from '../../shared/type-chip/type-chip';
 import { DexPicker } from '../dex/dex-picker';
@@ -39,11 +41,12 @@ type Helper =
   | { kind: 'ready'; source: UsageSource; suggestions: Suggestion[] };
 
 const SHOWN_SUGGESTIONS = 8;
+const SHOWN_ISSUES = 3;
 
 // one team: six cards, name, format or game, and the pokedex picker for filling slots
 @Component({
   selector: 'app-team-page',
-  imports: [RouterLink, Sprite, TypeChip, DexPicker, FormatSelect],
+  imports: [RouterLink, Sprite, TypeChip, DexPicker, FormatSelect, Icon],
   templateUrl: './team-page.html',
   styleUrl: './team-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -113,6 +116,31 @@ export class TeamPage implements OnInit {
   });
 
   protected readonly game = computed(() => this.games().find((g) => g.key === this.team()?.game) ?? null);
+
+  protected readonly memberCount = computed(() => this.team()?.members.length ?? 0);
+  protected readonly slots = SLOTS;
+
+  // sprites for the members an issue names
+  protected readonly spriteByName = computed(
+    () => new Map(this.cards().flatMap((c) => (c.member ? [[c.member.nickname || c.member.species, c.entry?.sprite ?? null] as const] : []))),
+  );
+
+  // the issue cards: type checks against the team's generation, worst first
+  private readonly gen = computed(() => {
+    const team = this.team();
+    return team ? teamGeneration(team, this.games()) : undefined;
+  });
+  private readonly chart = resource({ params: () => this.gen(), loader: ({ params }) => this.showdown.typeChart(params) });
+  protected readonly issues = computed(() => {
+    const gen = this.gen();
+    if (!this.chart.hasValue() || gen === undefined) return null;
+    const members = this.cards().flatMap((c) =>
+      c.member && c.entry ? [{ name: c.member.nickname || c.member.species, types: c.entry.types, ability: c.member.ability }] : [],
+    );
+    const all = teamIssues(this.chart.value(), members, gen);
+    return { total: all.length, shown: all.slice(0, SHOWN_ISSUES), checked: members.length };
+  });
+  protected readonly chartFailed = computed(() => this.chart.status() === 'error');
 
   // a normal run's gym list with coverage, catch suggestions and balance check; 'none' when the game has no gym list yet
   protected readonly runHelper = signal<{ kind: 'loading' | 'none' | 'failed' } | { kind: 'ready'; helper: RunHelper } | null>(null);

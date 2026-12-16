@@ -1,27 +1,6 @@
 .page {
-  max-width: 72rem;
-  padding: 1.25rem 2rem 3rem;
-}
-
-[data-mode='competitive'] {
-  --mode: var(--mode-competitive);
-}
-[data-mode='normal'] {
-  --mode: var(--mode-normal);
-}
-[data-mode='nuzlocke'] {
-  --mode: var(--mode-nuzlocke);
-}
-
-.back {
-  color: var(--ink-muted);
-  font: 500 0.95rem var(--font-label);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--ink);
-    text-decoration: underline;
-  }
+  max-width: 92rem;
+  padding: var(--space-5) var(--space-6) var(--space-6);
 }
 
 .muted {
@@ -29,13 +8,14 @@
 }
 
 .small {
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 
 .error {
-  margin: 0 0 1rem;
-  padding: 0.6rem 0.8rem;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--danger);
+  border-radius: var(--radius-control);
   background: var(--glass);
 }
 
@@ -46,44 +26,64 @@
 
 // ---------- header ----------
 
+// name and its actions on top, then what the team is for
 .head {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name actions'
+    'settings settings';
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  margin: 0.75rem 0 1.5rem;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 // the team name is edited in place, so it looks like a heading until focused
 .name {
-  flex: 1 1 18rem;
+  grid-area: name;
   min-width: 0;
   padding: 0.1rem 0.4rem;
   margin-left: -0.4rem;
   border-color: transparent;
   background: transparent;
-  font: 600 1.7rem/1.2 var(--font-label);
+  color: inherit;
+  font: 800 2.25rem/1.15 var(--font-label);
 
   &:hover,
   &:focus {
-    border-color: var(--line);
-    background: var(--glass);
+    border-color: transparent;
+    background: var(--glass); // a white tint on the band
   }
 }
 
+.head-actions {
+  grid-area: actions;
+  display: flex;
+  gap: var(--space-1);
+}
+
 .settings {
+  grid-area: settings;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-2) var(--space-5);
+
+  app-format-select {
+    width: 16rem;
+  }
 }
 
+// the mode as a white pill on the band, with a small filled tube
 .mode {
-  padding: 0.15rem 0.6rem;
-  border-left: 4px solid var(--mode);
-  background: var(--glass);
-  font: 600 0.9rem/1.5 var(--font-label);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 99px;
+  background: var(--band-chip);
+  color: var(--band);
+  font: 700 var(--text-s) var(--font-label);
 }
 
 // ---------- showdown export ----------
@@ -109,9 +109,11 @@
 // ---------- legality ----------
 
 .legality {
-  margin-bottom: 1.25rem;
-  padding: 0.6rem 0.8rem;
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
   border-left: 3px solid var(--danger);
+  border-radius: var(--radius-control);
   background: var(--glass);
 
   &.legal {
@@ -139,54 +141,127 @@
   align-items: center;
   gap: 0.4rem;
   color: var(--ink-muted);
-  font-size: 0.9rem;
-
-  input:not([type='checkbox']) {
-    width: 12rem;
-  }
+  font-size: var(--text-s);
 }
 
 // ---------- cards ----------
 
+// the roster panel; cards sit on a faint wash of the mode color
+.panel {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--glass);
+  box-shadow:
+    var(--glass-edge),
+    var(--lift);
+}
+
+.party {
+  background: linear-gradient(color-mix(in srgb, var(--mode) 7%, var(--glass)), var(--glass) 12rem);
+}
+
+// six little tubes, filled per member
+.gauge {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.pip {
+  width: 0.65rem;
+  height: 1.5rem;
+  border: 1.5px solid color-mix(in srgb, var(--mode) 55%, var(--line));
+  border-radius: 2px 2px 99px 99px;
+
+  &.full {
+    background: linear-gradient(transparent 30%, var(--mode) 30%);
+  }
+}
+
+.gauge-count {
+  margin-left: var(--space-2);
+  font: 800 var(--text-l)/1 var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-// the same rack cell as My teams, grown up: white body, mode-colored base
+// one member: the specimen on top, then the set, then its tools
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  min-height: 17rem;
-  padding: 0.9rem 1rem 0.6rem;
-  background: var(--glass);
+  gap: var(--space-3);
+  min-height: 22rem;
+  overflow: hidden;
+  padding: 0 var(--space-4) var(--space-3);
+  background: var(--raised);
   border: 1px solid var(--line);
-  border-bottom: 4px solid var(--mode);
-  border-radius: 4px 4px 8px 8px;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--glass-edge);
+  transition:
+    outline-color 120ms,
+    translate 120ms;
+  outline: 3px solid transparent;
+
+  &:hover:not(.empty-slot) {
+    outline-color: var(--gold);
+    translate: 0 -2px;
+  }
 }
 
-.card-top {
+// a slice of liquid in the mode color, with the meniscus line on top and bubbles
+.specimen {
+  position: relative;
   display: flex;
-  gap: 0.75rem;
+  align-items: flex-end;
+  height: 7.5rem;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 0 var(--space-3);
+  background:
+    radial-gradient(circle at 78% 70%, color-mix(in srgb, var(--glass) 55%, transparent) 0 3px, transparent 4px),
+    radial-gradient(circle at 86% 45%, color-mix(in srgb, var(--glass) 55%, transparent) 0 2px, transparent 3px),
+    linear-gradient(transparent 38%, color-mix(in srgb, var(--mode) 22%, transparent) 38% 40%, color-mix(in srgb, var(--mode) 12%, transparent) 40%);
+  border-bottom: 2px solid color-mix(in srgb, var(--mode) 45%, transparent);
+
+  app-sprite {
+    position: relative;
+    margin-bottom: -0.6rem;
+    filter: var(--sprite-drop);
+  }
+}
+
+// the slot number, big and faint, like a label on the glass
+.slot-number {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  color: color-mix(in srgb, var(--mode) 45%, transparent);
+  font: 800 2.75rem/1 var(--font-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
 }
 
 .identity {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.2rem;
+  gap: 0.3rem;
   min-width: 0;
 }
 
 .species {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: var(--text-l);
+  font-weight: 800;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
@@ -202,18 +277,25 @@
 
 .types {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.25rem;
+}
+
+.level {
+  margin-left: var(--space-1);
 }
 
 .facts {
   display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  gap: 0.15rem 0.5rem;
+  grid-template-columns: 4rem 1fr;
+  gap: var(--space-1) var(--space-2);
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-s);
 
   dt {
     color: var(--ink-muted);
+    font: 500 var(--text-xs)/1.6 var(--font-label);
   }
 
   dd {
@@ -229,49 +311,111 @@
 .moves {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.25rem;
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.85rem;
+  font-size: var(--text-s);
 
   li {
-    padding: 0.2rem 0.45rem;
-    border: 1px solid var(--line);
-    border-radius: 3px;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-control);
+    background: var(--sunken);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
   li.unset {
-    border-style: dashed;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line);
   }
 }
 
+// edit, change and remove as one segmented strip along the bottom
+.tools {
+  display: flex;
+  margin-top: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+
+  a,
+  button {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: 2.25rem;
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 600 var(--text-s) var(--font-label);
+    text-decoration: none;
+    transition:
+      background 120ms,
+      color 120ms;
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--mode) 12%, transparent);
+    }
+  }
+
+  > * + * {
+    border-left: 1px solid var(--line);
+  }
+
+  .remove {
+    flex: 0 0 2.75rem;
+    color: var(--ink-muted);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--danger) 12%, transparent);
+      color: var(--danger);
+    }
+  }
+}
+
+// shown in place of the tools while confirming a remove
 .card-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
   margin-top: auto;
-  font-size: 0.875rem;
+  font-size: var(--text-s);
 }
 
 .empty-slot {
   align-items: center;
   justify-content: center;
+  padding: var(--space-4);
   background: transparent;
-  border: 1px dashed var(--line);
+  border: 2px dashed var(--line);
+  box-shadow: none;
+
+  .slot-number {
+    color: var(--line);
+  }
 }
 
 .add {
-  padding: 0.6rem 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-5);
+  border-radius: 99px;
   background: var(--glass);
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   color: var(--ink);
+  font-weight: 700;
 
   &:hover:not(:disabled) {
-    border-color: var(--mode);
+    border-color: var(--gold);
   }
 }
 
@@ -283,7 +427,15 @@
 
 @media (max-width: 45rem) {
   .page {
-    padding: 1rem;
+    padding: var(--space-4);
+  }
+
+  .head {
+    grid-template-areas:
+      'name'
+      'actions'
+      'settings';
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cards {
@@ -296,21 +448,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-  min-height: 2.25rem;
+  gap: var(--space-2);
+  margin: 0;
+  min-height: var(--control-h);
 }
 
-// ---------- helper sidebar ----------
+// ---------- side column: issues and helpers ----------
 
-.page.wide {
-  max-width: 92rem;
-}
-
-.layout.with-helper {
+.layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 21rem;
-  gap: 1.5rem;
+  gap: var(--space-5);
   align-items: start;
 
   @media (max-width: 70rem) {
@@ -318,21 +466,95 @@
   }
 }
 
-.helper {
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--mode-competitive);
-  border-radius: 6px;
-  background: var(--glass);
+// stays in view under the app bar while the cards scroll
+.side {
+  position: sticky;
+  top: calc(var(--bar-h) + var(--space-4));
+  display: grid;
+  gap: var(--space-4);
+  max-height: calc(100vh - var(--bar-h) - var(--space-6));
+  overflow-y: auto;
+  border-radius: var(--radius-panel);
 
-  h2 {
-    margin: 0 0 0.25rem;
-    font: 600 1.05rem var(--font-label);
+  @media (max-width: 70rem) {
+    position: static;
+    max-height: none;
+  }
+}
+
+.helper,
+.issues {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+
+  .panel-head {
+    margin-bottom: var(--space-3);
   }
 
   .source {
     margin: 0 0 0.75rem;
   }
+}
+
+// ---------- weak spots ----------
+
+.issue-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.issue {
+  --tone: var(--reagent);
+  display: flex;
+  gap: var(--space-3);
+
+  &[data-severity='warning'] {
+    --tone: var(--warn);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  p + p {
+    margin-top: 0.15rem;
+  }
+}
+
+// a tinted flask-shaped tile with the icon
+.issue-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2.25rem;
+  border-radius: 4px 4px var(--radius-control) var(--radius-control);
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  box-shadow: inset 0 3px 0 var(--tone);
+  color: var(--tone);
+}
+
+.issue-title {
+  font: 700 var(--text-s)/1.3 var(--font-label);
+}
+
+// the attacking type, then the members it hits
+.evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.evidence-arrow {
+  color: var(--ink-muted);
 }
 
 .suggestions {
@@ -344,10 +566,9 @@
 }
 
 .suggestion {
-  padding: 0.5rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--specimen);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--sunken);
 }
 
 .suggestion-top {
@@ -381,10 +602,6 @@
 
 // ---------- normal run gym list ----------
 
-.helper.gyms {
-  border-top-color: var(--mode-normal);
-}
-
 .boss-list {
   display: grid;
   gap: 0.4rem;
@@ -396,11 +613,11 @@
 .boss {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.2rem 0.5rem;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--specimen);
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--sunken);
 }
 
 .boss-name {
@@ -411,20 +628,22 @@
 
 .boss .level {
   justify-self: end;
+  font: 600 var(--text-s) var(--font-label);
   font-variant-numeric: tabular-nums;
 }
 
 .helper.gyms h3 {
-  margin: 1rem 0 0.4rem;
-  font: 600 0.95rem var(--font-label);
+  margin: var(--space-4) 0 var(--space-2);
+  font: 600 var(--text-s) var(--font-label);
+  color: var(--ink-muted);
 }
 
 .boss[data-status='gap'] {
-  border-left: 3px solid var(--danger);
+  border-left-color: var(--danger);
 }
 
 .boss[data-status='risky'] {
-  border-left: 3px solid #d89a1e; // amber: a softer warning than --danger
+  border-left-color: var(--warn); // a softer warning than --danger
 }
 
 .coverage {

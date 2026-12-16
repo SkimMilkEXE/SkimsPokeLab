@@ -1,5 +1,4 @@
-<main class="page" [class.wide]="helperState() || runHelper()">
-  <a class="back" routerLink="/">My teams</a>
+<main class="page">
 
   @switch (state()) {
     @case ('loading') {
@@ -16,17 +15,18 @@
     }
     @case ('ready') {
       @if (team(); as team) {
-        <header class="head" [attr.data-mode]="team.mode">
+        <section class="band" [attr.data-mode]="team.mode">
+        <header class="head">
           <input
             #nameInput
-            class="name"
+            class="name inline-edit"
             aria-label="Team name"
             [value]="team.name"
             (change)="rename(nameInput)"
             (keydown.enter)="nameInput.blur()"
           />
           <div class="settings">
-            <span class="mode">{{ mode().label }}</span>
+            <span class="mode"><app-icon [name]="team.mode === 'competitive' ? 'trophy' : 'map'" />{{ mode().label }}</span>
             @if (team.mode === 'competitive') {
               <label class="setting">
                 <span>Format</span>
@@ -47,15 +47,11 @@
                 <span>Show advanced</span>
               </label>
             }
-            <a class="button-link" [routerLink]="['/team', team.id, 'analysis']">Analysis</a>
-            <a class="button-link" [routerLink]="['/team', team.id, 'calc']">Damage calc</a>
-            @if (team.mode === 'competitive') {
-              <a class="button-link" [routerLink]="['/team', team.id, 'threats']">Threats</a>
-            }
-            <a class="button-link" [routerLink]="['/team', team.id, 'sheet']">Team sheet</a>
-            <button type="button" class="quiet" (click)="saveFile()">Save as file</button>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="quiet" (click)="saveFile()"><app-icon name="download" />Save as file</button>
             <button type="button" class="quiet export-toggle" [attr.aria-expanded]="showExport()" (click)="toggleExport()">
-              {{ showExport() ? 'Hide Showdown text' : 'Showdown text' }}
+              <app-icon name="code" />{{ showExport() ? 'Hide Showdown text' : 'Showdown text' }}
             </button>
           </div>
         </header>
@@ -105,8 +101,6 @@
           </section>
         }
 
-        <div class="layout" [class.with-helper]="helperState() || runHelper()">
-        <div class="roster">
         <div class="team-actions" aria-live="polite">
           @if (confirmAction(); as action) {
             <span>{{ action === 'random' ? 'Replace the whole team with a random one?' : action === 'build' ? 'Replace every member\'s set?' : 'Remove every Pokémon from this team?' }}</span>
@@ -117,35 +111,56 @@
           } @else if (busy(); as action) {
             <span class="muted">{{ action === 'random' ? 'Picking a random team…' : 'Building sets…' }}</span>
           } @else {
-            <button type="button" class="quiet" (click)="teamAction('random')" [disabled]="!pokemon().length">Random team</button>
-            <button type="button" class="quiet" (click)="teamAction('build')" [disabled]="!pokemon().length || !team.members.length">Auto-build everyone</button>
-            <button type="button" class="quiet" (click)="teamAction('clear')" [disabled]="!team.members.length">Clear</button>
+            <button type="button" class="quiet" (click)="teamAction('random')" [disabled]="!pokemon().length"><app-icon name="dice" />Random team</button>
+            <button type="button" class="quiet" (click)="teamAction('build')" [disabled]="!pokemon().length || !team.members.length"><app-icon name="sparkles" />Auto-build everyone</button>
+            <button type="button" class="quiet" (click)="teamAction('clear')" [disabled]="!team.members.length"><app-icon name="x" />Clear</button>
           }
         </div>
 
-        <ol class="cards" [attr.data-mode]="team.mode" aria-label="Team members">
+        </section>
+
+        <div class="layout rise" [attr.data-mode]="team.mode">
+        <section class="panel party" aria-labelledby="party-title">
+          <header class="panel-head">
+            <span class="icon-badge"><app-icon name="users" /></span>
+            <div>
+              <p class="eyebrow">Your party</p>
+              <h2 id="party-title">Team members</h2>
+            </div>
+            <!-- six tubes like the rack on My teams, filled per member -->
+            <span class="gauge" role="img" [attr.aria-label]="memberCount() + ' of 6 members'">
+              @for (s of slots; track s) {
+                <span class="pip" [class.full]="s < memberCount()"></span>
+              }
+              <span class="gauge-count" aria-hidden="true">{{ memberCount() }}/6</span>
+            </span>
+          </header>
+        <ol class="cards" aria-label="Team members">
           @for (card of cards(); track card.slot) {
             @if (card.member; as member) {
+              @let name = member.nickname || member.species;
               <li class="card">
-                <div class="card-top">
-                  <app-sprite [index]="card.entry?.sprite ?? null" [label]="member.species" [size]="80" />
-                  <div class="identity">
-                    <h2 class="species">
-                      <a [routerLink]="['/team', team.id, 'member', card.slot]">{{ member.nickname || member.species }}</a>
-                    </h2>
-                    @if (member.nickname) {
-                      <span class="muted small">{{ member.species }}</span>
+                <!-- the specimen: sprite standing in a mode-colored liquid, slot number behind it -->
+                <div class="specimen">
+                  <span class="slot-number" aria-hidden="true">0{{ card.slot + 1 }}</span>
+                  <app-sprite [index]="card.entry?.sprite ?? null" [label]="member.species" [size]="112" />
+                </div>
+                <div class="identity">
+                  <h3 class="species">
+                    <a [routerLink]="['/team', team.id, 'member', card.slot]">{{ name }}</a>
+                  </h3>
+                  @if (member.nickname) {
+                    <span class="muted small">{{ member.species }}</span>
+                  }
+                  <span class="types">
+                    @for (t of card.entry?.types ?? []; track t) {
+                      <app-type-chip [type]="t" />
                     }
-                    <span class="types">
-                      @for (t of card.entry?.types ?? []; track t) {
-                        <app-type-chip [type]="t" />
-                      }
-                    </span>
-                    <span class="small">Level {{ member.level }}</span>
-                    @if (problemCount(card.slot); as count) {
-                      <span class="problem-count">{{ count }} {{ count === 1 ? 'problem' : 'problems' }}</span>
-                    }
-                  </div>
+                    <span class="small muted level">Lv {{ member.level }}</span>
+                  </span>
+                  @if (problemCount(card.slot); as count) {
+                    <span class="problem-count">{{ count }} {{ count === 1 ? 'problem' : 'problems' }}</span>
+                  }
                 </div>
 
                 <dl class="facts">
@@ -167,30 +182,93 @@
                   }
                 </ul>
 
-                <div class="card-actions">
-                  @if (confirmRemoveSlot() === card.slot) {
-                    <span>Remove {{ member.nickname || member.species }}?</span>
+                @if (confirmRemoveSlot() === card.slot) {
+                  <div class="card-actions" role="group" [attr.aria-label]="'Remove ' + name">
+                    <span>Remove {{ name }}?</span>
                     <button type="button" class="danger" (click)="remove(card.slot)">Remove</button>
                     <button type="button" class="quiet" (click)="confirmRemoveSlot.set(null)">Keep</button>
-                  } @else {
-                    <a class="button-link" [routerLink]="['/team', team.id, 'member', card.slot]">Edit</a>
-                    <button type="button" class="quiet" (click)="pickerSlot.set(card.slot)" [disabled]="!pokemon().length">Change</button>
-                    <button type="button" class="quiet" (click)="confirmRemoveSlot.set(card.slot)">Remove</button>
-                  }
-                </div>
+                  </div>
+                } @else {
+                  <div class="tools" role="group" [attr.aria-label]="name">
+                    <a [routerLink]="['/team', team.id, 'member', card.slot]"><app-icon name="pencil" />Edit</a>
+                    <button type="button" (click)="pickerSlot.set(card.slot)" [disabled]="!pokemon().length"><app-icon name="swap" />Change</button>
+                    <button type="button" class="remove" (click)="confirmRemoveSlot.set(card.slot)" [attr.aria-label]="'Remove ' + name" title="Remove"><app-icon name="trash" /></button>
+                  </div>
+                }
               </li>
             } @else {
               <li class="card empty-slot">
-                <button type="button" class="add" (click)="pickerSlot.set(card.slot)" [disabled]="!pokemon().length">Add Pokémon</button>
+                <span class="slot-number" aria-hidden="true">0{{ card.slot + 1 }}</span>
+                <button type="button" class="add" (click)="pickerSlot.set(card.slot)" [disabled]="!pokemon().length"><app-icon name="plus" />Add Pokémon</button>
               </li>
             }
           }
         </ol>
-        </div>
+        </section>
+
+        <div class="side">
+        <section class="panel issues" aria-labelledby="issues-title" aria-live="polite">
+          <header class="panel-head">
+            <span class="icon-badge"><app-icon name="target" /></span>
+            <div>
+              <p class="eyebrow">Types and abilities</p>
+              <h2 id="issues-title">Weak spots</h2>
+            </div>
+            @if (issues(); as found) {
+              @if (found.checked >= 2) {
+                <span class="pill"><strong>{{ found.total }}</strong>found</span>
+              }
+            }
+          </header>
+          @if (chartFailed()) {
+            <p class="muted small">The type chart couldn't be loaded, so the team can't be checked.</p>
+          } @else if (issues(); as found) {
+            @if (found.checked < 2) {
+              <p class="muted small">Add at least two Pokémon to check them for shared weaknesses.</p>
+            } @else if (!found.total) {
+              <p class="muted small">No shared weaknesses, and the members' own types hit every type super-effectively.</p>
+            } @else {
+              <ul class="issue-list">
+                @for (issue of found.shown; track issue.title) {
+                  <li class="issue" [attr.data-severity]="issue.severity">
+                    <span class="issue-icon"><app-icon [name]="issue.severity === 'warning' ? 'alert' : 'bulb'" /></span>
+                    <div>
+                      <p class="issue-title"><span class="visually-hidden">{{ issue.severity === 'warning' ? 'Warning' : 'Improvement' }}: </span>{{ issue.title }}</p>
+                      <p class="small muted">{{ issue.detail }}</p>
+                      <div class="evidence">
+                        @for (t of issue.types; track t) {
+                          <app-type-chip [type]="t" />
+                        }
+                        @if (issue.members.length) {
+                          <span class="evidence-arrow" aria-hidden="true">→</span>
+                          @for (m of issue.members; track $index) {
+                            <app-sprite [index]="spriteByName().get(m) ?? null" [label]="m" [size]="32" [attr.title]="m" />
+                          }
+                        }
+                      </div>
+                    </div>
+                  </li>
+                }
+              </ul>
+              @if (found.total > found.shown.length) {
+                <p class="muted small">{{ found.total - found.shown.length }} more on the <a [routerLink]="['/team', team.id, 'analysis']">Analysis</a> screen.</p>
+              }
+              <p class="muted small">Types and abilities only. Moves, items and the battle can change real matchups.</p>
+            }
+          } @else {
+            <p class="muted small">Checking types…</p>
+          }
+        </section>
 
         @if (helperState(); as helper) {
           <aside class="helper" aria-labelledby="helper-title" aria-live="polite">
-            <h2 id="helper-title">Teammate suggestions</h2>
+            <header class="panel-head">
+              <span class="icon-badge"><app-icon name="sparkles" /></span>
+              <div>
+                <p class="eyebrow">Usage stats</p>
+                <h2 id="helper-title">Teammate suggestions</h2>
+              </div>
+            </header>
             @switch (helper.kind) {
               @case ('loading') {
                 <p class="muted small">Scoring the format's Pokémon…</p>
@@ -248,7 +326,13 @@
 
         @if (runHelper(); as rh) {
           <aside class="helper gyms" aria-labelledby="gyms-title" aria-live="polite">
-            <h2 id="gyms-title">Gyms in {{ game()?.name }}</h2>
+            <header class="panel-head">
+              <span class="icon-badge"><app-icon name="map" /></span>
+              <div>
+                <p class="eyebrow">Normal run</p>
+                <h2 id="gyms-title">Gyms in {{ game()?.name }}</h2>
+              </div>
+            </header>
             @switch (rh.kind) {
               @case ('loading') {
                 <p class="muted small">Checking your team against {{ game()?.name }}'s gyms…</p>
@@ -354,6 +438,7 @@
             }
           </aside>
         }
+        </div>
         </div>
 
         @if (pickerSlot() !== null) {

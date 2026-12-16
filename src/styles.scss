@@ -1,21 +1,56 @@
+@use 'theme';
+
 // design tokens. mode colors come from the app icon: great ball blue, reagent teal, poke ball red
+// see docs/Skims PokeLab Theme Plan.md for the reasoning and contrast checks
 :root {
-  --specimen: #eef3f1; // page background
-  --glass: #ffffff; // panels
-  --ink: #17282b;
-  --ink-muted: #56696c;
-  --line: #cbdad7;
-  --reagent: #17a097; // focus and highlights
+  @include theme.light-tokens;
 
-  --mode-competitive: #2f6bd8;
-  --mode-normal: #17a097;
-  --mode-nuzlocke: #e3350d;
-  --danger: #c12d0b;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --radius-control: 10px;
+  --radius-panel: 18px;
+  --radius-dialog: 20px;
+  --control-h: 2.5rem;
+  --bar-h: 3.25rem; // app bar height, sticky things sit under it
 
-  --font-label: 'Bahnschrift', 'DIN Alternate', 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
-  --font-body: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 0.8rem;
+  --text-s: 0.875rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.563rem;
+  --text-2xl: 1.953rem;
 
-  color-scheme: light;
+  // rubik is bundled (@fontsource/rubik in angular.json) so the app looks the same offline
+  --font-label: 'Rubik', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Rubik', 'Segoe UI', system-ui, sans-serif;
+
+  // the header band behind each screen, in the open team's mode color. deep enough for white text (5:1 or more)
+  --band-home: #d3262e;
+  --band-competitive: #2a62c9;
+  --band-normal: #0e766e;
+  --band-nuzlocke: #c42a1a;
+  --gold: #ffcb05; // highlights, focus on the band, and the main action there (with dark text)
+  --gold-ink: #1b1b22;
+  --band-chip: #fff; // white pills and tiles on a band
+  --lift: 0 6px 18px rgb(0 0 0 / 8%); // cards that sit on the page
+  --cap-shade: inset 0 -4px 0 rgb(0 0 0 / 15%); // the darker lip on a vial cap
+  --sprite-drop: drop-shadow(0 4px 3px rgb(0 0 0 / 18%)); // a sprite standing on something
+
+  accent-color: var(--reagent);
+}
+
+:root[data-theme='dark'] {
+  @include theme.dark-tokens;
+}
+
+// "match windows": no data-theme set
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include theme.dark-tokens;
+  }
 }
 
 *,
@@ -31,6 +66,7 @@ body {
 }
 
 body {
+  overflow-x: clip; // the bands reach the window edges
   background: var(--specimen);
   color: var(--ink);
   font: 15px/1.5 var(--font-body);
@@ -44,29 +80,76 @@ legend {
   font-family: var(--font-label);
 }
 
+h1,
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--reagent);
+}
+
+// numbers line up in columns like an instrument readout
+table,
+output,
+input[type='number'] {
+  font-variant-numeric: tabular-nums;
+}
+
 button,
 input,
-select {
+select,
+textarea {
   font-size: inherit;
   color: inherit;
 }
 
 input,
-select {
+select,
+textarea {
   font-family: var(--font-body);
-  background: var(--glass);
+  background: var(--sunken);
   border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 0.35rem 0.55rem;
+  min-height: var(--control-h);
+  border-radius: var(--radius-control);
+  padding: 0.35rem 0.7rem;
+  transition: border-color 120ms;
+
+  &:hover:not(:disabled) {
+    border-color: var(--ink-muted);
+  }
+
+  &:focus {
+    border-color: var(--reagent);
+  }
+}
+
+// checkboxes, radios and sliders keep their native look
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  min-height: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+textarea {
+  min-height: 0;
 }
 
 button {
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   padding: 0.35rem 0.8rem;
   border: 1px solid transparent;
   font-weight: 500;
   letter-spacing: 0.01em;
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    color 120ms;
 
   &:disabled {
     cursor: default;
@@ -74,42 +157,284 @@ button {
   }
 }
 
-.primary {
-  background: var(--ink);
-  color: var(--glass);
+.primary,
+.quiet,
+.danger,
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2); // room for an app-icon before the label
+  white-space: nowrap;
+  min-height: var(--control-h);
+  padding-inline: var(--space-4);
 }
 
-.quiet {
-  background: transparent;
-  color: var(--ink-muted);
+// the one main action on a screen
+.primary {
+  background: var(--primary-fill);
+  color: var(--on-accent);
 
   &:hover:not(:disabled) {
-    color: var(--ink);
-    border-color: var(--line);
+    background: color-mix(in srgb, var(--primary-fill) 85%, var(--glass));
   }
 }
 
-// a link styled like the quiet buttons beside it
-.button-link {
-  padding: 0.35rem 0.8rem;
-  border: 1px solid transparent;
-  border-radius: 4px;
+// an action on this screen: a soft filled pill
+.quiet {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   color: var(--ink);
-  font: 600 0.875rem var(--font-label);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+}
+
+// a link to another screen: outlined, so navigation looks different from actions
+.button-link {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--glass);
+  color: var(--ink);
+  font: 500 var(--text-s) var(--font-label);
   text-decoration: none;
+  transition: border-color 120ms;
 
   &:hover {
-    border-color: var(--line);
+    border-color: var(--ink-muted);
   }
 }
 
 .danger {
   background: var(--danger);
+  color: var(--on-accent);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 85%, var(--glass));
+  }
+}
+
+// each team mode's colors; anything inside [data-mode] can use --mode and --band
+[data-mode='competitive'] {
+  --mode: var(--mode-competitive);
+  --band: var(--band-competitive);
+}
+[data-mode='normal'] {
+  --mode: var(--mode-normal);
+  --band: var(--band-normal);
+}
+[data-mode='nuzlocke'] {
+  --mode: var(--mode-nuzlocke);
+  --band: var(--band-nuzlocke);
+}
+
+// the colored header band across the top of a screen, full window width, with a landscape drawn over it.
+// put it first inside a centered .page; content after it can overlap its bottom with .rise
+// pages sit centered under the app bar; each page's own styles set its width and padding
+.page {
+  margin-inline: auto;
+}
+
+.band {
+  position: relative;
+  overflow: hidden;
+  margin: calc(-1 * var(--space-5)) calc(50% - 50vw) var(--space-5); // cancels the page's top padding
+  padding: var(--space-5) calc(50vw - 50%) calc(var(--space-6) + var(--space-5));
+  // a lab bench: glassware (with its own graph paper) sized to the band's height so it's never cropped,
+  // and a bench top along the bottom. all see-through white and black, so the mode color tints them
+  --bench: 1.25rem;
+  --floor: 0px; // how high the bench sits; raised when cards overlap the band's bottom
+  --bench-top: calc(var(--floor) + var(--bench));
+  --bench-shade: rgb(0 0 0 / 12%);
+  --bench-edge: rgb(255 255 255 / 10%);
+  background:
+    url('/band-scene.svg') right 6% bottom var(--bench-top) / auto calc(100% - var(--bench-top) - var(--space-3)) no-repeat,
+    linear-gradient(
+      to top,
+      transparent var(--floor),
+      var(--bench-shade) var(--floor) var(--bench-top),
+      var(--bench-edge) var(--bench-top) calc(var(--bench-top) + 2px),
+      transparent 0
+    ),
+    var(--band, var(--band-home));
+  color: #fff;
+
+  // tokens for things sitting on the color
+  --ink: #fff;
+  --ink-muted: rgb(255 255 255 / 80%);
+  --line: rgb(255 255 255 / 35%);
+  --glass: rgb(255 255 255 / 14%);
+  --sunken: rgb(255 255 255 / 14%);
+  --reagent: var(--gold);
+  --primary-fill: var(--gold);
+  --on-accent: var(--gold-ink);
+  accent-color: var(--gold);
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  // fields on the band are solid white, like cards. .inline-edit fields (a name edited in place) stay see-through
+  input:not([type='checkbox'], [type='radio'], [type='range'], .inline-edit),
+  select,
+  textarea {
+    background: #fff;
+    border-color: transparent;
+    color: var(--gold-ink);
+    color-scheme: light;
+  }
+
+  // small see-through controls blur the scene behind them, like frosted glass.
+  // wide bars (legality) stay clear, or the glassware behind them smears
+  .quiet,
+  .button-link {
+    backdrop-filter: blur(6px);
+  }
+
+  .quiet {
+    background: rgb(255 255 255 / 16%);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: rgb(255 255 255 / 26%);
+    }
+  }
+
+  .button-link {
+    border-color: transparent;
+    background: rgb(255 255 255 / 16%);
+  }
+
+  .danger {
+    background: #fff;
+    color: var(--band, var(--band-home));
+  }
+
+  a:not([class]) {
+    color: #fff;
+  }
+}
+
+// a title-only band with nothing rising into it
+.band.slim {
+  padding-bottom: var(--space-5);
+
+  h1 {
+    margin: 0;
+    font-size: 2.25rem;
+    line-height: 1.1;
+  }
+
+  p {
+    margin: var(--space-1) 0 0;
+  }
+}
+
+// the overlapping cards act as the bench: the glassware stands on them and the bench line is left out
+.band:has(+ .rise) {
+  --floor: calc(var(--space-6) + var(--space-5));
+  --bench: 0px;
+  --bench-shade: transparent;
+  --bench-edge: transparent;
+}
+
+// pulls the next block up over the band's bottom edge
+.rise {
+  position: relative;
+  margin-top: calc(-1 * var(--space-6) - var(--space-5));
+}
+
+// clickable cards get a gold outline on hover, like a selected card
+.hover-gold {
+  transition: outline-color 120ms;
+  outline: 3px solid transparent;
+  outline-offset: 0;
+
+  &:hover {
+    outline-color: var(--gold);
+  }
+}
+
+// ---------- panel parts ----------
+
+// a panel's header, like a specimen label: a solid icon tile, the title, a plain subtitle under it,
+// and a dashed rule below. markup order is subtitle then title, column-reverse shows the title first
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px dashed var(--line);
+
+  > div {
+    display: flex;
+    flex-direction: column-reverse;
+    min-width: 0;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--text-l);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  > :last-child:not(div) {
+    margin-left: auto;
+  }
+}
+
+.eyebrow {
+  margin: 1px 0 0;
+  color: var(--ink-muted);
+  font: 500 var(--text-xs)/1.3 var(--font-label);
+}
+
+// a vial cap: solid mode color with the icon cut out of it
+.icon-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.5rem;
+  border-radius: var(--radius-control) var(--radius-control) 4px 4px;
+  background: var(--mode, var(--reagent));
+  box-shadow: var(--cap-shade);
   color: var(--glass);
+  font-size: 1.15rem;
+}
+
+// a lab readout: big number over a small label, with a mode-colored edge
+.pill {
+  display: inline-grid;
+  justify-items: end;
+  padding: 0 0 0 var(--space-3);
+  border-left: 3px solid var(--mode, var(--reagent));
+  color: var(--ink-muted);
+  font: 500 var(--text-xs)/1.2 var(--font-label);
+  white-space: nowrap;
+
+  strong {
+    color: var(--ink);
+    font: 800 1.6rem/1 var(--font-label);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// read by screen readers, not shown
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 :focus-visible {
-  outline: 2px solid var(--reagent);
+  outline: 3px solid var(--reagent);
   outline-offset: 2px;
 }
 
@@ -120,8 +445,14 @@ button {
   }
 }
 
-// printing (the team sheet) uses plain white paper
+// printing (the team sheet) always uses the light tokens on plain white paper
 @media print {
+  :root,
+  :root[data-theme='dark'],
+  :root:not([data-theme='light']) {
+    @include theme.light-tokens;
+  }
+
   body {
     background: #fff;
   }

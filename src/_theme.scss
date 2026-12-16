@@ -1,0 +1,62 @@
+// color tokens for both themes. styles.scss applies them to the page; the team sheet reapplies the light set
+// on its paper so it stays white in dark mode
+
+@mixin light-tokens {
+  --specimen: #eef3f1; // page background, the bench
+  --glass: #ffffff; // panels
+  --sunken: #f4f7f6; // inputs, bar tracks
+  --raised: #ffffff; // dialogs
+  --ink: #17282b;
+  --ink-muted: #56696c;
+  --line: #c3d4d1;
+  --reagent: #12877f; // focus and highlights
+
+  --mode-competitive: #2f6bd8;
+  --mode-normal: #17a097;
+  --mode-nuzlocke: #e3350d;
+  --danger: #c12d0b;
+  --warn: #9a6406;
+
+  --on-accent: #ffffff; // text on filled buttons
+  --primary-fill: var(--ink);
+  --good-bg: #d3eeeb;
+  --good-ink: #0f6f68;
+  --bad-bg: #f7d8d0;
+  --bad-ink: #8a2408;
+  --chip-ink: #17282b; // light type chips keep dark text in both themes
+  --scrim: rgb(23 40 43 / 45%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 80%); // top edge of a glass slide
+  --float: 0 10px 30px rgb(23 40 43 / 16%); // only for layers above the page
+
+  color-scheme: light;
+}
+
+// the bench at night: neutral graphite, teal stays the accent
+@mixin dark-tokens {
+  --specimen: #17191a;
+  --glass: #202324;
+  --sunken: #121415;
+  --raised: #2a2e30;
+  --ink: #e6e8e9;
+  --ink-muted: #9ca3a6;
+  --line: #363b3d;
+  --reagent: #3cc9bc;
+
+  --mode-competitive: #6f9ff3;
+  --mode-normal: #3cc9bc;
+  --mode-nuzlocke: #ff6e4d;
+  --danger: #ff7a5c;
+  --warn: #e7ad45;
+
+  --on-accent: #121415;
+  --primary-fill: var(--reagent);
+  --good-bg: #1c3a37;
+  --good-ink: #86e3d9;
+  --bad-bg: #47231a;
+  --bad-ink: #ffb19c;
+  --scrim: rgb(0 0 0 / 60%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 5%);
+  --float: 0 10px 30px rgb(0 0 0 / 50%);
+
+  color-scheme: dark;
+}

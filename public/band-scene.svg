@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="620 30 880 296">
+  <!-- glassware on the bench, drawn in see-through white only so the band's mode color tints it.
+       the bench top is a css layer in styles.scss, so it spans any band width -->
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.5"/>
+    </pattern>
+    <!-- the graph paper fades out towards the edges, so it only sits behind the glassware -->
+    <radialGradient id="fade" cx="0.55" cy="0.6" r="0.6">
+      <stop offset="0.4" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <!-- the grid shows through the fade, minus the glassware outlines, so the glassware sits in front of it.
+         plain shapes rather than an svg filter: filters render at low resolution and go grainy when scaled up -->
+    <mask id="grid-mask">
+      <rect x="620" y="30" width="880" height="296" fill="url(#fade)"/>
+      <g fill="#000">
+        <path d="M958 176 h40 v48 l46 82 a10 10 0 0 1 -9 15 h-114 a10 10 0 0 1 -9 -15 l46 -82 Z"/>
+        <rect x="952" y="168" width="52" height="10" rx="3"/>
+        <rect x="1404" y="196" width="28" height="56" rx="3"/>
+        <circle cx="1418" cy="282" r="44"/>
+        <path d="M1120 236 h92 l-6 6 v76 a6 6 0 0 1 -6 6 h-68 a6 6 0 0 1 -6 -6 v-76 Z"/>
+        <rect x="640" y="300" width="230" height="10" rx="3"/>
+        <rect x="640" y="260" width="230" height="8" rx="3"/>
+        <rect x="656" y="200" width="22" height="100" rx="11"/>
+        <rect x="692" y="210" width="22" height="90" rx="11"/>
+        <rect x="728" y="200" width="22" height="100" rx="11"/>
+        <rect x="764" y="215" width="22" height="85" rx="11"/>
+        <rect x="800" y="200" width="22" height="100" rx="11"/>
+        <rect x="836" y="205" width="22" height="95" rx="11"/>
+        <circle cx="1348" cy="52" r="9"/>
+        <circle cx="1214" cy="162" r="9"/>
+        <circle cx="1282" cy="162" r="9"/>
+      </g>
+      <g fill="none" stroke="#000" stroke-width="3">
+        <path d="M1180 70 l34 -20 l34 20 v40 l-34 20 l-34 -20 Z"/>
+        <path d="M1248 70 l34 -20 l34 20 v40 l-34 20 l-34 -20"/>
+        <path d="M1316 70 l28 -16 M1214 130 v28 M1282 130 v28"/>
+        <circle cx="975" cy="150" r="7"/>
+        <circle cx="992" cy="112" r="5"/>
+        <circle cx="968" cy="82" r="4"/>
+        <circle cx="1418" cy="168" r="6"/>
+        <circle cx="1432" cy="132" r="4"/>
+        <circle cx="738" cy="190" r="5"/>
+        <circle cx="752" cy="160" r="3"/>
+      </g>
+    </mask>
+    <g id="ware">
+      <!-- a molecule floating top right -->
+      <g fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3">
+        <path d="M1180 70 l34 -20 l34 20 v40 l-34 20 l-34 -20 Z"/>
+        <path d="M1248 70 l34 -20 l34 20 v40 l-34 20 l-34 -20"/>
+        <path d="M1316 70 l28 -16 M1214 130 v28 M1282 130 v28"/>
+      </g>
+      <g fill="#fff" fill-opacity=".18">
+        <circle cx="1348" cy="52" r="9"/>
+        <circle cx="1214" cy="162" r="9"/>
+        <circle cx="1282" cy="162" r="9"/>
+      </g>
+
+      <!-- bubbles rising from the glassware -->
+      <g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2">
+        <circle cx="975" cy="150" r="7"/>
+        <circle cx="992" cy="112" r="5"/>
+        <circle cx="968" cy="82" r="4"/>
+        <circle cx="1418" cy="168" r="6"/>
+        <circle cx="1432" cy="132" r="4"/>
+        <circle cx="738" cy="190" r="5"/>
+        <circle cx="752" cy="160" r="3"/>
+      </g>
+
+      <!-- glassware: liquid is a stronger white, glass a faint one -->
+      <g fill="#fff">
+        <!-- erlenmeyer flask -->
+        <path fill-opacity=".1" d="M958 176 h40 v48 l46 82 a10 10 0 0 1 -9 15 h-114 a10 10 0 0 1 -9 -15 l46 -82 Z"/>
+        <path fill-opacity=".14" d="M935 270 h86 l18 32 a10 10 0 0 1 -9 15 h-104 a10 10 0 0 1 -9 -15 Z"/>
+        <rect fill-opacity=".16" x="952" y="168" width="52" height="10" rx="3"/>
+        <!-- round flask -->
+        <rect fill-opacity=".1" x="1404" y="196" width="28" height="56" rx="3"/>
+        <circle fill-opacity=".1" cx="1418" cy="282" r="44"/>
+        <path fill-opacity=".14" d="M1376 290 a44 44 0 0 0 84 0 Z"/>
+        <!-- beaker -->
+        <path fill-opacity=".1" d="M1120 236 h92 l-6 6 v76 a6 6 0 0 1 -6 6 h-68 a6 6 0 0 1 -6 -6 v-76 Z"/>
+        <path fill-opacity=".14" d="M1126 280 h80 v38 a6 6 0 0 1 -6 6 h-68 a6 6 0 0 1 -6 -6 Z"/>
+        <!-- test tube rack, six tubes like a team -->
+        <rect fill-opacity=".14" x="640" y="300" width="230" height="10" rx="3"/>
+        <rect fill-opacity=".14" x="640" y="260" width="230" height="8" rx="3"/>
+        <g fill-opacity=".1">
+          <rect x="656" y="200" width="22" height="100" rx="11"/>
+          <rect x="692" y="210" width="22" height="90" rx="11"/>
+          <rect x="728" y="200" width="22" height="100" rx="11"/>
+          <rect x="764" y="215" width="22" height="85" rx="11"/>
+          <rect x="800" y="200" width="22" height="100" rx="11"/>
+          <rect x="836" y="205" width="22" height="95" rx="11"/>
+        </g>
+        <g fill-opacity=".16">
+          <rect x="656" y="250" width="22" height="50" rx="11"/>
+          <rect x="692" y="262" width="22" height="38" rx="11"/>
+          <rect x="728" y="240" width="22" height="60" rx="11"/>
+          <rect x="764" y="270" width="22" height="30" rx="11"/>
+          <rect x="800" y="255" width="22" height="45" rx="11"/>
+          <rect x="836" y="246" width="22" height="54" rx="11"/>
+        </g>
+      </g>
+    </g>
+  </defs>
+
+  <!-- the graph paper behind, then the glassware in front of it -->
+  <rect x="620" y="30" width="880" height="296" fill="url(#grid)" mask="url(#grid-mask)"/>
+  <use href="#ware"/>
+</svg>

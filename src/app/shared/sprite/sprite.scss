@@ -3,7 +3,12 @@
   flex: none;
   background-image: url('/assets/data/sprites.png');
   background-repeat: no-repeat;
-  image-rendering: pixelated; // keep pixel art sharp when scaled
+  image-rendering: pixelated; // keep pixel art sharp when scaled up
+}
+
+// pixelated drops whole rows of pixels when shrinking, so smaller sprites scale smoothly instead
+:host(.smooth) {
+  image-rendering: auto;
 }
 
 :host(.missing) {

@@ -19,7 +19,7 @@
 :host([data-type='steel']),
 :host([data-type='fairy']),
 :host([data-type='ground']) {
-  color: var(--ink);
+  color: var(--chip-ink);
 }
 
 :host([data-type='normal']) { --type: #c2c3b8; }

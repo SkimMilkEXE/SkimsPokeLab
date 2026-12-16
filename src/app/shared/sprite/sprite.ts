@@ -13,6 +13,7 @@ const { size: CELL, columns: COLUMNS } = meta.sprites;
     role: 'img',
     '[attr.aria-label]': 'label()',
     '[class.missing]': 'index() === null',
+    '[class.smooth]': 'size() < cell',
     '[style.width.px]': 'size()',
     '[style.height.px]': 'size()',
     '[style.background-size.px]': 'size() * columns',
@@ -25,6 +26,7 @@ export class Sprite {
   readonly size = input(CELL);
 
   protected readonly columns = COLUMNS;
+  protected readonly cell = CELL;
 
   protected readonly position = computed(() => {
     const i = this.index();

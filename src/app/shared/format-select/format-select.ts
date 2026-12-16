@@ -5,6 +5,7 @@ import { FormatOption, ShowdownService } from '../../services/showdown.service';
 // an id showdown doesn't know (a typo or a retired format) stays selectable so it isn't lost
 @Component({
   selector: 'app-format-select',
+  styles: ':host { display: inline-block; } select { width: 100%; }', // the page sets the width
   template: `
     <select #select [disabled]="!formats()" (change)="value.set(select.value)">
       @if (!formats()) {

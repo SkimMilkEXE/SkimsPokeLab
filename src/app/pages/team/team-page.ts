@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { exportBackup, teamFileName } from '../../core/backup';
-import { Boss, BossFile } from '../../core/bosses';
+import { Boss } from '../../core/bosses';
 import { DexList, DexPokemon, inGame } from '../../core/dex';
 import { problemsByMember } from '../../core/legality';
 import { changeSpecies, formatEvs, newMember, removeMember, setMember } from '../../core/members';
@@ -14,6 +14,7 @@ import { GameVersion, MODES, playthroughGames, teamGeneration } from '../../core
 import { TeamRepository } from '../../data/team-repository';
 import { AutoBuildService } from '../../services/auto-build.service';
 import { HelperService } from '../../services/helper.service';
+import { RunHelper, RunService } from '../../services/run.service';
 import { StatsUpdateService } from '../../services/stats-update.service';
 import { FileService } from '../../services/file.service';
 import { GameDataService } from '../../services/game-data.service';
@@ -54,6 +55,7 @@ export class TeamPage implements OnInit {
   private readonly showdown = inject(ShowdownService);
   private readonly builder = inject(AutoBuildService);
   private readonly helper = inject(HelperService);
+  private readonly run = inject(RunService);
   private readonly statsUpdates = inject(StatsUpdateService);
   private readonly teamId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
@@ -112,10 +114,10 @@ export class TeamPage implements OnInit {
 
   protected readonly game = computed(() => this.games().find((g) => g.key === this.team()?.game) ?? null);
 
-  // a normal run's gyms, elite four and champion; 'none' when that game isn't curated yet
-  protected readonly bosses = signal<BossFile | 'none' | null>(null);
-  private readonly bossGroup = computed(() => (this.team()?.mode === 'normal' ? (this.game()?.versionGroup ?? null) : null));
-  private bossesRun = 0;
+  // a normal run's gym list with coverage, catch suggestions and balance check; 'none' when the game has no gym list yet
+  protected readonly runHelper = signal<{ kind: 'loading' | 'none' | 'failed' } | { kind: 'ready'; helper: RunHelper } | null>(null);
+  private runHelperRun = 0;
+  private readonly spriteById = computed(() => new Map(this.pokemon().map((p) => [p.id, p.sprite])));
 
   // a normal run only picks from its game's pokedex; competitive legality comes with the format list later
   protected readonly allowed = computed(() => {
@@ -140,15 +142,35 @@ export class TeamPage implements OnInit {
       untracked(() => this.suggest(team, byId));
     });
     effect(() => {
-      const group = this.bossGroup();
-      untracked(() => this.loadBosses(group));
+      const team = this.team();
+      const game = this.game();
+      const cards = this.cards(); // members with their dex entries, once the pokedex has loaded
+      const loaded = this.pokemon().length > 0;
+      untracked(() => this.loadRunHelper(team?.mode === 'normal' && loaded ? game : null, cards));
     });
   }
 
-  private async loadBosses(group: string | null): Promise<void> {
-    const run = ++this.bossesRun;
-    const file = group ? await this.gameData.getBosses(group) : null;
-    if (run === this.bossesRun) this.bosses.set(group ? (file ?? 'none') : null);
+  private async loadRunHelper(game: GameVersion | null, cards: { member: TeamMember | null; entry: DexPokemon | null }[]): Promise<void> {
+    const run = ++this.runHelperRun;
+    if (!game) {
+      this.runHelper.set(null);
+      return;
+    }
+    if (!this.runHelper()) this.runHelper.set({ kind: 'loading' });
+    let result: NonNullable<ReturnType<typeof this.runHelper>>;
+    try {
+      const members = cards.flatMap((c) => (c.member ? [{ member: c.member, entry: c.entry }] : []));
+      const helper = await this.run.helper(game, members);
+      result = helper ? { kind: 'ready', helper } : { kind: 'none' };
+    } catch (err) {
+      console.error(err);
+      result = { kind: 'failed' };
+    }
+    if (run === this.runHelperRun) this.runHelper.set(result); // an older run finishing late is dropped
+  }
+
+  protected spriteFor(id: number): number | null {
+    return this.spriteById().get(id) ?? null;
   }
 
   protected bossLabel(boss: Boss): string {

@@ -1,4 +1,4 @@
-<main class="page" [class.wide]="helperState() || bosses()">
+<main class="page" [class.wide]="helperState() || runHelper()">
   <a class="back" routerLink="/">My teams</a>
 
   @switch (state()) {
@@ -105,7 +105,7 @@
           </section>
         }
 
-        <div class="layout" [class.with-helper]="helperState() || bosses()">
+        <div class="layout" [class.with-helper]="helperState() || runHelper()">
         <div class="roster">
         <div class="team-actions" aria-live="polite">
           @if (confirmAction(); as action) {
@@ -246,34 +246,111 @@
           </aside>
         }
 
-        @if (bosses(); as list) {
-          <aside class="helper gyms" aria-labelledby="gyms-title">
+        @if (runHelper(); as rh) {
+          <aside class="helper gyms" aria-labelledby="gyms-title" aria-live="polite">
             <h2 id="gyms-title">Gyms in {{ game()?.name }}</h2>
-            @if (list === 'none') {
-              <p class="muted small">There's no gym list for {{ game()?.name }} yet.</p>
-            } @else {
-              <ol class="boss-list">
-                @for (boss of list.bosses; track boss.id) {
-                  <li class="boss">
-                    <div class="boss-name">
-                      <strong>{{ boss.name }}</strong>
-                      <span class="muted small">{{ bossLabel(boss) }}</span>
-                    </div>
-                    <span class="types">
-                      @for (t of boss.types; track t) {
-                        <app-type-chip [type]="t" />
-                      } @empty {
-                        <span class="muted small">Mixed team</span>
-                      }
-                    </span>
-                    <span class="small level">Strongest Lv {{ boss.aceLevel }}</span>
-                  </li>
-                }
-              </ol>
-              @if (list.notes) {
-                <p class="muted small">{{ list.notes }}</p>
+            @switch (rh.kind) {
+              @case ('loading') {
+                <p class="muted small">Checking your team against {{ game()?.name }}'s gyms…</p>
               }
-              <p class="muted small">Source: {{ list.sources.join(', ') }}</p>
+              @case ('none') {
+                <p class="muted small">There's no gym list for {{ game()?.name }} yet.</p>
+              }
+              @case ('failed') {
+                <p class="muted small">The gym check couldn't be worked out because {{ game()?.name }}'s data or Showdown's data failed to load.</p>
+              }
+              @case ('ready') {
+                @let h = rh.helper;
+                @let hasTeam = team.members.length > 0;
+                @if (!hasTeam) {
+                  <p class="muted small">Add Pokémon to check them against each gym.</p>
+                }
+                @for (line of h.gaps; track line) {
+                  <p class="gap-line small">{{ line }}</p>
+                }
+
+                @if (hasTeam) {
+                  <h3>Catch suggestions</h3>
+                  @if (!h.gaps.length) {
+                    <p class="muted small">Your team has something strong against every gym's type.</p>
+                  } @else if (!h.catches.length) {
+                    <p class="muted small">No wild Pokémon in {{ game()?.name }} fills those gaps before the gyms that need it.</p>
+                  } @else {
+                    <ol class="suggestions">
+                      @for (s of h.catches; track s.pokemon.id) {
+                        <li class="suggestion">
+                          <div class="suggestion-top">
+                            <app-sprite [index]="spriteFor(s.pokemon.id)" [label]="s.pokemon.name" [size]="48" />
+                            <div class="suggestion-name">
+                              <strong>{{ s.pokemon.name }}</strong>
+                              <span class="types">
+                                @for (t of s.pokemon.types; track t) {
+                                  <app-type-chip [type]="t" />
+                                }
+                              </span>
+                            </div>
+                          </div>
+                          <ul class="why">
+                            @for (line of s.why; track $index) {
+                              <li>{{ line }}</li>
+                            }
+                          </ul>
+                        </li>
+                      }
+                    </ol>
+                    <p class="muted small">From {{ h.catchSource }}, by lowest wild level, so check the area is reachable by then.</p>
+                  }
+
+                  <h3>Balance check</h3>
+                  @if (h.balance.length) {
+                    <ul class="why balance">
+                      @for (line of h.balance; track line) {
+                        <li>{{ line }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="muted small">No shared weaknesses, one-sided attacks or missing HMs.</p>
+                  }
+                }
+
+                <h3>Gym by gym</h3>
+                <ol class="boss-list">
+                  @for (boss of h.bosses.bosses; track boss.id; let i = $index) {
+                    @let c = h.coverage[i];
+                    <li class="boss" [attr.data-status]="hasTeam ? c.status : null">
+                      <div class="boss-name">
+                        <strong>{{ boss.name }}</strong>
+                        <span class="muted small">{{ bossLabel(boss) }}</span>
+                      </div>
+                      <span class="types">
+                        @for (t of boss.types; track t) {
+                          <app-type-chip [type]="t" />
+                        } @empty {
+                          <span class="muted small">Mixed team</span>
+                        }
+                      </span>
+                      <span class="small level">Strongest Lv {{ boss.aceLevel }}</span>
+                      @if (hasTeam && c.status !== 'mixed') {
+                        <p class="coverage small">
+                          @if (c.strong.length) {
+                            <span>Strong against it: {{ c.strong.join(', ') }}</span>
+                          } @else {
+                            <span class="warn">Nothing on your team is strong against it</span>
+                          }
+                          @if (c.weak.length) {
+                            <span [class.warn]="c.status === 'risky'">Weak to it: {{ c.weak.join(', ') }}</span>
+                          }
+                        </p>
+                      }
+                    </li>
+                  }
+                </ol>
+                @if (h.bosses.notes) {
+                  <p class="muted small">{{ h.bosses.notes }}</p>
+                }
+                <p class="muted small">Source: {{ h.bosses.sources.join(', ') }}. Checked against each gym's type specialty.</p>
+
+              }
             }
           </aside>
         }

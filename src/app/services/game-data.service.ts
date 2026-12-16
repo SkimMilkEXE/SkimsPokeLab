@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { DexList, DexPokemon } from '../core/dex';
+import { Encounter, Evolution } from '../core/encounters';
 import { GameLearnsetFile } from '../core/learnsets';
 import { GameVersion } from '../core/team-list';
 
@@ -18,6 +19,25 @@ export class GameDataService {
 
   getDexes(): Promise<DexList[]> {
     return this.load<DexList[]>('dexes.json');
+  }
+
+  // encounter method key -> description ("walk" -> "Walking in tall grass or a cave")
+  getEncounterMethods(): Promise<Record<string, string>> {
+    return this.load<{ encounterMethods: Record<string, string> }>('games.json').then((data) => data.encounterMethods);
+  }
+
+  // encounter condition key -> description ("time-night" -> "At night")
+  getEncounterConditions(): Promise<Record<string, string>> {
+    return this.load<{ encounterConditions: Record<string, string> }>('games.json').then((data) => data.encounterConditions);
+  }
+
+  getEvolutions(): Promise<Evolution[]> {
+    return this.load<Evolution[]>('evolutions.json');
+  }
+
+  // one version's encounters; empty when pokeapi has none for it (scarlet/violet, legends games...)
+  getEncounters(version: string): Promise<Encounter[]> {
+    return this.load<Encounter[]>(`encounters/${version}.json`).catch(() => []);
   }
 
   // one game's learnsets (version group key, e.g. "emerald"); null when pokeapi has none for it

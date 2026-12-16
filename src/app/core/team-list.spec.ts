@@ -1,5 +1,5 @@
 import { makeMember, makeTeam } from '../data/test-teams';
-import { createTeam, duplicateTeam, filterTeams, GameVersion, groupTeams, playthroughGames, teamGeneration } from './team-list';
+import { createTeam, dlcVersions, duplicateTeam, filterTeams, GameVersion, groupTeams, playthroughGames, teamGeneration } from './team-list';
 
 const gameName = (key: string) => ({ emerald: 'Emerald', platinum: 'Platinum' })[key] ?? key;
 
@@ -83,5 +83,18 @@ describe('teamGeneration', () => {
     expect(teamGeneration(makeTeam('a', { format: null }), [])).toBe(9);
     expect(teamGeneration(makeTeam('a', { mode: 'normal', format: null, game: 'emerald' }), [emerald])).toBe(3);
     expect(teamGeneration(makeTeam('a', { mode: 'normal', format: null, game: null }), [emerald])).toBe(9);
+  });
+});
+
+describe('dlcVersions', () => {
+  const v = (key: string, versionGroup: string): GameVersion => ({ key, name: key, versionGroup, generation: 8, pokedexes: [] });
+  const versions = [
+    v('sword', 'sword-shield'), v('the-isle-of-armor-sword', 'the-isle-of-armor'), v('the-crown-tundra-sword', 'the-crown-tundra'),
+    v('the-isle-of-armor-shield', 'the-isle-of-armor'), v('ruby', 'ruby-sapphire'), v('omega-ruby', 'omega-ruby-alpha-sapphire'),
+  ];
+
+  it("finds a version's own dlc, not a remake whose key ends the same way", () => {
+    expect(dlcVersions(versions, 'sword').map((x) => x.key)).toEqual(['the-isle-of-armor-sword', 'the-crown-tundra-sword']);
+    expect(dlcVersions(versions, 'ruby')).toEqual([]);
   });
 });

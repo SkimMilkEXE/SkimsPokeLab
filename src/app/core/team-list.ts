@@ -24,11 +24,16 @@ export interface GameVersion {
   pokedexes: string[];
 }
 
-// japan-only releases, spin-offs without a dex, dlc (planned inside its base game) and non-story games
-const NOT_PLAYTHROUGHS = new Set([
-  'red-green-japan', 'blue-japan', 'colosseum', 'xd', 'the-isle-of-armor', 'the-crown-tundra',
-  'the-teal-mask', 'the-indigo-disk', 'mega-dimension', 'champions',
-]);
+// dlc version groups: planned inside their base game, never picked on their own
+const DLC_GROUPS = new Set(['the-isle-of-armor', 'the-crown-tundra', 'the-teal-mask', 'the-indigo-disk', 'mega-dimension']);
+
+// japan-only releases, spin-offs without a dex, dlc and non-story games
+const NOT_PLAYTHROUGHS = new Set(['red-green-japan', 'blue-japan', 'colosseum', 'xd', 'champions', ...DLC_GROUPS]);
+
+// a version's dlc, which pokeapi keeps as versions of their own ("the-isle-of-armor-sword" for sword)
+export function dlcVersions(versions: GameVersion[], key: string): GameVersion[] {
+  return versions.filter((v) => DLC_GROUPS.has(v.versionGroup) && v.key.endsWith(`-${key}`));
+}
 
 export function playthroughGames(versions: GameVersion[]): GameVersion[] {
   return versions.filter((v) => v.pokedexes.length > 0 && !NOT_PLAYTHROUGHS.has(v.versionGroup));

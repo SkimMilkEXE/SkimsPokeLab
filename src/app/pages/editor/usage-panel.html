@@ -1,0 +1,94 @@
+<section class="panel usage" aria-labelledby="usage-title">
+  <h2 id="usage-title">Usage</h2>
+
+  @if (updates.status(); as status) {
+    <p class="muted small" role="status">{{ status }}</p>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="muted">Loading usage stats…</p>
+    }
+    @case ('failed') {
+      <p class="error">Usage stats could not be read.</p>
+    }
+    @case ('ready') {
+      @if (result(); as r) {
+        <p class="headline">
+          <strong>{{ r.usage.usagePct }}%</strong> of teams
+          <span class="muted">· on {{ r.usage.rawCount.toLocaleString() }} teams</span>
+          @if (smallSample()) {
+            <span class="flag">Small sample</span>
+          }
+        </p>
+
+        <div class="lists">
+          @for (section of sections(); track section.title) {
+            <div class="list">
+              <h3>{{ section.title }}</h3>
+              <ol>
+                @for (row of section.rows; track row.label) {
+                  <li>
+                    <span class="label">{{ row.label }}</span>
+                    <span class="pct">{{ row.pct }}%</span>
+                    <span class="bar" [style.width.%]="row.pct"></span>
+                  </li>
+                } @empty {
+                  <li class="muted small">No data</li>
+                }
+              </ol>
+            </div>
+          }
+
+          <div class="list">
+            <h3>Teammates</h3>
+            <ol>
+              @for (t of r.usage.teammates.slice(0, 8); track t.species) {
+                <li [title]="'On ' + t.pct + '% of its teams; ' + (t.lift >= 0 ? '+' : '') + t.lift + ' points more than its own usage'">
+                  <span class="label">{{ t.species }}</span>
+                  <span class="pct">{{ t.pct }}%</span>
+                  <span class="lift" [class.down]="t.lift < 0">{{ t.lift >= 0 ? '+' : '' }}{{ t.lift }}</span>
+                </li>
+              } @empty {
+                <li class="muted small">No data</li>
+              }
+            </ol>
+          </div>
+
+          <div class="list">
+            <h3>Checks and counters</h3>
+            <ol>
+              @for (c of r.usage.counters.slice(0, 8); track c.species) {
+                <li [title]="'KOs it or forces it out ' + c.pct + '% ± ' + c.dev + ' over ' + c.matchups + ' matchups'">
+                  <span class="label">{{ c.species }}</span>
+                  <span class="pct">{{ c.score }}</span>
+                  <span class="muted small">{{ c.pct }}±{{ c.dev }}</span>
+                </li>
+              } @empty {
+                <li class="muted small">No data</li>
+              }
+            </ol>
+          </div>
+        </div>
+
+        <p class="source muted small">
+          Smogon usage stats · {{ r.source.format }} · {{ r.source.month }} · {{ r.source.cutoff }}+ rating ·
+          {{ r.source.battles.toLocaleString() }} battles. Teammates show how much more often they appear together than
+          chance, in percentage points; counters are Smogon's check score.
+        </p>
+      } @else if (month(); as m) {
+        <p class="muted">{{ species() }} doesn't appear in {{ format() }}'s usage stats for {{ m }}.</p>
+      } @else if (!desktop) {
+        <p class="muted">Usage stats download in the desktop app. The browser version has none.</p>
+      } @else {
+        <p class="muted">
+          No usage stats saved for {{ format() }} yet. They download automatically when the app starts, at most once a
+          day. Smogon only publishes stats for ladder formats.
+        </p>
+      }
+      @if (updates.error(); as message) {
+        <p class="error small">{{ message }}</p>
+      }
+    }
+  }
+</section>

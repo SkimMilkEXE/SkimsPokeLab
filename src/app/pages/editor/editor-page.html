@@ -269,6 +269,10 @@
                 <p class="muted">Base stats are unavailable for {{ member.species }}.</p>
               }
             </section>
+
+            @if (team.mode === 'competitive' && team.format) {
+              <app-usage-panel [format]="team.format" [species]="member.species" [gen]="gen()" />
+            }
           </div>
 
           @if (movePickerSlot() !== null) {

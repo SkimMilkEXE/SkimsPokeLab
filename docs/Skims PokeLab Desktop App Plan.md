@@ -513,10 +513,11 @@ Builder and helpers grow together, so there's something usable at every step. **
   - Not yet: boosts, weather, Tera and hazards in the check; a threat's alternative sets; feeding calc results into teammate suggestions (they still use Smogon's checks and counters).
 
 **6. Normal run mode**
-- [ ] Game picker; Pokédex and move lists filtered to the game; version exclusives marked
+- [x] Game picker; Pokédex and move lists filtered to the game; version exclusives marked
   - Done: game picker and game-filtered Pokédex (milestone 2). Per-game move lists: `build-data.mjs` writes `learnsets/<version-group>.json` for all 27 PokéAPI version groups (3.5 MB, Scarlet/Violet and Legends: Z-A included), move names stored once per file and referred to by index. Normal run teams load only their game's file; the Editor's move list and Auto-build use it, with the game's own labels ("Lv 6", "TM09", "HM01", "Tutor", "Egg"), and say so ("Moves as learned in Emerald"). A Pokémon missing from that game's data falls back to Showdown's moves for the generation, with a note. Every PokéAPI move name matches a Showdown move.
-  - Still to do: version exclusives.
+  - Version exclusives: the Pokédex picker marks each evolution family one version of a pair has and the other doesn't ("Only in Ruby", or in red "Sapphire only" when you'd need to trade). Families come from `evolutions.json`, so the whole Seedot line is marked. `core/encounters.ts` (tested); nothing is marked when either version lacks encounter data. Real data gives the known lists for Ruby/Sapphire, Red/Blue, Sword/Shield and Black/White; PokéAPI's X/Y encounters are incomplete, so X/Y shows only some of its exclusives.
 - [ ] "Where to catch it" from encounter data; evolution info
+  - Done: "Where to catch it" panel in the Editor (Normal run with a game): area, method, levels, chance and conditions from PokéAPI, lowest level first. A Pokémon not found in the wild points at the nearest earlier stage that is ("Catch Treecko and evolve it"). Sword/Shield include their DLC areas (PokéAPI keeps Isle of Armor and Crown Tundra as versions of their own; `dlcVersions` in `core/team-list.ts`), for exclusives too. Conditions use PokéAPI's English text ("Start a max raid with a difficulty of 4 stars."), stored in `games.json`. Games without encounter data (Scarlet/Violet, Legends games, BDSP) say so. Still to do: evolution info.
 - [ ] Curated gym/boss lists for the first few games (`data/games/`)
 - [ ] Helper: gym coverage, catch suggestions, balance check
 

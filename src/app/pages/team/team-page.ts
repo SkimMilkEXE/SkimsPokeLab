@@ -6,10 +6,14 @@ import { problemsByMember } from '../../core/legality';
 import { changeSpecies, formatEvs, newMember, removeMember, setMember } from '../../core/members';
 import { Team, TeamMember } from '../../core/models';
 import { toID } from '../../core/names';
+import { Suggestion } from '../../core/suggest';
+import { UsageSource } from '../../core/usage';
 import { exportTeam } from '../../core/showdown-text';
 import { GameVersion, MODES, playthroughGames, teamGeneration } from '../../core/team-list';
 import { TeamRepository } from '../../data/team-repository';
 import { AutoBuildService } from '../../services/auto-build.service';
+import { HelperService } from '../../services/helper.service';
+import { StatsUpdateService } from '../../services/stats-update.service';
 import { FileService } from '../../services/file.service';
 import { GameDataService } from '../../services/game-data.service';
 import { ShowdownService } from '../../services/showdown.service';
@@ -28,6 +32,12 @@ const MOVE_SLOTS = [0, 1, 2, 3];
 
 type TeamAction = 'random' | 'build' | 'clear';
 
+type Helper =
+  | { kind: 'loading' | 'no-stats' | 'failed' }
+  | { kind: 'ready'; source: UsageSource; suggestions: Suggestion[] };
+
+const SHOWN_SUGGESTIONS = 8;
+
 // one team: six cards, name, format or game, and the pokedex picker for filling slots
 @Component({
   selector: 'app-team-page',
@@ -42,6 +52,8 @@ export class TeamPage implements OnInit {
   private readonly files = inject(FileService);
   private readonly showdown = inject(ShowdownService);
   private readonly builder = inject(AutoBuildService);
+  private readonly helper = inject(HelperService);
+  private readonly statsUpdates = inject(StatsUpdateService);
   private readonly teamId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly moveSlots = MOVE_SLOTS;
@@ -75,6 +87,11 @@ export class TeamPage implements OnInit {
   protected problemCount(slot: number): number {
     return this.problemSlots().get(slot)?.length ?? 0;
   }
+
+  // competitive helper: teammate suggestions from the format's usage stats, rerun after every change
+  protected readonly helperState = signal<Helper | null>(null);
+  protected readonly adding = signal<string | null>(null);
+  private helperRun = 0;
 
   protected readonly mode = computed(() => MODES.find((m) => m.mode === this.team()?.mode) ?? MODES[0]);
   protected readonly showEvs = computed(() => this.team()?.mode === 'competitive' || this.showAdvanced());
@@ -110,6 +127,12 @@ export class TeamPage implements OnInit {
       const team = this.team();
       if (team?.mode === 'competitive') untracked(() => this.checkLegality(team));
     });
+    effect(() => {
+      const team = this.team();
+      const byId = this.byShowdownId();
+      this.statsUpdates.imported(); // a new month reloads the suggestions
+      untracked(() => this.suggest(team, byId));
+    });
   }
 
   private async checkLegality(team: Team): Promise<void> {
@@ -128,6 +151,61 @@ export class TeamPage implements OnInit {
       }
     }
     if (run === this.legalityRun) this.legality.set(result); // an older check finishing late is dropped
+  }
+
+  private async suggest(team: Team | null, byId: Map<string, DexPokemon>): Promise<void> {
+    const run = ++this.helperRun;
+    if (team?.mode !== 'competitive' || !team.format || !byId.size) {
+      this.helperState.set(null);
+      return;
+    }
+    if (!this.helperState()) this.helperState.set({ kind: 'loading' });
+    let result: Helper;
+    try {
+      const gen = teamGeneration(team, this.games());
+      const typesOf = (species: string) => byId.get(toID(species))?.types ?? null;
+      const members = team.members.map((m) => ({
+        name: m.nickname || m.species, species: m.species, types: typesOf(m.species) ?? [], ability: m.ability, item: m.item, moves: m.moves,
+      }));
+      const chart = await this.showdown.typeChart(gen);
+      const found = await this.helper.suggestions(team.format, members, typesOf, chart, gen);
+      result = found
+        ? { kind: 'ready', source: found.source, suggestions: found.suggestions.slice(0, SHOWN_SUGGESTIONS) }
+        : { kind: 'no-stats' };
+    } catch (err) {
+      console.error(err);
+      result = { kind: 'failed' };
+    }
+    if (run === this.helperRun) this.helperState.set(result); // an older run finishing late is dropped
+  }
+
+  protected spriteOf(species: string): number | null {
+    return this.byShowdownId().get(toID(species))?.sprite ?? null;
+  }
+
+  protected readonly firstEmptySlot = computed(() => this.cards().find((c) => !c.member)?.slot ?? null);
+
+  // adds a suggestion to the first empty slot with its most common set
+  protected async addSuggestion(species: string): Promise<void> {
+    const team = this.team();
+    const slot = this.firstEmptySlot();
+    const entry = this.byShowdownId().get(toID(species));
+    if (!team || slot === null || !entry?.showdown) {
+      this.error.set(`${species} isn't in the bundled Pokédex, so it can't be added from here.`);
+      return;
+    }
+    this.adding.set(species);
+    try {
+      this.error.set(null);
+      const member = newMember(slot, entry.showdown, entry.abilities[0]?.name ?? null, team.mode);
+      const built = await this.builder.build(member, entry, team, teamGeneration(team, this.games()));
+      await this.save(setMember(team, built.member));
+    } catch (err) {
+      console.error(err);
+      this.error.set(`${species} could not be added because Showdown's data could not be loaded.`);
+    } finally {
+      this.adding.set(null);
+    }
   }
 
   async ngOnInit(): Promise<void> {

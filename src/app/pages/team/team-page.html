@@ -1,4 +1,4 @@
-<main class="page">
+<main class="page" [class.wide]="helperState()">
   <a class="back" routerLink="/">My teams</a>
 
   @switch (state()) {
@@ -101,6 +101,8 @@
           </section>
         }
 
+        <div class="layout" [class.with-helper]="helperState()">
+        <div class="roster">
         <div class="team-actions" aria-live="polite">
           @if (confirmAction(); as action) {
             <span>{{ action === 'random' ? 'Replace the whole team with a random one?' : action === 'build' ? 'Replace every member\'s set?' : 'Remove every Pokémon from this team?' }}</span>
@@ -180,6 +182,59 @@
             }
           }
         </ol>
+        </div>
+
+        @if (helperState(); as helper) {
+          <aside class="helper" aria-labelledby="helper-title" aria-live="polite">
+            <h2 id="helper-title">Teammate suggestions</h2>
+            @switch (helper.kind) {
+              @case ('loading') {
+                <p class="muted small">Scoring the format's Pokémon…</p>
+              }
+              @case ('no-stats') {
+                <p class="muted small">No usage stats are saved for {{ team.format }} yet. They download the next time the app starts.</p>
+              }
+              @case ('failed') {
+                <p class="muted small">Suggestions couldn't be worked out because the usage stats or Showdown's data failed to load.</p>
+              }
+              @case ('ready') {
+                <p class="muted small source">
+                  From {{ helper.source.format }} usage, {{ helper.source.month }}, {{ helper.source.cutoff }}+ rating, {{ helper.source.battles.toLocaleString() }} battles.
+                </p>
+                @if (firstEmptySlot() === null) {
+                  <p class="muted small">The team is full. Remove a member to add one of these.</p>
+                }
+                @if (!helper.suggestions.length) {
+                  <p class="muted small">Nothing to suggest. Every Pokémon with enough battles is already on the team.</p>
+                }
+                <ol class="suggestions">
+                  @for (s of helper.suggestions; track s.species) {
+                    <li class="suggestion">
+                      <div class="suggestion-top">
+                        <app-sprite [index]="spriteOf(s.species)" [label]="s.species" [size]="48" />
+                        <div class="suggestion-name">
+                          <strong>{{ s.species }}</strong>
+                          <span class="muted small">Score {{ s.score }}</span>
+                        </div>
+                        <button type="button" class="quiet" (click)="addSuggestion(s.species)"
+                          [disabled]="firstEmptySlot() === null || adding() !== null"
+                          [attr.title]="firstEmptySlot() === null ? 'The team is full' : null">
+                          {{ adding() === s.species ? 'Adding…' : 'Add' }}
+                        </button>
+                      </div>
+                      <ul class="why">
+                        @for (line of s.why; track $index) {
+                          <li>{{ line }}</li>
+                        }
+                      </ul>
+                    </li>
+                  }
+                </ol>
+              }
+            }
+          </aside>
+        }
+        </div>
 
         @if (pickerSlot() !== null) {
           <app-dex-picker

@@ -314,3 +314,76 @@
   margin-bottom: 1rem;
   min-height: 2.25rem;
 }
+
+// ---------- helper sidebar ----------
+
+.page.wide {
+  max-width: 92rem;
+}
+
+.layout.with-helper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: 1.5rem;
+  align-items: start;
+
+  @media (max-width: 70rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.helper {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--mode-competitive);
+  border-radius: 6px;
+  background: var(--glass);
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font: 600 1.05rem var(--font-label);
+  }
+
+  .source {
+    margin: 0 0 0.75rem;
+  }
+}
+
+.suggestions {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestion {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--specimen);
+}
+
+.suggestion-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.suggestion-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.why {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+
+  li + li {
+    margin-top: 0.15rem;
+  }
+}

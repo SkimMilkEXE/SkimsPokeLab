@@ -1,3 +1,5 @@
+import { toID } from './names';
+
 // the analysis screen's maths: type matchups, attack coverage. types are lowercase ("fire")
 
 // chart[attacking][defending] = damage multiplier, for one generation's types
@@ -40,10 +42,13 @@ const ABILITY_EFFECTS: Record<string, { type: string; multiplier: number; fromGe
   'Purifying Salt': [{ type: 'ghost', multiplier: 0.5 }],
 };
 
+// keyed by id too, so smogon's ability ids ("levitate") match as well as names
+const EFFECTS_BY_ID = new Map(Object.entries(ABILITY_EFFECTS).map(([name, effects]) => [toID(name), effects]));
+
 // how much `attack` hurts a pokemon of `types`, counting its ability (abilities only exist from gen 3)
 export function effectiveness(chart: TypeChart, attack: string, types: string[], ability: string | null = null, gen = 9): number {
   let multiplier = types.reduce((m, t) => m * (chart[attack]?.[t] ?? 1), 1);
-  for (const effect of gen >= 3 ? (ABILITY_EFFECTS[ability ?? ''] ?? []) : []) {
+  for (const effect of gen >= 3 ? (EFFECTS_BY_ID.get(toID(ability ?? '')) ?? []) : []) {
     if (effect.type === attack && gen >= (effect.fromGen ?? 0)) multiplier *= effect.multiplier;
   }
   return multiplier;

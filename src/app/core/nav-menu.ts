@@ -28,6 +28,8 @@ export const NAV_MENUS: NavGroupDef[] = [
   {
     label: 'Tools',
     items: [
+      { label: 'Type chart', path: '/types' },
+      { label: 'Coverage calc', path: '/coverage' },
       { label: 'Analysis', screen: 'analysis' },
       { label: 'Damage calc', screen: 'calc' },
       { label: 'Threat check', screen: 'threats', modes: ['competitive'] },

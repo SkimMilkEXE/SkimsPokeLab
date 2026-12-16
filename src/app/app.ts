@@ -10,7 +10,7 @@ import { IconName } from './shared/icon/icons';
 
 // icons for the app bar's menus and their items, by label
 const NAV_ICONS: Record<string, IconName> = {
-  Team: 'users', Tools: 'sliders', Overview: 'users', 'Team sheet': 'file', Analysis: 'target', 'Damage calc': 'bolt', 'Threat check': 'radar',
+  Team: 'users', Tools: 'sliders', Overview: 'users', 'Team sheet': 'file', Analysis: 'target', 'Damage calc': 'bolt', 'Threat check': 'radar', 'Type chart': 'chart', 'Coverage calc': 'target',
 };
 
 @Component({

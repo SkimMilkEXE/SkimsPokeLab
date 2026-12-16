@@ -1,17 +1,6 @@
 .page {
   max-width: 60rem;
-  padding: 1.25rem 2rem 3rem;
-}
-
-.back {
-  color: var(--ink-muted);
-  font: 500 0.95rem var(--font-label);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--ink);
-    text-decoration: underline;
-  }
+  padding: var(--space-5) var(--space-6) var(--space-6);
 }
 
 .muted {
@@ -29,22 +18,53 @@
   background: var(--glass);
 }
 
-.head {
-  margin: 0.75rem 0 1rem;
+.panel {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+}
 
-  h1 {
-    margin: 0;
-    font: 600 1.7rem/1.2 var(--font-label);
+// shown when nothing on the list gets past the team
+.all-clear {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--good-bg);
+  color: var(--good-ink);
+  font-size: 1.5rem;
+
+  strong {
+    font: 800 var(--text-l) var(--font-label);
   }
 
   p {
-    margin: 0.25rem 0 0;
+    margin: 0;
+    color: var(--good-ink);
   }
 }
 
-h2 {
-  margin: 1.25rem 0 0.6rem;
-  font: 600 1.2rem var(--font-label);
+// the rules and data source, as a small two-column key
+.method {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--line);
+
+  dt {
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
 }
 
 .list {
@@ -56,13 +76,20 @@ h2 {
 }
 
 .threat {
-  padding: 0.75rem 1rem;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
   border-left: 3px solid var(--line);
+  border-radius: var(--radius-panel);
   background: var(--glass);
+  box-shadow: var(--glass-edge);
 
   &.is-threat {
     border-left-color: var(--danger);
+  }
+
+  .button-link,
+  .quiet {
+    min-height: 2.25rem;
   }
 }
 
@@ -119,12 +146,35 @@ h2 {
   }
 }
 
+// collapsed by default; the header is the toggle, with a chevron after the count
 .answered {
-  margin-top: 1.5rem;
-
   summary {
-    margin-bottom: 0.75rem;
-    font: 600 1.1rem var(--font-label);
     cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '';
+      width: 0.5rem;
+      height: 0.5rem;
+      margin: 0 var(--space-1) 0 var(--space-2);
+      border-right: 2px solid var(--ink-muted);
+      border-bottom: 2px solid var(--ink-muted);
+      rotate: 45deg;
+      transition: rotate 120ms;
+    }
+  }
+
+  &:not([open]) summary {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  &[open] summary::after {
+    rotate: 225deg;
   }
 }

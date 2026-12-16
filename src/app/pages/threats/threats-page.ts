@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, resource, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DexPokemon } from '../../core/dex';
@@ -12,6 +12,8 @@ import { TeamRepository } from '../../data/team-repository';
 import { AutoBuildService } from '../../services/auto-build.service';
 import { GameDataService } from '../../services/game-data.service';
 import { HelperService } from '../../services/helper.service';
+import { ShowdownService } from '../../services/showdown.service';
+import { Icon } from '../../shared/icon/icon';
 import { Sprite } from '../../shared/sprite/sprite';
 
 type Check =
@@ -21,7 +23,7 @@ type Check =
 // threat check (plan 6.2 B): the format's most used pokemon calculated against the team, threats first
 @Component({
   selector: 'app-threats-page',
-  imports: [NgTemplateOutlet, RouterLink, Sprite],
+  imports: [NgTemplateOutlet, RouterLink, Sprite, Icon],
   templateUrl: './threats-page.html',
   styleUrl: './threats-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +33,7 @@ export class ThreatsPage implements OnInit {
   private readonly gameData = inject(GameDataService);
   private readonly helper = inject(HelperService);
   private readonly builder = inject(AutoBuildService);
+  private readonly showdown = inject(ShowdownService);
   protected readonly teamId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly rules = THREAT_RULES;
@@ -42,6 +45,13 @@ export class ThreatsPage implements OnInit {
   protected readonly adding = signal<string | null>(null);
   private readonly pokemon = signal<DexPokemon[]>([]);
   private readonly games = signal<GameVersion[]>([]);
+
+  // the format's display name ("[Gen 9] OU"), or its id until showdown's list loads
+  private readonly formats = resource({ loader: () => this.showdown.formats() });
+  protected readonly formatName = computed(() => {
+    const id = this.team()?.format ?? '';
+    return (this.formats.hasValue() ? this.formats.value() : []).find((f) => f.id === id)?.name ?? id;
+  });
 
   private readonly byShowdownId = computed(
     () => new Map(this.pokemon().flatMap((p) => (p.showdown ? [[toID(p.showdown), p] as const] : []))),

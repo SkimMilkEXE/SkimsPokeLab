@@ -1,5 +1,4 @@
 <main class="page">
-  <a class="back" [routerLink]="['/team', teamId]">Back to team</a>
 
   @switch (state()) {
     @case ('loading') {
@@ -13,9 +12,9 @@
     }
     @case ('ready') {
       @if (team(); as team) {
-        <header class="head">
+        <header class="band slim" [attr.data-mode]="team.mode">
           <h1>Threat check</h1>
-          <p class="muted">{{ team.name }}: the {{ rules.count }} most used Pokémon in the format, each with its most common set, calculated against your team.</p>
+          <p>{{ team.name }} against the {{ rules.count }} most used Pokémon in {{ formatName() || 'the format' }}</p>
         </header>
 
         @if (error(); as message) {
@@ -41,27 +40,55 @@
           }
           @case ('ready') {
             @if (c.kind === 'ready') {
-              <p class="muted small">
-                From {{ c.source.format }} usage, {{ c.source.month }}, {{ c.source.cutoff }}+ rating. A member switches in safely when the
-                threat's best move does at most {{ rules.safeSwitch }}%; it answers the threat when one of its moves is a guaranteed 2HKO
-                (at least {{ rules.twoHit }}%). No boosts, weather or Tera.
-              </p>
+              <section class="panel" aria-labelledby="threats-title" [attr.data-mode]="team.mode">
+                <header class="panel-head">
+                  <span class="icon-badge"><app-icon name="radar" /></span>
+                  <div>
+                    <p class="eyebrow">Each with its most common set</p>
+                    <h2 id="threats-title">Threats</h2>
+                  </div>
+                  <span class="pill"><strong>{{ threats().length }}</strong>of {{ c.results.length }}</span>
+                </header>
 
-              <section aria-labelledby="threats-title">
-                <h2 id="threats-title">{{ threats().length }} {{ threats().length === 1 ? 'threat' : 'threats' }}</h2>
                 @if (!threats().length) {
-                  <p class="muted">Your team has an answer to each of them.</p>
+                  <div class="all-clear">
+                    <app-icon name="shield" />
+                    <div>
+                      <strong>No threats</strong>
+                      <p class="muted small">Your team has an answer to every one of them.</p>
+                    </div>
+                  </div>
+                } @else {
+                  <ol class="list">
+                    @for (t of threats(); track t.species) {
+                      <ng-container *ngTemplateOutlet="row; context: { $implicit: t, threat: true }" />
+                    }
+                  </ol>
                 }
-                <ol class="list">
-                  @for (t of threats(); track t.species) {
-                    <ng-container *ngTemplateOutlet="row; context: { $implicit: t, threat: true }" />
-                  }
-                </ol>
+
+                <!-- how the check works, with the data source -->
+                <dl class="method small">
+                  <dt>Source</dt>
+                  <dd>{{ formatName() || c.source.format }} usage, {{ c.source.month }}, {{ c.source.cutoff }}+ rating</dd>
+                  <dt>Switches in</dt>
+                  <dd>The threat's best move does at most {{ rules.safeSwitch }}%</dd>
+                  <dt>Answers it</dt>
+                  <dd>One of its moves is a guaranteed 2HKO (at least {{ rules.twoHit }}%)</dd>
+                  <dt>Leaves out</dt>
+                  <dd>Boosts, weather and Tera</dd>
+                </dl>
               </section>
 
               @if (answered().length) {
-                <details class="answered">
-                  <summary>Answered ({{ answered().length }})</summary>
+                <details class="panel answered" [attr.data-mode]="team.mode">
+                  <summary class="panel-head">
+                    <span class="icon-badge"><app-icon name="shield" /></span>
+                    <div>
+                      <p class="eyebrow">Your team checks these</p>
+                      <h2>Answered</h2>
+                    </div>
+                    <span class="pill"><strong>{{ answered().length }}</strong>of {{ c.results.length }}</span>
+                  </summary>
                   <ol class="list">
                     @for (t of answered(); track t.species) {
                       <ng-container *ngTemplateOutlet="row; context: { $implicit: t, threat: false }" />
@@ -82,10 +109,10 @@
                 <span class="muted small">On {{ t.usagePct }}% of teams</span>
               </div>
               <div class="actions">
-                <a class="button-link" [routerLink]="['/team', team.id, 'calc']" [queryParams]="{ opponent: t.species }">Calc</a>
+                <a class="button-link" [routerLink]="['/team', team.id, 'calc']" [queryParams]="{ opponent: t.species }"><app-icon name="bolt" />Calc</a>
                 @if (threat && t.fixes.length) {
                   <button type="button" class="quiet" [attr.aria-expanded]="fixing() === t.species"
-                    (click)="fixing.set(fixing() === t.species ? null : t.species)">Fix it</button>
+                    (click)="fixing.set(fixing() === t.species ? null : t.species)"><app-icon name="sparkles" />Fix it</button>
                 }
               </div>
             </div>

@@ -1,9 +1,11 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { baseStatTotal, DexPokemon, DexSort, filterDex, FormFilter, sortDex, TYPES } from '../../core/dex';
+import { ExclusiveMark } from '../../core/encounters';
 import { toID } from '../../core/names';
 import { UsageSource } from '../../core/usage';
 import { UsageRepository } from '../../data/usage-repository';
+import { RunService } from '../../services/run.service';
 import { ShowdownService } from '../../services/showdown.service';
 import { Sprite } from '../../shared/sprite/sprite';
 import { TypeChip } from '../../shared/type-chip/type-chip';
@@ -19,12 +21,14 @@ import { TypeChip } from '../../shared/type-chip/type-chip';
 export class DexPicker implements OnInit, AfterViewInit {
   private readonly showdown = inject(ShowdownService);
   private readonly usageRepo = inject(UsageRepository);
+  private readonly run = inject(RunService);
 
   readonly pokemon = input.required<DexPokemon[]>();
   readonly allowed = input<((p: DexPokemon) => boolean) | null>(null); // e.g. only what's in the run's game
   readonly heading = input('Choose a Pokémon');
   readonly limitNote = input<string | null>(null);
   readonly format = input<string | null>(null); // competitive: show each pokemon's tier and usage in it
+  readonly game = input<string | null>(null); // playthrough: mark version exclusives
 
   readonly picked = output<DexPokemon>();
   readonly closed = output<void>();
@@ -45,6 +49,7 @@ export class DexPicker implements OnInit, AfterViewInit {
   private readonly legal = signal<Set<string> | null>(null); // showdown names the format allows; null = not checked
   protected readonly legalOnly = signal(true);
   protected readonly canFilterLegal = computed(() => this.legal() !== null);
+  private readonly exclusive = signal<((p: DexPokemon) => ExclusiveMark | null) | null>(null);
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -68,6 +73,11 @@ export class DexPicker implements OnInit, AfterViewInit {
   });
 
   async ngOnInit(): Promise<void> {
+    const game = this.game();
+    if (game) {
+      // marks are extra; the pokedex works without them
+      this.run.exclusives(game).then((marks) => this.exclusive.set(marks)).catch((err) => console.error(err));
+    }
     const format = this.format();
     if (!format) return;
     try {
@@ -88,6 +98,10 @@ export class DexPicker implements OnInit, AfterViewInit {
 
   private id(p: DexPokemon): string {
     return toID(p.showdown ?? '');
+  }
+
+  protected exclusiveOf(p: DexPokemon): ExclusiveMark | null {
+    return this.exclusive()?.(p) ?? null;
   }
 
   protected tierOf(p: DexPokemon): string | null {

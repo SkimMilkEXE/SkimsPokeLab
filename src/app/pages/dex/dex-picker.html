@@ -83,6 +83,10 @@
                 }
               </span>
             }
+            @if (exclusiveOf(p); as mark) {
+              <span class="exclusive" [class.partner]="mark.kind === 'partner'"
+                [attr.title]="mark.kind === 'partner' ? 'Not caught in your version: trade for it' : 'The other version doesn\'t have it'">{{ mark.label }}</span>
+            }
             <span class="entry-types">
               @for (t of p.types; track t) {
                 <app-type-chip [type]="t" />

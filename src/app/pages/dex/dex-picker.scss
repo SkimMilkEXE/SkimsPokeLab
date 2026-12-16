@@ -128,3 +128,18 @@
   grid-column: 1 / -1;
   color: var(--ink-muted);
 }
+
+// version exclusives: "partner" ones can't be caught in your version
+.exclusive {
+  align-self: flex-start;
+  padding: 0 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--ink-muted);
+  font: 600 0.7rem/1.4 var(--font-label);
+
+  &.partner {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+}

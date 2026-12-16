@@ -59,3 +59,7 @@ Thumbs.db
 *.db
 *.db-journal
 *.sqlite
+
+# private planning notes and claude instructions
+/docs/*Plan.md
+CLAUDE.md

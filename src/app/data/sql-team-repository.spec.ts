@@ -29,8 +29,8 @@ describe('SqlTeamRepository', () => {
     expect(query).toContain('COMMIT');
 
     const used = [...query.matchAll(/\$(\d+)/g)].map((m) => Number(m[1]));
-    expect(Math.max(...used)).toBe(values.length); // 8 team values + 11 per member
-    expect(values.length).toBe(8 + 11 * team.members.length);
+    expect(Math.max(...used)).toBe(values.length); // 9 team values + 11 per member
+    expect(values.length).toBe(9 + 11 * team.members.length);
     expect(values).toContain(JSON.stringify(team.members[1].evs));
   });
 
@@ -44,7 +44,7 @@ describe('SqlTeamRepository', () => {
     const team = makeTeam('t1');
     const { db } = fakeDb({
       teams: [{
-        id: 't1', name: team.name, mode: team.mode, format: team.format, game: null,
+        id: 't1', name: team.name, mode: team.mode, format: team.format, game: null, run_id: null,
         folder_id: null, created_at: 1000, updated_at: 1000,
       }],
       team_members: team.members.map((m) => ({

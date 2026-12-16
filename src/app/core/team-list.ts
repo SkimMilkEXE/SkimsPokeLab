@@ -93,6 +93,7 @@ export function createTeam(o: NewTeamOptions): Team {
     mode: o.mode,
     format: competitive ? o.format?.trim() || null : null,
     game: competitive ? null : o.game,
+    runId: null,
     folderId: o.folderId,
     createdAt: o.now,
     updatedAt: o.now,

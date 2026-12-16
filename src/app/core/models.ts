@@ -31,6 +31,7 @@ export interface Team {
   mode: TeamMode;
   format: string | null; // showdown format id, competitive only
   game: string | null; // game id, normal and nuzlocke
+  runId: string | null; // the nuzlocke run this is the party of
   folderId: string | null;
   createdAt: number; // unix ms
   updatedAt: number;

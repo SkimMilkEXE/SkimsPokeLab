@@ -8,6 +8,7 @@ interface TeamRow {
   mode: TeamMode;
   format: string | null;
   game: string | null;
+  run_id: string | null;
   folder_id: string | null;
   created_at: number;
   updated_at: number;
@@ -54,12 +55,12 @@ export class SqlTeamRepository extends TeamRepository {
   async saveTeam(team: Team): Promise<void> {
     const db = await this.db;
     const params: unknown[] = [
-      team.id, team.name, team.mode, team.format, team.game, team.folderId, team.createdAt, team.updatedAt,
+      team.id, team.name, team.mode, team.format, team.game, team.folderId, team.createdAt, team.updatedAt, team.runId,
     ];
 
-    // $1 is the team id, member values start at $9, 12 per member
+    // $1 is the team id, member values start at $10, 12 per member
     const memberRows = team.members.map((m, i) => {
-      const base = 9 + i * (MEMBER_COLUMNS - 1);
+      const base = 10 + i * (MEMBER_COLUMNS - 1);
       params.push(
         m.slot, m.species, m.nickname, m.level, m.item, m.ability, m.nature, m.teraType,
         JSON.stringify(m.moves), JSON.stringify(m.evs), JSON.stringify(m.ivs),
@@ -77,11 +78,11 @@ export class SqlTeamRepository extends TeamRepository {
     // OR ROLLBACK and the folder subquery make sure a failure never leaves it open on the pooled connection
     await db.execute(
       `BEGIN IMMEDIATE;
-       INSERT OR ROLLBACK INTO teams (id, name, mode, format, game, folder_id, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, (SELECT id FROM folders WHERE id = $6), $7, $8)
+       INSERT OR ROLLBACK INTO teams (id, name, mode, format, game, folder_id, created_at, updated_at, run_id)
+       VALUES ($1, $2, $3, $4, $5, (SELECT id FROM folders WHERE id = $6), $7, $8, $9)
        ON CONFLICT(id) DO UPDATE SET
          name = excluded.name, mode = excluded.mode, format = excluded.format, game = excluded.game,
-         folder_id = excluded.folder_id, updated_at = excluded.updated_at;
+         folder_id = excluded.folder_id, updated_at = excluded.updated_at, run_id = excluded.run_id;
        DELETE FROM team_members WHERE team_id = $1;
        ${insertMembers}
        COMMIT;`,
@@ -120,6 +121,7 @@ function toTeam(row: TeamRow, members: MemberRow[]): Team {
     mode: row.mode,
     format: row.format,
     game: row.game,
+    runId: row.run_id ?? null,
     folderId: row.folder_id,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

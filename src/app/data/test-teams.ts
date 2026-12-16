@@ -25,6 +25,7 @@ export function makeTeam(id: string, overrides: Partial<Team> = {}): Team {
     mode: 'competitive',
     format: 'gen9vgc2025regh',
     game: null,
+    runId: null,
     folderId: null,
     createdAt: 1000,
     updatedAt: 1000,

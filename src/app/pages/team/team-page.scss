@@ -200,20 +200,6 @@
   }
 }
 
-// a link styled like the quiet buttons beside it
-.button-link {
-  padding: 0.35rem 0.8rem;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  color: var(--ink);
-  font: 600 0.875rem var(--font-label);
-  text-decoration: none;
-
-  &:hover {
-    border-color: var(--line);
-  }
-}
-
 .types {
   display: flex;
   gap: 0.25rem;

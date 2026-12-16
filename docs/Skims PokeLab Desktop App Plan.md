@@ -491,7 +491,8 @@ Builder and helpers grow together, so there's something usable at every step. **
   - Not yet: picking an alternative straight from the usage panel, and checking that the top 4 moves don't overlap (two moves that do the same job).
 - [x] Usage % and tier on Pokédex cards
   - In a Competitive format the Pokédex picker (Team screen and Editor) shows each Pokémon's Smogon tier and its usage % from the newest saved month, with a **Sort by usage** option and the source line. The tier list follows the format (`tierField`, tested): Singles, Doubles or National Dex tiers; none for VGC and Battle Stadium. Tiers come from `@pkmn/sim`, so they can lag behind Smogon's monthly tier shifts until the package is updated (Roaring Moon shows Uber while November OU stats list it at 25%).
-- [ ] Role checklist (6.2 C)
+- [x] Role checklist (6.2 C)
+  - On the Analysis screen for Competitive teams (it moves into the helper sidebar in milestone 5). Singles list: hazard setter, hazard removal, pivot, speed control (Choice Scarf, damaging priority moves, Tailwind, Trick Room, Thunder Wave, Icy Wind...), status absorber or cleric, setup sweeper. Doubles formats (from the format's game type) use Fake Out, Protect, redirection and speed control. Each covered role names the member and the move, ability or item behind it; a role nobody covers is shown in neutral grey with what would count, since a team built around one plan can skip jobs on purpose. Rules are one config list per checklist in `core/roles.ts` (tested).
 
 **5. Competitive: helper sidebar, calc and threats**
 - [ ] Teammate suggestions with scoring and "why" lines (6.2 A); usage-powered Patch the gaps

@@ -23,9 +23,9 @@ export function newMember(slot: number, species: string, ability: string | null,
   };
 }
 
-// keeps the set, but the ability belongs to the species so it resets
+// a new pokemon gets a fresh set (moves, evs, item and nature belong to the old one); only slot and level stay
 export function changeSpecies(member: TeamMember, species: string, ability: string | null): TeamMember {
-  return { ...member, species, ability };
+  return { ...newMember(member.slot, species, ability, 'competitive'), level: member.level };
 }
 
 // inserts or replaces the member in its slot, keeping slot order

@@ -25,9 +25,11 @@ describe('team member edits', () => {
     expect(removeMember(makeTeam('t'), 0).members.map((m) => m.slot)).toEqual([1]);
   });
 
-  it('changing species keeps the set but resets the ability', () => {
-    const changed = changeSpecies(makeMember(0), 'Raichu', 'Lightning Rod');
-    expect(changed).toMatchObject({ species: 'Raichu', ability: 'Lightning Rod', item: 'Light Ball' });
+  it('changing species starts a fresh set, keeping slot and level', () => {
+    const old = { ...makeMember(0), level: 42, nature: 'Adamant', evs: { hp: 0, atk: 252, def: 0, spa: 0, spd: 4, spe: 252 } };
+    const changed = changeSpecies(old, 'Raichu', 'Lightning Rod');
+    expect(changed).toMatchObject({ slot: 0, level: 42, species: 'Raichu', ability: 'Lightning Rod', item: null, nature: null, moves: [] });
+    expect(Object.values(changed.evs).every((v) => v === 0)).toBe(true);
   });
 });
 

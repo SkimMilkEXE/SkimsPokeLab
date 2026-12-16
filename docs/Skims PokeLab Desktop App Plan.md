@@ -500,7 +500,8 @@ Builder and helpers grow together, so there's something usable at every step. **
   - Pokémon on fewer than 500 teams or under 1% usage are left out: in real Gen 9 OU data, Ursaring (0.02%) and Swampert (0.16%) topped the list on teammate lift that came from a handful of players.
   - A Pokémon isn't credited for checking its own mirror, and long "Checks" lists name 4 and count the rest. The launch stats check now keeps one daily timer per format, so a team made in a new format gets its stats on the next launch instead of the next day.
   - Analysis → **Patch the gaps** (Competitive with stats): under the type matchups, for each type 3+ members are weak to, the 3 most used Pokémon in the format that resist it or are immune (counting their top ability, so Levitate counts). `HelperService` loads a format's month once and caches it until the next import.
-- [ ] "Complete my team" button
+- [x] "Complete my team" button
+  - In the helper sidebar when the team has empty slots. `completeTeam` in `core/suggest.ts` (tested) fills them one at a time: the top suggestion joins with its most common moves, ability and item, then the rest are scored again, so later picks fit the team as it now stands (adding Corviknight makes Fire a shared weakness, so a Fire resist moves up). Each pick gets its most common set from Auto-build, all saved in one change, and a note names what was added. Real Gen 9 OU: Kingambit, Gholdengo and Iron Valiant got Glimmora, Umbreon and Landorus-Therian, with no validator problems on the new sets.
 - [ ] Damage calc screen with typical opponent sets
 - [ ] Calc Web Worker; threat check against the top 30–50 (6.2 B) with "Fix it" links
 

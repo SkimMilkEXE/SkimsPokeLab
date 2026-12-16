@@ -63,6 +63,7 @@ Every gap comes from one scale (`--space-1` to `--space-6`), replacing one-off v
 Navigation is one **app bar** (`app.html`), pinned to the top of every screen: the brand, **My teams**, the dropdown menus, and **Settings** on the far right.
 
 - The menus come from `NAV_MENUS` in `core/nav-menu.ts`. Today that's **Team** (Overview, Team sheet) and **Tools** (Analysis, Damage calc, Threat check, and the standalone Type chart and Coverage calc). To add a screen, add one item: `screen` for one that works on the open team, `path` for a standalone tool such as a future stat calculator.
+- **Nuzlocke** is a top-level link to the runs list. Run screens (Encounters, Box, Graveyard, Bosses) use the Nuzlocke red band and the same panels, pills and type chips as the rest of the app, so a run feels like part of the lab, not a separate tool.
 - **Team** only shows while a team is open. Team tools still show in **Tools** without a team, disabled with "Open a team first". Items with `modes` only show for those team modes (Threat check is Competitive only).
 - The dropdowns are native popovers (Esc and clicking outside close them), placed under their button with CSS anchor positioning. They need no library.
 

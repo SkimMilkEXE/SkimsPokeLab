@@ -434,6 +434,8 @@ skims-pokelab/
 
 Builder and helpers grow together, so there's something usable at every step. **Version 1 is Competitive + Normal run. Version 2 adds Nuzlocke.**
 
+**Order change (December 2026):** Nuzlocke (milestones 8 and 9) is built before the version 1 release work in milestone 7 (signing, release workflow, update test, README), so the first public release ships all three modes. The milestone 7 items stay open and come straight after.
+
 ### Version 1
 
 **1. Foundation**
@@ -548,15 +550,22 @@ Builder and helpers grow together, so there's something usable at every step. **
 ### Version 2
 
 **8. Nuzlocke tracker**
-- [ ] `runs`, `run_pokemon`, `run_encounters`, `run_bosses` tables and `RunRepository` (as a new migration)
-- [ ] New run (game + rules); Encounters list in route order, with the dupes clause
-- [ ] Box, party and graveyard; mark Pokémon as fainted
-- [ ] Bosses list with level caps; mark bosses as beaten
+- [ ] Migration 2: `runs`, `run_pokemon`, `run_encounters`, `run_bosses` and a `run_id` column on `teams` (added, nothing dropped or rewritten); `RunRepository` with a SQL version and an in-memory mock, tested
+  - A run owns one Nuzlocke-mode **party team** (`teams.run_id`). Moving a Pokémon into the party adds it to that team as a member; boxing it or marking it dead removes it. So the shared Team, Editor, Analysis and Damage calc screens work on a run unchanged. `run_pokemon` stays the record of every catch (nickname, species, where it was caught, status, where and how it died).
+- [ ] Nuzlocke rules in `core/nuzlocke.ts` (tested): first encounter per area only; dupes clause by evolution family (from `evolutions.json`); shiny clause; species clause; dead Pokémon can't join the party; the level cap is the ace level of the next boss not yet beaten
+- [ ] Area order: `data/games/<game>/areas.json` for Emerald, Platinum and Black 2/White 2, in story order, with source URLs (Pokémon Database walkthroughs; Bulbapedia refuses automated fetches). Areas are matched to PokéAPI encounter areas by name and checked by a test. Games without a file fall back to PokéAPI's area order, labelled "not in story order", and any game can add custom areas (gifts, static encounters)
+- [ ] **Nuzlocke** in the app bar opens the runs list; **New run** picks the game, name and rules (Nuzlocke enabled in New team)
+- [ ] Run screen with tabs:
+  - **Encounters:** the game's areas in order; for each, pick what you found (from what's catchable there, with method and levels) and log caught, failed, fled or skipped. The dupes and species clauses mark blocked Pokémon before you pick, and say why
+  - **Box:** party (up to 6) and box; move between them, nickname, and mark one as fainted (where and to what)
+  - **Graveyard:** the fallen, with where they were caught, where they died and what killed them
+  - **Bosses:** the game's bosses in story order with level caps ("Next: Roxanne, cap Lv 15"); mark them as beaten, and the cap moves on
+- [ ] Run status (active, won, lost, abandoned) and the Team sheet's "fallen" section (section 5)
 
 **9. Nuzlocke helper**
-- [ ] Curated boss teams for 2–3 games (Emerald, Platinum, Black 2/White 2)
-- [ ] Boss prep: best six from living Pokémon vs. the next boss at the level cap, with damage calcs
-- [ ] Danger warnings and encounter tips
+- [ ] Curated boss teams for Emerald, Platinum and Black 2/White 2: species, levels, and moves, items and abilities where a source lists them, added to each `bosses.json` with its source. Anything not verified is marked unverified, never guessed; tests check real species and moves, and levels 1 to 100
+- [ ] Boss prep: the best six living Pokémon for the next boss at the level cap, using `@smogon/calc` in `calc.worker.ts` against the boss's real team. Each pick shows its numbers ("2HKOs Nosepass; nothing on Roxanne's team OHKOs it"), with the weights in one config object in `core/`
+- [ ] Danger warnings ("Nosepass's Rock Tomb can KO your Wingull at Lv 13") and encounter tips (which Pokémon on the next areas best cover the next bosses)
 
 **10. Later**
 - [ ] More Nuzlocke games
@@ -731,7 +740,7 @@ export class UpdateService {
 - **Stay portable:** avoid Windows-only code (hard-coded `C:\` paths, Windows-only Rust crates) so macOS and Linux can be added later without rewrites. Use Tauri's path APIs for file locations.
 - **Curated game data:** boss teams and level caps differ between versions (for example Emerald vs. Ruby/Sapphire). Store them per game, record the source for every file, and never guess. Wrong boss data would ruin a Nuzlocke run.
 - **Bulbapedia license:** Creative Commons BY-NC-SA. Fine for a free app with attribution; check the current terms, and credit it in the About screen.
-- **Scope:** three modes is a lot. Finish version 1 (Competitive + Normal run) before starting Nuzlocke.
+- **Scope:** three modes is a lot. Competitive and Normal run were finished first; Nuzlocke was then pulled ahead of the release work (section 11) so the first release has all three modes. Build it in small steps that each leave the app working.
 - **Credits:** PokéAPI, Pokémon Showdown (`@pkmn`, MIT), `@smogon/calc`, Smogon usage statistics, Bulbapedia and Pokémon Database (curated game data). Include the standard notice that Pokémon is a trademark of Nintendo, Game Freak and The Pokémon Company, and keep it non-commercial.
 
 ---

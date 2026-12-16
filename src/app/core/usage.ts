@@ -147,10 +147,16 @@ export function formatCutoffs(listing: string, format: string): number[] {
   return [...listing.matchAll(new RegExp(`href="${escaped}-(\\d+)\\.json"`, 'g'))].map((m) => Number(m[1])).sort((a, b) => a - b);
 }
 
-// the second-highest cutoff (1695 for ou, 1630 for most others): good players, still a decent sample
-export function pickCutoff(cutoffs: number[]): number | null {
+// which of smogon's rating cutoffs to download: the second-highest (1695 for ou, 1630 for most others) is good players
+// with a decent sample; highest is top players only; all counts every battle (cutoff 0)
+export type CutoffChoice = 'second' | 'highest' | 'all';
+
+export function pickCutoff(cutoffs: number[], choice: CutoffChoice = 'second'): number | null {
   const sorted = [...new Set(cutoffs)].sort((a, b) => a - b);
-  return sorted.length ? sorted[Math.max(0, sorted.length - 2)] : null;
+  if (!sorted.length) return null;
+  if (choice === 'highest') return sorted[sorted.length - 1];
+  if (choice === 'all') return sorted[0];
+  return sorted[Math.max(0, sorted.length - 2)];
 }
 
 // ---------- sql ----------
@@ -160,11 +166,12 @@ export function pickCutoff(cutoffs: number[]): number | null {
 export const sqlText = (s: string): string => `'${s.replace(/'/g, "''")}'`;
 export const sqlNum = (n: number | null): string => (n === null || !Number.isFinite(n) ? 'NULL' : String(n));
 
-// replaces this format/month/cutoff and drops all but the newest months of the format
+// replaces this format's month (at any cutoff, so a changed cutoff setting doesn't leave the old one winning)
+// and drops all but the newest months of the format
 export function importSql(imp: UsageImport): string {
   const { format, month, cutoff, battles } = imp.source;
   const key = `${sqlText(format)}, ${sqlText(month)}, ${sqlNum(cutoff)}`;
-  const where = `format = ${sqlText(format)} AND month = ${sqlText(month)} AND cutoff = ${sqlNum(cutoff)}`;
+  const where = `format = ${sqlText(format)} AND month = ${sqlText(month)}`;
   const tables = ['stats_meta', 'usage', 'usage_detail', 'usage_teammates', 'usage_counters'];
 
   const usage: string[] = [];

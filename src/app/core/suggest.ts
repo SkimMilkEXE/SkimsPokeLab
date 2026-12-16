@@ -24,6 +24,8 @@ export const SUGGEST_WEIGHTS = {
   minUsagePct: 1, // rarer pokemon are skipped: their teammate lift comes from a handful of players
 };
 
+export type SuggestWeights = typeof SUGGEST_WEIGHTS;
+
 export interface SuggestMember {
   name: string;
   species: string;
@@ -41,6 +43,8 @@ export interface SuggestInput {
   gen: number;
   doubles: boolean;
   moveName?: (id: string) => string; // smogon id -> name, for the reasons
+  minBattles?: number; // settings: pokemon on fewer teams are skipped (default USAGE_LIMITS.smallSample)
+  weights?: Partial<SuggestWeights>; // settings: the user's part weights
 }
 
 export interface Suggestion {
@@ -65,7 +69,7 @@ export function sharedWeaknesses(team: SuggestMember[], chart: TypeChart, gen: n
 }
 
 export function suggestTeammates(input: SuggestInput): Suggestion[] {
-  const w = SUGGEST_WEIGHTS;
+  const w = { ...SUGGEST_WEIGHTS, ...input.weights };
   const moveName = input.moveName ?? ((id: string) => id);
   const onTeam = new Set(input.team.map((m) => toID(m.species)));
   const byId = new Map(input.pokemon.map((p) => [toID(p.species), p]));
@@ -82,7 +86,7 @@ export function suggestTeammates(input: SuggestInput): Suggestion[] {
   const shared = sharedWeaknesses(input.team, input.chart, input.gen);
 
   return input.pokemon
-    .filter((p) => !onTeam.has(toID(p.species)) && p.rawCount >= USAGE_LIMITS.smallSample && p.usagePct >= w.minUsagePct
+    .filter((p) => !onTeam.has(toID(p.species)) && p.rawCount >= (input.minBattles ?? USAGE_LIMITS.smallSample) && p.usagePct >= w.minUsagePct
       && input.typesOf(p.species))
     .map((p): Suggestion => {
       const why: string[] = [];
@@ -141,10 +145,10 @@ export function suggestTeammates(input: SuggestInput): Suggestion[] {
 // patch the gaps (analysis screen): for each type, the most used pokemon that resist it or are immune to it
 export function patchGaps(
   gaps: string[], pokemon: PokemonUsage[], typesOf: (species: string) => string[] | null, chart: TypeChart, gen: number,
-  onTeam: string[], perType = 3,
+  onTeam: string[], perType = 3, minBattles: number = USAGE_LIMITS.smallSample,
 ): Map<string, { species: string; usagePct: number; multiplier: number }[]> {
   const team = new Set(onTeam.map(toID));
-  const pool = pokemon.filter((p) => !team.has(toID(p.species)) && p.rawCount >= USAGE_LIMITS.smallSample && typesOf(p.species));
+  const pool = pokemon.filter((p) => !team.has(toID(p.species)) && p.rawCount >= minBattles && typesOf(p.species));
   return new Map(gaps.map((attack) => [attack, pool
     .map((p) => ({ species: p.species, usagePct: p.usagePct, multiplier: effectiveness(chart, attack, typesOf(p.species) ?? [], p.abilities[0]?.value ?? null, gen) }))
     .filter((p) => p.multiplier < 1)

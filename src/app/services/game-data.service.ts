@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DexList, DexPokemon } from '../core/dex';
-import { Encounter, Evolution } from '../core/encounters';
+import { Encounter } from '../core/encounters';
+import { EvolutionRow } from '../core/evolutions';
 import { GameLearnsetFile } from '../core/learnsets';
 import { GameVersion } from '../core/team-list';
 
@@ -31,8 +32,8 @@ export class GameDataService {
     return this.load<{ encounterConditions: Record<string, string> }>('games.json').then((data) => data.encounterConditions);
   }
 
-  getEvolutions(): Promise<Evolution[]> {
-    return this.load<Evolution[]>('evolutions.json');
+  getEvolutions(): Promise<EvolutionRow[]> {
+    return this.load<EvolutionRow[]>('evolutions.json');
   }
 
   // one version's encounters; empty when pokeapi has none for it (scarlet/violet, legends games...)

@@ -18,6 +18,7 @@ export interface MoveOption {
   desc: string;
   learned: string[]; // "Lv 27", "TM", "Egg"...
   level: number | null;
+  drawback: boolean; // charge turn, recharge, self-ko or delayed hit
 }
 
 export interface AbilityOption {
@@ -127,9 +128,28 @@ export class ShowdownService {
         desc: move.shortDesc || move.desc,
         learned: labels,
         level,
+        drawback: !!(move.flags.charge || move.flags.recharge || move.flags.futuremove || move.selfdestruct),
       });
     }
     return { moves, gen: usedGen };
+  }
+
+  // species from `names` the format allows, with whether each is fully evolved. null for an unknown format
+  async legalSpecies(format: string | null, names: string[]): Promise<{ name: string; fullyEvolved: boolean }[] | null> {
+    const validator = await this.validator(format);
+    if (!validator) return null;
+    return names.flatMap((name) => {
+      const species = validator.dex.species.get(name);
+      if (!species.exists) return [];
+      const set: PokemonSet = { name, species: species.name, item: '', ability: '', moves: [], nature: '', gender: '', evs: {} as PokemonSet['evs'], ivs: {} as PokemonSet['ivs'], level: 100 };
+      return validator.checkSpecies(set, species, species, {}) ? [] : [{ name, fullyEvolved: !species.nfe }];
+    });
+  }
+
+  // the item a form can't exist without (Cornerstone Mask for Ogerpon-Cornerstone), or null
+  async requiredItem(species: string, gen: number): Promise<string | null> {
+    const dex = await this.dex(gen);
+    return dex.species.get(species).requiredItems?.[0] ?? null;
   }
 
   async abilities(species: string, gen: number): Promise<AbilityOption[]> {

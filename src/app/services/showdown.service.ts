@@ -195,6 +195,18 @@ export class ShowdownService {
     };
   }
 
+  // display names for smogon usage ids ("heavydutyboots" -> "Heavy-Duty Boots"). unlike nameLookup it accepts
+  // items from older games, since national dex stats list them. null for an id showdown doesn't know
+  async usageNames(gen: number): Promise<Record<'move' | 'item' | 'ability', (id: string) => string | null>> {
+    const dex = await this.dex(gen);
+    const name = (entry: { exists: boolean; name: string }) => (entry.exists ? entry.name : null);
+    return {
+      move: (id) => name(dex.moves.get(id)),
+      item: (id) => name(dex.items.get(id)),
+      ability: (id) => name(dex.abilities.get(id)),
+    };
+  }
+
   // each known move's type (lowercase) and category, for move chips and attack coverage
   async moveInfo(names: string[], gen: number): Promise<Map<string, { type: string; category: MoveOption['category'] }>> {
     const dex = await this.dex(gen);

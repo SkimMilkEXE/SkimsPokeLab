@@ -62,7 +62,7 @@ export class UsagePanel {
     const run = ++this.run;
     try {
       const [source, result, lookup] = await Promise.all([
-        this.repo.latestSource(format), this.repo.pokemon(format, species), this.showdown.nameLookup(gen, new Set()),
+        this.repo.latestSource(format), this.repo.pokemon(format, species), this.showdown.usageNames(gen),
       ]);
       if (run !== this.run) return; // a newer load took over
       // smogon stores ids ("heavydutyboots"); showdown turns them back into names

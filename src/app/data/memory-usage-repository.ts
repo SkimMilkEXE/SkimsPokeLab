@@ -25,6 +25,11 @@ export class MemoryUsageRepository extends UsageRepository {
     this.imports = this.imports.filter((i) => i.source.format !== format || keep.includes(i.source.month));
   }
 
+  async ranking(format: string): Promise<{ source: UsageSource; usage: Map<string, number> } | null> {
+    const found = this.newest(format);
+    return found ? { source: { ...found.source }, usage: new Map(found.pokemon.map((p) => [toID(p.species), p.usagePct])) } : null;
+  }
+
   async pokemon(format: string, species: string): Promise<UsageResult | null> {
     const found = this.newest(format);
     const usage = found?.pokemon.find((p) => toID(p.species) === toID(species));

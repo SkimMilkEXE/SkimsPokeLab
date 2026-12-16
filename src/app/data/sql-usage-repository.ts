@@ -22,6 +22,15 @@ export class SqlUsageRepository extends UsageRepository {
     await (await this.db).execute(importSql(imp));
   }
 
+  async ranking(format: string): Promise<{ source: UsageSource; usage: Map<string, number> } | null> {
+    const source = await this.latestSource(format);
+    if (!source) return null;
+    const rows = await (await this.db).select<{ species: string; usage_pct: number }[]>(
+      'SELECT species, usage_pct FROM usage WHERE format = $1 AND month = $2 AND cutoff = $3', [source.format, source.month, source.cutoff],
+    );
+    return { source, usage: new Map(rows.map((r) => [toID(r.species), r.usage_pct])) };
+  }
+
   async pokemon(format: string, species: string): Promise<UsageResult | null> {
     const source = await this.latestSource(format);
     if (!source) return null;

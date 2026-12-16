@@ -50,6 +50,8 @@ for (const [name, make] of [
       expect(found?.usage.counters[0].species).toBe('Corviknight');
       expect(await repo.pokemon('gen9ou', 'Pikachu')).toBeNull();
       expect(await repo.pokemon('gen9uu', 'Great Tusk')).toBeNull();
+      expect((await repo.ranking('gen9ou'))?.usage).toEqual(new Map([['greattusk', 30], ['gholdengo', 25]]));
+      expect(await repo.ranking('gen9uu')).toBeNull();
     });
 
     it('replaces a month on re-import and keeps only the newest three', async () => {

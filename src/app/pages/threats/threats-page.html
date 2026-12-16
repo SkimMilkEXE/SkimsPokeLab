@@ -1,0 +1,121 @@
+<main class="page">
+  <a class="back" [routerLink]="['/team', teamId]">Back to team</a>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="muted">Loading team…</p>
+    }
+    @case ('missing') {
+      <div>
+        <h1>Team not found</h1>
+        <p class="muted">It may have been deleted. Go back to <a routerLink="/">My teams</a> to pick another one.</p>
+      </div>
+    }
+    @case ('ready') {
+      @if (team(); as team) {
+        <header class="head">
+          <h1>Threat check</h1>
+          <p class="muted">{{ team.name }}: the {{ rules.count }} most used Pokémon in the format, each with its most common set, calculated against your team.</p>
+        </header>
+
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        @let c = check();
+        @switch (c.kind) {
+          @case ('running') {
+            <p class="muted" role="status">Running the damage calcs…</p>
+          }
+          @case ('no-format') {
+            <p class="muted">Pick a format on the team screen to check threats.</p>
+          }
+          @case ('no-members') {
+            <p class="muted">Add Pokémon on the team screen to check them against the format's threats.</p>
+          }
+          @case ('no-stats') {
+            <p class="muted">No usage stats are saved for {{ team.format }} yet. They download the next time the app starts.</p>
+          }
+          @case ('failed') {
+            <p class="error" role="alert">The threat check failed because the usage stats or the damage calculator could not be loaded.</p>
+          }
+          @case ('ready') {
+            @if (c.kind === 'ready') {
+              <p class="muted small">
+                From {{ c.source.format }} usage, {{ c.source.month }}, {{ c.source.cutoff }}+ rating. A member switches in safely when the
+                threat's best move does at most {{ rules.safeSwitch }}%; it answers the threat when one of its moves is a guaranteed 2HKO
+                (at least {{ rules.twoHit }}%). No boosts, weather or Tera.
+              </p>
+
+              <section aria-labelledby="threats-title">
+                <h2 id="threats-title">{{ threats().length }} {{ threats().length === 1 ? 'threat' : 'threats' }}</h2>
+                @if (!threats().length) {
+                  <p class="muted">Your team has an answer to each of them.</p>
+                }
+                <ol class="list">
+                  @for (t of threats(); track t.species) {
+                    <ng-container *ngTemplateOutlet="row; context: { $implicit: t, threat: true }" />
+                  }
+                </ol>
+              </section>
+
+              @if (answered().length) {
+                <details class="answered">
+                  <summary>Answered ({{ answered().length }})</summary>
+                  <ol class="list">
+                    @for (t of answered(); track t.species) {
+                      <ng-container *ngTemplateOutlet="row; context: { $implicit: t, threat: false }" />
+                    }
+                  </ol>
+                </details>
+              }
+            }
+          }
+        }
+
+        <ng-template #row let-t let-threat="threat">
+          <li class="threat" [class.is-threat]="threat">
+            <div class="top">
+              <app-sprite [index]="spriteOf(t.species)" [label]="t.species" [size]="56" />
+              <div class="name">
+                <strong>{{ t.species }}</strong>
+                <span class="muted small">On {{ t.usagePct }}% of teams</span>
+              </div>
+              <div class="actions">
+                <a class="button-link" [routerLink]="['/team', team.id, 'calc']" [queryParams]="{ opponent: t.species }">Calc</a>
+                @if (threat && t.fixes.length) {
+                  <button type="button" class="quiet" [attr.aria-expanded]="fixing() === t.species"
+                    (click)="fixing.set(fixing() === t.species ? null : t.species)">Fix it</button>
+                }
+              </div>
+            </div>
+            <ul class="reasons">
+              @for (line of t.reasons; track $index) {
+                <li>{{ line }}</li>
+              }
+            </ul>
+            @if (fixing() === t.species) {
+              <div class="fixes">
+                <p class="small">Smogon's top checks for {{ t.species }}:</p>
+                <ul>
+                  @for (fix of t.fixes; track fix) {
+                    <li>
+                      <app-sprite [index]="spriteOf(fix)" [label]="fix" [size]="40" />
+                      <span>{{ fix }}</span>
+                      <button type="button" class="quiet" (click)="addFix(fix)" [disabled]="emptySlot() === null || adding() !== null">
+                        {{ adding() === fix ? 'Adding…' : 'Add' }}
+                      </button>
+                    </li>
+                  }
+                </ul>
+                @if (emptySlot() === null) {
+                  <p class="muted small">The team is full. Remove a member on the team screen to add one.</p>
+                }
+              </div>
+            }
+          </li>
+        </ng-template>
+      }
+    }
+  }
+</main>

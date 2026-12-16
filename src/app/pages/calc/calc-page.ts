@@ -42,7 +42,8 @@ export class CalcPage implements OnInit {
   private readonly showdown = inject(ShowdownService);
   private readonly builder = inject(AutoBuildService);
   private readonly calc = inject(CalcService);
-  protected readonly teamId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+  private readonly route = inject(ActivatedRoute).snapshot;
+  protected readonly teamId = this.route.paramMap.get('id') ?? '';
 
   protected readonly presets = SPREAD_PRESETS;
   protected readonly weathers = WEATHERS;
@@ -163,7 +164,11 @@ export class CalcPage implements OnInit {
     } catch (err) {
       console.error(err);
       this.error.set('The damage calculator or Pokédex data could not be loaded.');
+      return;
     }
+    // opened from the threat check: start with that opponent
+    const opponent = this.entryOf(this.route.queryParamMap.get('opponent') ?? '');
+    if (opponent) await this.pickOpponent(opponent);
   }
 
   // the opponent starts as its typical build: the most common set from usage stats, or the simple rules

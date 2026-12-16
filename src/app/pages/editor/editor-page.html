@@ -59,7 +59,12 @@
                       <span>Remove {{ member.nickname || member.species }}?</span>
                       <button type="button" class="danger" (click)="remove()">Remove</button>
                       <button type="button" class="quiet" (click)="confirmRemove.set(false)">Keep</button>
+                    } @else if (confirmAutoBuild()) {
+                      <span>Replace {{ team.mode === 'competitive' ? 'moves, nature, EVs and item' : 'moves and nature' }}?</span>
+                      <button type="button" class="primary" (click)="autoBuild()">Auto-build</button>
+                      <button type="button" class="quiet" (click)="confirmAutoBuild.set(false)">Keep</button>
                     } @else {
+                      <button type="button" class="quiet" (click)="autoBuildClick()" [disabled]="!entry() || building()">{{ building() ? 'Building…' : 'Auto-build' }}</button>
                       <button type="button" class="quiet" (click)="changingSpecies.set(true)" [disabled]="!pokemon().length">Change Pokémon</button>
                       <button type="button" class="quiet" (click)="confirmRemove.set(true)">Remove</button>
                     }

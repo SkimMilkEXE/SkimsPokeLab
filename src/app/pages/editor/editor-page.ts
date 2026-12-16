@@ -14,6 +14,7 @@ import {
 import { STAT_LABELS } from '../../core/members';
 import { GameVersion, playthroughGames, teamGeneration } from '../../core/team-list';
 import { TeamRepository } from '../../data/team-repository';
+import { AutoBuildService } from '../../services/auto-build.service';
 import { GameDataService } from '../../services/game-data.service';
 import { AbilityOption, ItemOption, MoveOption, ShowdownService } from '../../services/showdown.service';
 import { Sprite } from '../../shared/sprite/sprite';
@@ -35,6 +36,7 @@ export class EditorPage {
   private readonly repo = inject(TeamRepository);
   private readonly gameData = inject(GameDataService);
   private readonly showdown = inject(ShowdownService);
+  private readonly builder = inject(AutoBuildService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -70,6 +72,8 @@ export class EditorPage {
   protected readonly movePickerSlot = signal<number | null>(null);
   protected readonly changingSpecies = signal(false);
   protected readonly confirmRemove = signal(false);
+  protected readonly confirmAutoBuild = signal(false);
+  protected readonly building = signal(false);
 
   protected readonly member = computed(() => this.team()?.members.find((m) => m.slot === this.slot()) ?? null);
 
@@ -295,6 +299,39 @@ export class EditorPage {
     if (!member || !entry.showdown) return;
     const team = this.team();
     if (team) await this.save(setMember(team, changeSpecies(member, entry.showdown, entry.abilities[0]?.name ?? null)));
+  }
+
+  // a member with moves already asks first, since auto-build replaces the set
+  protected autoBuildClick(): Promise<void> {
+    if (this.member()?.moves.length) {
+      this.confirmAutoBuild.set(true);
+      return Promise.resolve();
+    }
+    return this.autoBuild();
+  }
+
+  protected async autoBuild(): Promise<void> {
+    const team = this.team();
+    const member = this.member();
+    const entry = this.entry();
+    this.confirmAutoBuild.set(false);
+    if (!team || !member || !entry) return;
+    this.building.set(true);
+    try {
+      const built = await this.builder.build(member, entry, team, this.gen());
+      if (!built.moves.length) {
+        this.error.set(team.mode === 'competitive'
+          ? `${member.species} has no damaging moves to pick from.`
+          : `${member.species} knows no damaging level-up moves by level ${member.level}. Raise its level or pick moves by hand.`);
+        return;
+      }
+      await this.save(setMember(team, built));
+    } catch (err) {
+      console.error(err);
+      this.error.set('Auto-build failed because Showdown\'s data could not be loaded.');
+    } finally {
+      this.building.set(false);
+    }
   }
 
   protected async remove(): Promise<void> {

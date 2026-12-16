@@ -42,7 +42,13 @@
                 "output": "assets/games"
               }
             ],
-            "styles": ["src/styles.scss"],
+            "styles": [
+              "@fontsource/rubik/latin-400.css",
+              "@fontsource/rubik/latin-500.css",
+              "@fontsource/rubik/latin-700.css",
+              "@fontsource/rubik/latin-800.css",
+              "src/styles.scss"
+            ],
             "webWorkerTsConfig": "tsconfig.worker.json"
           },
           "configurations": {

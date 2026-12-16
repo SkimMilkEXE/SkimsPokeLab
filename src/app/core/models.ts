@@ -38,6 +38,63 @@ export interface Team {
   members: TeamMember[];
 }
 
+// ---------- nuzlocke runs ----------
+
+export type RunStatus = 'active' | 'won' | 'lost' | 'abandoned';
+
+export interface RunRules {
+  dupes: boolean; // skip species (by evolution family) already caught
+  shiny: boolean; // shinies can always be caught
+  species: boolean; // no two of the same family in the run, even across areas
+  setMode: boolean; // no switching after a knockout
+}
+
+export interface Run {
+  id: string;
+  name: string;
+  game: string; // game version id
+  rules: RunRules;
+  status: RunStatus;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type RunPokemonStatus = 'party' | 'box' | 'dead' | 'released';
+
+// one catch. while in the party its set lives on the run's team, at partySlot
+export interface RunPokemon {
+  id: string;
+  runId: string;
+  species: string; // showdown name
+  nickname: string | null;
+  level: number | null;
+  area: string; // where it was caught
+  shiny: boolean;
+  status: RunPokemonStatus;
+  partySlot: number | null; // 0-5 while in the party, else null
+  diedAt: string | null; // where it fainted
+  diedTo: string | null; // what knocked it out
+  set: TeamMember | null; // its set while boxed or dead, so moves survive leaving the party
+  caughtAt: number;
+}
+
+export type EncounterOutcome = 'caught' | 'failed' | 'fled' | 'skipped' | 'dupe';
+
+// the one counted encounter for an area
+export interface RunEncounter {
+  runId: string;
+  area: string;
+  species: string | null;
+  outcome: EncounterOutcome;
+  runPokemonId: string | null;
+}
+
+export interface RunBoss {
+  runId: string;
+  bossId: string;
+  beatenAt: number;
+}
+
 export interface Folder {
   id: string;
   name: string;

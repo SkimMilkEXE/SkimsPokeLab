@@ -1,8 +1,11 @@
-import { Provider } from '@angular/core';
+import { inject, Provider } from '@angular/core';
 import { isTauri } from '@tauri-apps/api/core';
+import { MemoryRunRepository } from './memory-run-repository';
 import { MemoryTeamRepository } from './memory-team-repository';
 import { MemoryUsageRepository } from './memory-usage-repository';
 import { runMigrations, SqlDb } from './migrations/migrations';
+import { RunRepository } from './run-repository';
+import { SqlRunRepository } from './sql-run-repository';
 import { SqlTeamRepository } from './sql-team-repository';
 import { SqlUsageRepository } from './sql-usage-repository';
 import { TeamRepository } from './team-repository';
@@ -34,6 +37,11 @@ export function provideRepositories(): Provider[] {
     {
       provide: UsageRepository,
       useFactory: () => (isTauri() ? new SqlUsageRepository(openDatabase()) : new MemoryUsageRepository()),
+    },
+    {
+      provide: RunRepository,
+      // the mock needs the teams so deleting a run also deletes its party team
+      useFactory: () => (isTauri() ? new SqlRunRepository(openDatabase()) : new MemoryRunRepository(inject(TeamRepository))),
     },
   ];
 }

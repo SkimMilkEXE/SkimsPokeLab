@@ -6,188 +6,234 @@
 
   @let s = settings.value();
 
-  <section class="panel" aria-labelledby="appearance-title">
-    <header class="panel-head">
-      <span class="icon-badge"><app-icon name="palette" /></span>
-      <div>
-        <p class="eyebrow">Look</p>
-        <h2 id="appearance-title">Appearance</h2>
-      </div>
-    </header>
-    <fieldset class="themes">
-      <legend class="muted small">Match Windows follows the light or dark setting in Windows.</legend>
-      @for (option of themeOptions; track option.value) {
-        <label class="choice">
-          <input type="radio" name="theme" [value]="option.value" [checked]="s.theme === option.value" (change)="settings.update({ theme: option.value })" />
-          <strong>{{ option.label }}</strong>
-        </label>
-      }
-    </fieldset>
-    <label class="choice">
-      <input type="checkbox" [checked]="s.dyslexiaFont" (change)="settings.update({ dyslexiaFont: !s.dyslexiaFont })" />
-      <span>
-        <strong>Dyslexia-friendly font</strong>
-        <span class="muted small">Uses OpenDyslexic for all text. Its heavier letter bottoms help stop letters from flipping or swapping.</span>
-      </span>
-    </label>
-  </section>
+  <div class="layout">
+    <!-- section list: jumps down the page, sticks while scrolling -->
+    <nav class="toc" aria-label="Settings sections">
+      <button type="button" (click)="appearance.scrollIntoView({ behavior: 'smooth' })"><app-icon name="palette" />Appearance</button>
+      <button type="button" (click)="usageStats.scrollIntoView({ behavior: 'smooth' })"><app-icon name="chart" />Usage stats</button>
+      <button type="button" (click)="suggestions.scrollIntoView({ behavior: 'smooth' })"><app-icon name="sliders" />Suggestions</button>
+      <button type="button" (click)="updatesPanel.scrollIntoView({ behavior: 'smooth' })"><app-icon name="download" />Updates</button>
+      <button type="button" (click)="about.scrollIntoView({ behavior: 'smooth' })"><app-icon name="tube" />About</button>
+    </nav>
 
-  <section class="panel" aria-labelledby="app-updates-title">
-    <header class="panel-head">
-      <span class="icon-badge"><app-icon name="download" /></span>
-      <div>
-        <p class="eyebrow">{{ version() ? 'Version ' + version() : 'App' }}</p>
-        <h2 id="app-updates-title">App updates</h2>
-      </div>
-    </header>
-    @if (inApp) {
-      <label class="choice">
-        <input type="checkbox" [checked]="s.checkUpdates" (change)="settings.update({ checkUpdates: !s.checkUpdates })" />
-        <span>
-          <strong>Check for updates when the app starts</strong>
-          <span class="muted small">New versions are never installed until you click Update now.</span>
-        </span>
-      </label>
-      <div class="row-actions">
-        <button type="button" class="quiet" (click)="checkForUpdate()" [disabled]="checking()">
-          <app-icon name="download" />{{ checking() ? 'Checking…' : 'Check for updates' }}
-        </button>
-        @if (appUpdates.available(); as update) {
-          <span class="small">Version {{ update.version }} is ready. Use Update now at the top of the window.</span>
-        } @else if (upToDate()) {
-          <span class="muted small">You have the latest version.</span>
-        } @else if (appUpdates.error(); as message) {
-          <span class="error small" role="alert">{{ message }}</span>
-        }
-      </div>
-    } @else {
-      <p class="muted small">Updates are available in the desktop app.</p>
-    }
-  </section>
+    <div class="sections">
+      <section #appearance class="panel" aria-labelledby="appearance-title">
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="palette" /></span>
+          <div>
+            <p class="eyebrow">Look</p>
+            <h2 id="appearance-title">Appearance</h2>
+          </div>
+        </header>
 
-  <section class="panel" aria-labelledby="usage-title">
-    <header class="panel-head">
-      <span class="icon-badge"><app-icon name="chart" /></span>
-      <div>
-        <p class="eyebrow">Smogon data</p>
-        <h2 id="usage-title">Usage stats</h2>
-      </div>
-    </header>
-    <p class="muted small">Competitive helpers use Smogon's monthly usage stats for the format.</p>
-
-    <fieldset>
-      <legend>Rating cutoff</legend>
-      @for (option of cutoffOptions; track option.value) {
-        <label class="choice">
-          <input type="radio" name="cutoff" [value]="option.value" [checked]="s.cutoff === option.value" (change)="setCutoff(option.value)" />
-          <span>
-            <strong>{{ option.label }}</strong>
-            <span class="muted small">{{ option.note }}</span>
-          </span>
-        </label>
-      }
-    </fieldset>
-
-    <label class="field">
-      <span>Minimum teams</span>
-      <input #minBattles type="number" [min]="limits.minBattles.min" [max]="limits.minBattles.max" step="50"
-        [value]="s.minBattles" (change)="setMinBattles(minBattles)" />
-      <span class="muted small">
-        Pokémon on fewer teams than this are flagged as a small sample and left out of suggestions, the threat check and set auto-fill.
-        Default {{ defaults.minBattles }}.
-      </span>
-    </label>
-  </section>
-
-  <section class="panel" aria-labelledby="weights-title">
-    <header class="panel-head">
-      <span class="icon-badge"><app-icon name="sliders" /></span>
-      <div>
-        <p class="eyebrow">Helper</p>
-        <h2 id="weights-title">Teammate suggestions</h2>
-      </div>
-    </header>
-    <p class="muted small">How much each part counts in a suggestion's score, from 0 (ignored) to 3. Every suggestion still lists its reasons.</p>
-
-    <div class="weights">
-      @for (key of weightKeys; track key) {
-        <label class="weight">
-          <span class="weight-name">
-            <strong>{{ weightInfo[key].label }}</strong>
-            <span class="muted small">{{ weightInfo[key].note }}</span>
-          </span>
-          <input #weight type="range" [min]="limits.weight.min" [max]="limits.weight.max" step="0.25"
-            [value]="s.weights[key]" (input)="setWeight(key, weight)" [attr.aria-valuetext]="s.weights[key] + ' times'" />
-          <output class="weight-value">{{ s.weights[key] }}×</output>
-        </label>
-      }
-    </div>
-    <button type="button" class="quiet" (click)="settings.resetWeights()" [disabled]="!weightsChanged(s)">Reset to defaults</button>
-  </section>
-
-  <section class="panel" aria-labelledby="data-title">
-    <header class="panel-head">
-      <span class="icon-badge"><app-icon name="download" /></span>
-      <div>
-        <p class="eyebrow">Updates</p>
-        <h2 id="data-title">Data updates</h2>
-      </div>
-    </header>
-    <p class="muted small">
-      Smogon has no official API, so the app checks for a new month at most once a day per format, only when it starts,
-      and only for formats you have Competitive teams in. A month already saved is never downloaded again.
-    </p>
-
-    @if (updates.status(); as status) {
-      <p class="small" role="status">{{ status }}</p>
-    }
-    @if (updates.error(); as error) {
-      <p class="error small" role="alert">{{ error }}</p>
-    }
-    @if (!inApp) {
-      <p class="muted small">Running in a browser: stats only download in the desktop app.</p>
-    }
-
-    @if (loadError()) {
-      <p class="error small" role="alert">Your saved stats could not be read.</p>
-    } @else if (saved(); as list) {
-      @if (!list.length) {
-        <p class="muted small">No Competitive teams with a format yet, so there's nothing to download.</p>
-      } @else {
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Format</th>
-              <th scope="col">Month</th>
-              <th scope="col">Cutoff</th>
-              <th scope="col">Battles</th>
-              <th scope="col">Last checked</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of list; track row.format) {
-              <tr>
-                <td>{{ row.format }}</td>
-                @if (row.source; as src) {
-                  <td>{{ src.month }}</td>
-                  <td>{{ src.cutoff }}+</td>
-                  <td>{{ src.battles.toLocaleString() }}</td>
-                } @else {
-                  <td colspan="3" class="muted">Not downloaded yet</td>
+        <fieldset class="tiles themes">
+          <legend class="visually-hidden">Theme</legend>
+          @for (option of themeOptions; track option.value) {
+            <label class="tile" [class.selected]="s.theme === option.value">
+              <input type="radio" class="visually-hidden" name="theme" [value]="option.value" [checked]="s.theme === option.value" (change)="settings.update({ theme: option.value })" />
+              <!-- a tiny window drawn in that theme's own colors -->
+              <span class="preview" aria-hidden="true">
+                @if (option.value !== 'dark') {
+                  <span class="window light"><i></i><i></i><i></i></span>
                 }
-                <td>{{ row.checkedAt ? (row.checkedAt | date: 'medium') : 'Never' }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-    } @else {
-      <p class="muted small">Loading saved stats…</p>
-    }
+                @if (option.value !== 'light') {
+                  <span class="window dark"><i></i><i></i><i></i></span>
+                }
+              </span>
+              <strong>{{ option.label }}</strong>
+            </label>
+          }
+        </fieldset>
+        <p class="muted small">Match Windows follows the light or dark setting in Windows.</p>
 
-    <button type="button" class="quiet" (click)="checkAgain()">Check again next launch</button>
-    @if (recheckNote(); as note) {
-      <p class="muted small" role="status">{{ note }}</p>
-    }
-  </section>
+        <label class="setting-row">
+          <span>
+            <strong>Dyslexia-friendly font</strong>
+            <span class="muted small">Uses OpenDyslexic for all text. Its heavier letter bottoms help stop letters from flipping or swapping.</span>
+          </span>
+          <input type="checkbox" role="switch" class="switch" [checked]="s.dyslexiaFont" (change)="settings.update({ dyslexiaFont: !s.dyslexiaFont })" />
+        </label>
+      </section>
+
+      <section #usageStats class="panel" aria-labelledby="usage-title">
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="chart" /></span>
+          <div>
+            <p class="eyebrow">Smogon data</p>
+            <h2 id="usage-title">Usage stats</h2>
+          </div>
+        </header>
+        <p class="muted small">Competitive helpers use Smogon's monthly usage stats for the format.</p>
+
+        <fieldset class="tiles cutoffs">
+          <legend>Rating cutoff</legend>
+          @for (option of cutoffOptions; track option.value) {
+            <label class="tile option" [class.selected]="s.cutoff === option.value">
+              <input type="radio" class="visually-hidden" name="cutoff" [value]="option.value" [checked]="s.cutoff === option.value" (change)="setCutoff(option.value)" />
+              <strong>{{ option.label }}</strong>
+              <span class="muted small">{{ option.note }}</span>
+            </label>
+          }
+        </fieldset>
+
+        <div class="setting-row">
+          <label for="min-battles">
+            <strong>Minimum teams</strong>
+            <span class="muted small">
+              Pokémon on fewer teams than this are flagged as a small sample and left out of suggestions, the threat check and set auto-fill.
+              Default {{ defaults.minBattles }}.
+            </span>
+          </label>
+          <input #minBattles id="min-battles" type="number" [min]="limits.minBattles.min" [max]="limits.minBattles.max" step="50"
+            [value]="s.minBattles" (change)="setMinBattles(minBattles)" />
+        </div>
+      </section>
+
+      <section #suggestions class="panel" aria-labelledby="weights-title">
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="sliders" /></span>
+          <div>
+            <p class="eyebrow">Helper</p>
+            <h2 id="weights-title">Teammate suggestions</h2>
+          </div>
+          <button type="button" class="quiet" (click)="settings.resetWeights()" [disabled]="!weightsChanged(s)">Reset to defaults</button>
+        </header>
+        <p class="muted small">How much each part counts in a suggestion's score, from 0 (ignored) to 3. Every suggestion still lists its reasons.</p>
+
+        <div class="weights">
+          @for (key of weightKeys; track key) {
+            <label class="weight">
+              <span class="weight-name">
+                <strong>{{ weightInfo[key].label }}</strong>
+                <span class="muted small">{{ weightInfo[key].note }}</span>
+              </span>
+              <input #weight type="range" [min]="limits.weight.min" [max]="limits.weight.max" step="0.25"
+                [value]="s.weights[key]" (input)="setWeight(key, weight)" [attr.aria-valuetext]="s.weights[key] + ' times'" />
+              <output class="weight-value">{{ s.weights[key] }}×</output>
+            </label>
+          }
+        </div>
+      </section>
+
+      <section #updatesPanel class="panel" aria-labelledby="updates-title">
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="download" /></span>
+          <div>
+            <p class="eyebrow">{{ version() ? 'Version ' + version() : 'App and data' }}</p>
+            <h2 id="updates-title">Updates</h2>
+          </div>
+        </header>
+
+        <h3>App</h3>
+        @if (inApp) {
+          <label class="setting-row">
+            <span>
+              <strong>Check for updates when the app starts</strong>
+              <span class="muted small">New versions are never installed until you click Update now.</span>
+            </span>
+            <input type="checkbox" role="switch" class="switch" [checked]="s.checkUpdates" (change)="settings.update({ checkUpdates: !s.checkUpdates })" />
+          </label>
+          <div class="row-actions">
+            <button type="button" class="quiet" (click)="checkForUpdate()" [disabled]="checking()">
+              <app-icon name="download" />{{ checking() ? 'Checking…' : 'Check for updates' }}
+            </button>
+            @if (appUpdates.available(); as update) {
+              <span class="small">Version {{ update.version }} is ready. Use Update now at the top of the window.</span>
+            } @else if (upToDate()) {
+              <span class="muted small">You have the latest version.</span>
+            } @else if (appUpdates.error(); as message) {
+              <span class="error small" role="alert">{{ message }}</span>
+            }
+          </div>
+        } @else {
+          <p class="muted small">Updates are available in the desktop app.</p>
+        }
+
+        <h3>Usage stats</h3>
+        <p class="muted small">
+          Smogon has no official API, so the app checks for a new month at most once a day per format, only when it starts,
+          and only for formats you have Competitive teams in. A month already saved is never downloaded again.
+        </p>
+
+        @if (updates.status(); as status) {
+          <p class="small" role="status">{{ status }}</p>
+        }
+        @if (updates.error(); as error) {
+          <p class="error small" role="alert">{{ error }}</p>
+        }
+        @if (!inApp) {
+          <p class="muted small">Running in a browser: stats only download in the desktop app.</p>
+        }
+
+        @if (loadError()) {
+          <p class="error small" role="alert">Your saved stats could not be read.</p>
+        } @else if (saved(); as list) {
+          @if (!list.length) {
+            <p class="muted small">No Competitive teams with a format yet, so there's nothing to download.</p>
+          } @else {
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Format</th>
+                  <th scope="col">Month</th>
+                  <th scope="col">Cutoff</th>
+                  <th scope="col">Battles</th>
+                  <th scope="col">Last checked</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of list; track row.format) {
+                  <tr>
+                    <td>{{ formatName(row.format) }}</td>
+                    @if (row.source; as src) {
+                      <td>{{ src.month + '-01' | date: 'MMM y' }}</td>
+                      <td>{{ src.cutoff }}+</td>
+                      <td>{{ src.battles.toLocaleString() }}</td>
+                    } @else {
+                      <td colspan="3" class="muted">Not downloaded yet</td>
+                    }
+                    <td>{{ row.checkedAt ? (row.checkedAt | date: 'medium') : 'Never' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        } @else {
+          <p class="muted small">Loading saved stats…</p>
+        }
+
+        <div class="row-actions">
+          <button type="button" class="quiet" (click)="checkAgain()">Check again next launch</button>
+          @if (recheckNote(); as note) {
+            <span class="muted small" role="status">{{ note }}</span>
+          }
+        </div>
+      </section>
+
+      <section #about class="panel" aria-labelledby="about-title">
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="tube" /></span>
+          <div>
+            <p class="eyebrow">{{ version() ? "Skim's PokeLab " + version() : "Skim's PokeLab" }}</p>
+            <h2 id="about-title">About and credits</h2>
+          </div>
+        </header>
+        <p class="small">A free, non-commercial team planner by SkimMilk.EXE. Every suggestion comes from the data below, never from AI.</p>
+        <!-- shortcut: urls are shown as text, the app can't open a browser yet; add the opener plugin if people want clickable links -->
+        <dl class="credits">
+          @for (credit of credits; track credit.name) {
+            <div>
+              <dt>{{ credit.name }}</dt>
+              <dd class="small">{{ credit.use }}</dd>
+              <dd class="small url">{{ credit.url }}</dd>
+            </div>
+          }
+        </dl>
+        <p class="muted small">
+          Pokémon and Pokémon character names are trademarks of Nintendo. Pokémon is © Nintendo, Game Freak and The Pokémon Company.
+          This app is a fan project and is not affiliated with or endorsed by them. Full license texts are in THIRD-PARTY-NOTICES.md in the app's GitHub repository.
+        </p>
+      </section>
+    </div>
+  </div>
 </main>

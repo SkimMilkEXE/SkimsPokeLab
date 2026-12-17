@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, resource, signal } from '@angular/core';
 import { getVersion } from '@tauri-apps/api/app';
 import { isTauri } from '@tauri-apps/api/core';
 import { AppSettings, DEFAULT_SETTINGS, SETTING_LIMITS, Theme, WEIGHT_KEYS, WeightKey } from '../../core/settings';
@@ -7,6 +7,7 @@ import { CutoffChoice, UsageSource } from '../../core/usage';
 import { TeamRepository } from '../../data/team-repository';
 import { UsageRepository } from '../../data/usage-repository';
 import { SettingsService } from '../../services/settings.service';
+import { ShowdownService } from '../../services/showdown.service';
 import { StatsUpdateService } from '../../services/stats-update.service';
 import { UpdateService } from '../../services/update.service';
 import { Icon } from '../../shared/icon/icon';
@@ -37,6 +38,15 @@ const WEIGHT_INFO: Record<WeightKey, { label: string; note: string }> = {
   usage: { label: 'Usage', note: 'How popular it is in the format' },
 };
 
+const CREDITS: { name: string; use: string; url: string }[] = [
+  { name: 'PokéAPI', use: 'Pokémon, Pokédex, evolution, encounter and learnset data, and sprites.', url: 'pokeapi.co' },
+  { name: 'Pokémon Showdown (@pkmn/sim)', use: 'Format rules, legality checks, learnsets and Showdown text. MIT license.', url: 'github.com/pkmn/ps' },
+  { name: '@smogon/calc', use: 'Damage calculations. MIT license.', url: 'github.com/smogon/damage-calc' },
+  { name: 'Smogon', use: 'Monthly usage statistics for the competitive helpers.', url: 'smogon.com/stats' },
+  { name: 'Pokémon Database', use: 'Gym leader, Elite Four and champion teams and levels.', url: 'pokemondb.net' },
+  { name: 'Rubik and OpenDyslexic', use: 'Fonts, under the SIL Open Font License 1.1.', url: 'fontsource.org' },
+];
+
 // settings: appearance, usage stats cutoff and minimum sample, teammate suggestion weights, and the saved stats
 @Component({
   selector: 'app-settings-page',
@@ -58,6 +68,7 @@ export class SettingsPage implements OnInit {
   protected readonly weightInfo = WEIGHT_INFO;
   protected readonly limits = SETTING_LIMITS;
   protected readonly defaults = DEFAULT_SETTINGS;
+  protected readonly credits = CREDITS;
   protected readonly inApp = isTauri();
 
   protected readonly saved = signal<SavedStats[] | null>(null);
@@ -66,6 +77,14 @@ export class SettingsPage implements OnInit {
   protected readonly version = signal<string | null>(null);
   protected readonly checking = signal(false);
   protected readonly upToDate = signal(false);
+
+  // format display names ("[Gen 9] OU") for the saved stats table, ids until showdown's list loads
+  private readonly showdown = inject(ShowdownService);
+  private readonly formats = resource({ loader: () => this.showdown.formats() });
+
+  protected formatName(id: string): string {
+    return (this.formats.hasValue() ? this.formats.value() : []).find((f) => f.id === id)?.name ?? id;
+  }
 
   async ngOnInit(): Promise<void> {
     if (this.inApp) void getVersion().then((v) => this.version.set(v));

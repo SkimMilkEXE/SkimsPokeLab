@@ -164,6 +164,20 @@
                 </li>
               }
             </ol>
+
+            @if (fallen().length) {
+              <section class="fallen" aria-labelledby="fallen-title">
+                <h2 id="fallen-title">Fallen</h2>
+                <ul>
+                  @for (f of fallen(); track f.p.id) {
+                    <li>
+                      <app-sprite [index]="f.sprite" [label]="f.p.species" [size]="40" />
+                      <span>{{ fallenLine(f.p) }}</span>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
           </article>
         }
       }

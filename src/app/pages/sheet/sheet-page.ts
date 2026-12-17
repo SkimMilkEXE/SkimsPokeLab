@@ -4,12 +4,14 @@ import { toPng } from 'html-to-image';
 import { teamFileName } from '../../core/backup';
 import { DexPokemon } from '../../core/dex';
 import { formatEvs, STAT_LABELS } from '../../core/members';
-import { Team } from '../../core/models';
+import { RunPokemon, Team } from '../../core/models';
 import { toID } from '../../core/names';
 import { defaultLayout, SheetLayout, sheetFields, sheetText } from '../../core/sheet';
+import { fallenLine, fallenText } from '../../core/nuzlocke';
 import { exportTeam } from '../../core/showdown-text';
 import { calcStats, findNature, STAT_KEYS } from '../../core/stats';
 import { GameVersion, teamGeneration } from '../../core/team-list';
+import { RunRepository } from '../../data/run-repository';
 import { TeamRepository } from '../../data/team-repository';
 import { FileService } from '../../services/file.service';
 import { GameDataService } from '../../services/game-data.service';
@@ -38,6 +40,7 @@ const LAYOUTS: { layout: SheetLayout; label: string }[] = [
 })
 export class SheetPage implements OnInit {
   private readonly repo = inject(TeamRepository);
+  private readonly runs = inject(RunRepository);
   private readonly gameData = inject(GameDataService);
   private readonly showdown = inject(ShowdownService);
   private readonly files = inject(FileService);
@@ -55,6 +58,12 @@ export class SheetPage implements OnInit {
   private readonly pokemon = signal<DexPokemon[]>([]);
   private readonly games = signal<GameVersion[]>([]);
   protected readonly moveTypes = signal(new Map<string, { type: string }>());
+  protected readonly fallenLine = fallenLine;
+
+  // a nuzlocke run's dead, for the fallen section; empty for other teams
+  private readonly runPokemon = signal<RunPokemon[]>([]);
+  protected readonly fallen = computed(() =>
+    this.runPokemon().filter((p) => p.status === 'dead').map((p) => ({ p, sprite: this.byShowdownId().get(toID(p.species))?.sprite ?? null })));
 
   protected readonly layout = signal<SheetLayout>('full');
   private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
@@ -111,6 +120,14 @@ export class SheetPage implements OnInit {
       console.error(err);
       this.error.set('Pokédex data could not be loaded, so sprites, types and stats are missing.');
     }
+    if (team.runId) {
+      try {
+        this.runPokemon.set(await this.runs.listPokemon(team.runId));
+      } catch (err) {
+        console.error(err);
+        this.error.set("The run's fallen Pokémon could not be loaded.");
+      }
+    }
     // move colors are a nice-to-have; the sheet still works without them
     try {
       const moves = [...new Set(team.members.flatMap((m) => m.moves))];
@@ -162,7 +179,9 @@ export class SheetPage implements OnInit {
     const team = this.team();
     if (!team) return Promise.resolve();
     const layout = this.layout() === 'full' ? 'full' : 'open';
-    const text = sheetText({ trainer: this.trainer(), teamName: team.name, label: this.label() }, team, layout);
+    const text = [sheetText({ trainer: this.trainer(), teamName: team.name, label: this.label() }, team, layout), fallenText(this.runPokemon())]
+      .filter(Boolean)
+      .join('\n');
     return this.copy(text, layout === 'full' ? 'Full sheet copied.' : 'Open team sheet copied.');
   }
 

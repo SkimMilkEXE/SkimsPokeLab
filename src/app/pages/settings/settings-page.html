@@ -25,6 +25,39 @@
     </fieldset>
   </section>
 
+  <section class="panel" aria-labelledby="app-updates-title">
+    <header class="panel-head">
+      <span class="icon-badge"><app-icon name="download" /></span>
+      <div>
+        <p class="eyebrow">{{ version() ? 'Version ' + version() : 'App' }}</p>
+        <h2 id="app-updates-title">App updates</h2>
+      </div>
+    </header>
+    @if (inApp) {
+      <label class="choice">
+        <input type="checkbox" [checked]="s.checkUpdates" (change)="settings.update({ checkUpdates: !s.checkUpdates })" />
+        <span>
+          <strong>Check for updates when the app starts</strong>
+          <span class="muted small">New versions are never installed until you click Update now.</span>
+        </span>
+      </label>
+      <div class="row-actions">
+        <button type="button" class="quiet" (click)="checkForUpdate()" [disabled]="checking()">
+          <app-icon name="download" />{{ checking() ? 'Checking…' : 'Check for updates' }}
+        </button>
+        @if (appUpdates.available(); as update) {
+          <span class="small">Version {{ update.version }} is ready. Use Update now at the top of the window.</span>
+        } @else if (upToDate()) {
+          <span class="muted small">You have the latest version.</span>
+        } @else if (appUpdates.error(); as message) {
+          <span class="error small" role="alert">{{ message }}</span>
+        }
+      </div>
+    } @else {
+      <p class="muted small">Updates are available in the desktop app.</p>
+    }
+  </section>
+
   <section class="panel" aria-labelledby="usage-title">
     <header class="panel-head">
       <span class="icon-badge"><app-icon name="chart" /></span>

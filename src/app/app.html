@@ -48,4 +48,23 @@
     </a>
   </nav>
 </header>
+@if (updates.available(); as update) {
+  @if (!updates.dismissed()) {
+    <aside class="update-bar" role="status">
+      <app-icon name="download" />
+      <div class="update-text">
+        <strong>Version {{ update.version }} is available.</strong>
+        @if (updates.installing()) {
+          <span>Downloading{{ updates.progress() !== null ? ' ' + updates.progress() + '%' : '' }}… the app restarts when it's done.</span>
+        } @else if (updates.error()) {
+          <span class="error">{{ updates.error() }}</span>
+        } @else if (update.body) {
+          <span class="notes">{{ update.body }}</span>
+        }
+      </div>
+      <button type="button" class="primary" (click)="updates.install()" [disabled]="updates.installing()">Update now</button>
+      <button type="button" class="quiet" (click)="updates.dismissed.set(true)" [disabled]="updates.installing()">Later</button>
+    </aside>
+  }
+}
 <router-outlet />

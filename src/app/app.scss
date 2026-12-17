@@ -231,3 +231,32 @@
     display: none;
   }
 }
+
+// new app version banner, under the bar until "later" or the restart
+.update-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--line);
+  background: var(--glass);
+
+  .update-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  // release notes can be long; one line here, the full text is on the release page
+  .notes {
+    overflow: hidden;
+    color: var(--ink-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .error {
+    color: var(--danger);
+  }
+}

@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { getVersion } from '@tauri-apps/api/app';
 import { isTauri } from '@tauri-apps/api/core';
 import { AppSettings, DEFAULT_SETTINGS, SETTING_LIMITS, Theme, WEIGHT_KEYS, WeightKey } from '../../core/settings';
 import { CutoffChoice, UsageSource } from '../../core/usage';
@@ -7,6 +8,7 @@ import { TeamRepository } from '../../data/team-repository';
 import { UsageRepository } from '../../data/usage-repository';
 import { SettingsService } from '../../services/settings.service';
 import { StatsUpdateService } from '../../services/stats-update.service';
+import { UpdateService } from '../../services/update.service';
 import { Icon } from '../../shared/icon/icon';
 
 interface SavedStats {
@@ -48,6 +50,7 @@ export class SettingsPage implements OnInit {
   private readonly usage = inject(UsageRepository);
   protected readonly settings = inject(SettingsService);
   protected readonly updates = inject(StatsUpdateService);
+  protected readonly appUpdates = inject(UpdateService);
 
   protected readonly themeOptions = THEME_OPTIONS;
   protected readonly cutoffOptions = CUTOFF_OPTIONS;
@@ -60,8 +63,12 @@ export class SettingsPage implements OnInit {
   protected readonly saved = signal<SavedStats[] | null>(null);
   protected readonly loadError = signal(false);
   protected readonly recheckNote = signal<string | null>(null);
+  protected readonly version = signal<string | null>(null);
+  protected readonly checking = signal(false);
+  protected readonly upToDate = signal(false);
 
   async ngOnInit(): Promise<void> {
+    if (this.inApp) void getVersion().then((v) => this.version.set(v));
     try {
       const formats = [...new Set((await this.teams.listTeams()).flatMap((t) => (t.mode === 'competitive' && t.format ? [t.format] : [])))].sort();
       const checked = this.updates.lastChecked();
@@ -90,6 +97,15 @@ export class SettingsPage implements OnInit {
   protected setWeight(key: WeightKey, input: HTMLInputElement): void {
     const value = input.valueAsNumber;
     if (Number.isFinite(value)) this.settings.update({ weights: { ...this.settings.value().weights, [key]: value } });
+  }
+
+  // a click may check github for a new app version (only smogon is never fetched on a click)
+  protected async checkForUpdate(): Promise<void> {
+    this.checking.set(true);
+    this.upToDate.set(false);
+    const found = await this.appUpdates.check();
+    this.upToDate.set(!found && !this.appUpdates.error());
+    this.checking.set(false);
   }
 
   protected checkAgain(): void {

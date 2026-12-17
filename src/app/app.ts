@@ -5,6 +5,7 @@ import { filter, map } from 'rxjs';
 import { buildNav, teamIdFromUrl } from './core/nav-menu';
 import { TeamRepository } from './data/team-repository';
 import { StatsUpdateService } from './services/stats-update.service';
+import { UpdateService } from './services/update.service';
 import { Icon } from './shared/icon/icon';
 import { IconName } from './shared/icon/icons';
 
@@ -23,6 +24,7 @@ const NAV_ICONS: Record<string, IconName> = {
 export class App {
   private readonly router = inject(Router);
   private readonly teams = inject(TeamRepository);
+  protected readonly updates = inject(UpdateService);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -53,5 +55,6 @@ export class App {
 
   constructor() {
     void inject(StatsUpdateService).checkOnLaunch(); // runs in the background, never blocks startup
+    this.updates.checkOnLaunch();
   }
 }

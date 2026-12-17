@@ -15,6 +15,7 @@ export interface AppSettings {
   minBattles: number; // usage on fewer teams is flagged and left out of suggestions
   weights: Record<WeightKey, number>; // teammate suggestion parts, 0 turns one off
   theme: Theme;
+  checkUpdates: boolean; // look for a new app version on launch
 }
 
 export const SETTING_LIMITS = { minBattles: { min: 0, max: 100000 }, weight: { min: 0, max: 3 } };
@@ -24,6 +25,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   minBattles: USAGE_LIMITS.smallSample,
   weights: Object.fromEntries(WEIGHT_KEYS.map((k) => [k, SUGGEST_WEIGHTS[k]])) as Record<WeightKey, number>,
   theme: 'system',
+  checkUpdates: true,
 };
 
 const CUTOFFS: CutoffChoice[] = ['second', 'highest', 'all'];
@@ -39,5 +41,6 @@ export function readSettings(raw: unknown): AppSettings {
     minBattles: Math.round(clamp(saved.minBattles, SETTING_LIMITS.minBattles, DEFAULT_SETTINGS.minBattles)),
     weights: Object.fromEntries(WEIGHT_KEYS.map((k) => [k, clamp(weights[k], SETTING_LIMITS.weight, DEFAULT_SETTINGS.weights[k])])) as Record<WeightKey, number>,
     theme: THEMES.includes(saved.theme as Theme) ? (saved.theme as Theme) : DEFAULT_SETTINGS.theme,
+    checkUpdates: typeof saved.checkUpdates === 'boolean' ? saved.checkUpdates : DEFAULT_SETTINGS.checkUpdates,
   };
 }

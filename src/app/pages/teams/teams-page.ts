@@ -16,6 +16,7 @@ import { ShowdownService } from '../../services/showdown.service';
 import { FormatSelect } from '../../shared/format-select/format-select';
 import { Sprite } from '../../shared/sprite/sprite';
 import { Icon } from '../../shared/icon/icon';
+import { IconName } from '../../shared/icon/icons';
 
 const SLOTS = [0, 1, 2, 3, 4, 5];
 const BACKUP_FILES: FileFilter[] = [{ name: 'Showdown backup', extensions: ['txt'] }];
@@ -36,6 +37,7 @@ export class TeamsPage implements OnInit {
   private readonly files = inject(FileService);
 
   protected readonly modes = MODES;
+  protected readonly modeIcons: Record<TeamMode, IconName> = { competitive: 'trophy', normal: 'map', nuzlocke: 'stone' };
   protected readonly slots = SLOTS;
 
   protected readonly teams = signal<Team[]>([]);

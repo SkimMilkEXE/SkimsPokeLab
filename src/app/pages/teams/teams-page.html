@@ -22,12 +22,12 @@
   <aside class="rail">
     <nav class="folders" aria-label="Folders">
       <button type="button" class="folder" [class.active]="folderId() === null" (click)="folderId.set(null)">
-        <span>All teams</span>
+        <span><app-icon name="folder" />All teams</span>
         <span class="count">{{ teams().length }}</span>
       </button>
       @for (folder of folders(); track folder.id) {
         <button type="button" class="folder" [class.active]="folderId() === folder.id" (click)="folderId.set(folder.id)">
-          <span>{{ folder.name }}</span>
+          <span><app-icon name="folder" />{{ folder.name }}</span>
           <span class="count">{{ folderCounts().get(folder.id) ?? 0 }}</span>
         </button>
       }
@@ -71,7 +71,13 @@
 
     @if (creating()) {
       <section class="new-team" aria-labelledby="new-team-title">
-        <h2 id="new-team-title">New team</h2>
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="plus" /></span>
+          <div>
+            <p class="eyebrow">Pick a mode to start</p>
+            <h2 id="new-team-title">New team</h2>
+          </div>
+        </header>
 
         <fieldset class="mode-picker">
           <legend>What is this team for?</legend>
@@ -85,6 +91,7 @@
                 [disabled]="!m.available"
                 (change)="draftMode.set(m.mode)"
               />
+              <span class="mode-icon"><app-icon [name]="modeIcons[m.mode]" /></span>
               <span class="mode-name">{{ m.label }}</span>
               <span class="mode-desc">{{ m.description }}</span>
             </label>
@@ -138,7 +145,13 @@
 
     @if (importing()) {
       <section class="new-team" aria-labelledby="import-title">
-        <h2 id="import-title">Import from Showdown</h2>
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="upload" /></span>
+          <div>
+            <p class="eyebrow">Paste a team's text</p>
+            <h2 id="import-title">Import from Showdown</h2>
+          </div>
+        </header>
 
         <div class="fields">
           <label>
@@ -193,7 +206,10 @@
 
     @for (modeGroup of visible(); track modeGroup.mode.mode) {
       <section class="mode-section" [attr.data-mode]="modeGroup.mode.mode">
-        <h2 class="mode-heading">{{ modeGroup.mode.label }}</h2>
+        <h2 class="mode-heading">
+          <span class="icon-badge"><app-icon [name]="modeIcons[modeGroup.mode.mode]" /></span>
+          {{ modeGroup.mode.label }}
+        </h2>
 
         @for (group of modeGroup.groups; track group.label) {
           <h3 class="group-heading">

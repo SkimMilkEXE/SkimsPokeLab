@@ -63,3 +63,6 @@ Thumbs.db
 # private planning notes and claude instructions
 /docs/*Plan.md
 CLAUDE.md
+
+# hand-made update files for attaching to github releases
+release/

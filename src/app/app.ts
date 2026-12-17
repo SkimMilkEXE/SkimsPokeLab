@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { isTauri } from '@tauri-apps/api/core';
 import { filter, map } from 'rxjs';
 import { buildNav, teamIdFromUrl } from './core/nav-menu';
 import { TeamRepository } from './data/team-repository';
@@ -22,6 +23,16 @@ const NAV_ICONS: Record<string, IconName> = {
   templateUrl: './app.html',
 })
 export class App {
+  protected readonly makerSite = 'https://skimmilkexe.dev';
+
+  // in the desktop app a link would load the site inside the app window, so hand it to the browser instead
+  protected async openMakerSite(event: MouseEvent): Promise<void> {
+    if (!isTauri()) return; // plain browser: the link opens a new tab
+    event.preventDefault();
+    const { openUrl } = await import('@tauri-apps/plugin-opener');
+    await openUrl(this.makerSite);
+  }
+
   private readonly router = inject(Router);
   private readonly teams = inject(TeamRepository);
   protected readonly updates = inject(UpdateService);

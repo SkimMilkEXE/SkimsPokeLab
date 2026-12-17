@@ -226,8 +226,27 @@
   color: var(--mode, var(--reagent));
 }
 
+// the maker's line at the bottom of every screen
+.app-footer {
+  padding: var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font: 500 var(--text-xs) var(--font-label);
+  text-align: center;
+}
+
+.maker {
+  color: var(--reagent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 @media print {
-  .app-bar {
+  .app-bar,
+  .app-footer {
     display: none;
   }
 }

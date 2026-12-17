@@ -23,7 +23,8 @@ export class StatsUpdateService {
   readonly imported = signal(0); // goes up after each import, so open panels reload
 
   async checkOnLaunch(): Promise<void> {
-    if (!isTauri()) return; // smogon blocks browser downloads; the mock repository stays empty
+    await this.seedSnapshot();
+    if (!isTauri()) return; // smogon blocks browser downloads, so the browser build only has the snapshot
     const checked = readChecked();
     try {
       // each format has its own day, so a team made today in a new format gets stats on the next launch
@@ -56,6 +57,21 @@ export class StatsUpdateService {
     }
   }
 
+  // fills formats that have no stats yet from the snapshot bundled with the app (npm run build-stats), so the helper
+  // works offline on first launch. a newer month from the check below replaces it
+  private async seedSnapshot(): Promise<void> {
+    try {
+      const index = await loadAsset<{ formats: string[] }>('index.json');
+      for (const format of index.formats) {
+        if (await this.usage.latestSource(format)) continue;
+        await this.usage.saveImport(await loadAsset<UsageImport>(`${format}.json`));
+        this.imported.update((n) => n + 1);
+      }
+    } catch (err) {
+      console.error(err); // a missing snapshot only means the helper waits for the first download
+    }
+  }
+
   // when each format was last checked (settings screen)
   lastChecked(): Record<string, number> {
     return readChecked();
@@ -83,6 +99,12 @@ function readChecked(): Record<string, number> {
   } catch {
     return {};
   }
+}
+
+async function loadAsset<T>(file: string): Promise<T> {
+  const res = await fetch(`assets/data/usage/${file}`);
+  if (!res.ok) throw new Error(`usage snapshot ${file} failed to load (${res.status})`);
+  return res.json() as Promise<T>;
 }
 
 function parseInWorker(text: string, month: string): Promise<UsageImport> {

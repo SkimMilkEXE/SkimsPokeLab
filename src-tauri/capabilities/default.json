@@ -17,6 +17,10 @@
     "updater:default",
     "process:allow-restart",
     {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://skimmilkexe.dev" }]
+    },
+    {
       "identifier": "http:default",
       "allow": [{ "url": "https://www.smogon.com/stats/*" }]
     }

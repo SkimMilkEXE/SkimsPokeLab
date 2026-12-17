@@ -10,6 +10,7 @@
     "tauri": "tauri",
     "lint": "ng lint",
     "build-data": "node scripts/build-data.mjs",
+    "build-stats": "node scripts/build-stats-snapshot.mjs",
     "test:scripts": "node --test scripts/*.test.mjs"
   },
   "private": true,

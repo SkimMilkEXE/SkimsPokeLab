@@ -42,6 +42,9 @@ export class App {
   });
 
   protected readonly team = computed(() => (this.openTeam.hasValue() ? this.openTeam.value() : null));
+
+  // the bar's color: the open team's mode, or nuzlocke on the run screens
+  protected readonly barMode = computed(() => this.team()?.mode ?? (this.url().startsWith('/nuzlocke') ? 'nuzlocke' : null));
   protected readonly menus = computed(() => buildNav(this.team()));
 
   protected iconFor(label: string): IconName {

@@ -32,6 +32,18 @@
                 <span>Format</span>
                 <app-format-select [value]="team.format ?? ''" (valueChange)="setFormat($event)" />
               </label>
+            } @else if (team.runId) {
+              <!-- a run's game is fixed, its bosses and encounters depend on it -->
+              @for (game of games(); track game.key) {
+                @if (game.key === team.game) {
+                  <span class="setting"><span>Game</span><strong>{{ game.name }}</strong></span>
+                }
+              }
+              <a class="button-link quiet" [routerLink]="['/nuzlocke', team.runId]"><app-icon name="stone" />Back to run</a>
+              <label class="setting toggle">
+                <input type="checkbox" [checked]="showAdvanced()" (change)="showAdvanced.set(!showAdvanced())" />
+                <span>Show advanced</span>
+              </label>
             } @else {
               <label class="setting">
                 <span>Game</span>

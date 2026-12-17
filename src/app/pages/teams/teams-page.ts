@@ -338,7 +338,7 @@ export class TeamsPage implements OnInit {
 
   private async refresh(): Promise<void> {
     const [teams, folders] = await Promise.all([this.repo.listTeams(), this.repo.listFolders()]);
-    this.teams.set(teams);
+    this.teams.set(teams.filter((t) => !t.runId)); // a run's party lives under Nuzlocke, deleting it here would break the run
     this.folders.set(folders);
   }
 

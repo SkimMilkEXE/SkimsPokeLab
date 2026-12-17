@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
 import { EncounterOutcome, Run, RunEncounter, RunPokemon } from '../../../core/models';
 import { checkEncounter, RunArea } from '../../../core/nuzlocke';
-import { RunRepository } from '../../../data/run-repository';
+import { RunStore } from '../run-store';
 import { RunService } from '../../../services/run.service';
 import { Icon } from '../../../shared/icon/icon';
 import { Sprite } from '../../../shared/sprite/sprite';
@@ -29,28 +29,20 @@ const OUTCOME_LABELS: Record<EncounterOutcome, string> = {
 export class EncountersPanel {
   readonly run = input.required<Run>();
 
-  private readonly runs = inject(RunRepository);
+  private readonly store = inject(RunStore);
   private readonly runService = inject(RunService);
   protected readonly outcomeLabels = OUTCOME_LABELS;
   protected readonly round = Math.round;
   protected readonly Infinity = Infinity;
 
-  // keyed by id and game only, so saving the run's status doesn't reload every area
+  // keyed by game only, so saving the run's status doesn't reload every area
   protected readonly data = resource({
-    params: () => `${this.run().id}|${this.run().game}`,
-    loader: async () => {
-      const { id, game } = this.run();
-      const [found, encounters, caught] = await Promise.all([
-        this.runService.nuzlocke(game), this.runs.listEncounters(id), this.runs.listPokemon(id),
-      ]);
-      this.encounters.set(encounters);
-      this.caught.set(caught);
-      return found;
-    },
+    params: () => this.run().game,
+    loader: ({ params: game }) => this.runService.nuzlocke(game),
   });
 
-  protected readonly encounters = signal<RunEncounter[]>([]);
-  protected readonly caught = signal<RunPokemon[]>([]);
+  protected readonly encounters = this.store.encounters;
+  protected readonly caught = this.store.caught;
   protected readonly error = signal<string | null>(null);
   protected readonly saving = signal(false);
 
@@ -128,8 +120,7 @@ export class EncountersPanel {
       status: 'box', partySlot: null, diedAt: null, diedTo: null, set: null, caughtAt: Date.now(),
     };
     await this.save(async () => {
-      await this.runs.savePokemon(caught);
-      this.caught.update((list) => [...list, caught]);
+      await this.store.savePokemon(caught);
       // a shiny caught under the shiny clause doesn't use up the area
       if (verdict.kind === 'open') await this.saveEncounter(area, 'caught', caught.id);
     });
@@ -144,20 +135,21 @@ export class EncountersPanel {
   // undoes an area's encounter, and its catch if it was one
   protected async clear(encounter: RunEncounter): Promise<void> {
     const catchId = encounter.runPokemonId;
+    if (this.caught().some((p) => p.id === catchId && p.status === 'party')) {
+      this.error.set('That Pokémon is in your party. Box it first, then clear the encounter.');
+      return;
+    }
     const label = catchId ? 'Clear this encounter and delete the Pokémon caught there?' : 'Clear this encounter?';
     if (!confirm(label)) return;
     await this.save(async () => {
-      await this.runs.deleteEncounter(encounter.runId, encounter.area);
-      if (catchId) await this.runs.deletePokemon(catchId);
-      this.encounters.update((list) => list.filter((e) => e.area !== encounter.area));
-      this.caught.update((list) => list.filter((p) => p.id !== catchId));
+      await this.store.deleteEncounter(encounter);
+      if (catchId) await this.store.deletePokemon(catchId);
     }, false);
   }
 
   private async saveEncounter(area: RunArea, outcome: EncounterOutcome, runPokemonId: string | null): Promise<void> {
     const encounter: RunEncounter = { runId: this.run().id, area: area.name, species: this.picked() || null, outcome, runPokemonId };
-    await this.runs.saveEncounter(encounter);
-    this.encounters.update((list) => [...list.filter((e) => e.area !== area.name), encounter]);
+    await this.store.saveEncounter(encounter);
   }
 
   private async save(work: () => Promise<void>, close = true): Promise<void> {

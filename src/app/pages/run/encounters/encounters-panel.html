@@ -51,7 +51,7 @@
           @if (row.catches.length) {
             <p class="catches small">
               @for (p of row.catches; track p.id) {
-                <span>{{ p.nickname ? p.nickname + ' (' + p.species + ')' : p.species }}, Lv {{ p.level }}@if (p.shiny) {, shiny}@if (p.status === 'dead') {, fainted}</span>
+                <span>{{ p.nickname ? p.nickname + ' (' + p.species + ')' : p.species }}, Lv {{ p.level }}@if (p.shiny) {, shiny}@if (p.status === 'dead') {, fainted}@if (p.status === 'released') {, released}</span>
               }
             </p>
           }

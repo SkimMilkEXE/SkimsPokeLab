@@ -1,0 +1,111 @@
+<section class="panel" aria-labelledby="party-title">
+  <header class="panel-head">
+    <span class="icon-badge"><app-icon name="users" /></span>
+    <div>
+      <p class="eyebrow">{{ party()?.members?.length ?? 0 }} of 6</p>
+      <h2 id="party-title">Party and box</h2>
+    </div>
+    @if (party(); as team) {
+      <a class="button-link quiet open-party" [routerLink]="['/team', team.id]">Open party</a>
+    }
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <h3>Party</h3>
+  @if (!inParty().length && !extras().length) {
+    <p class="muted small">Nobody yet. Add catches from the box.</p>
+  }
+  <ul class="mons">
+    @for (p of inParty(); track p.id) {
+      <li class="mon">
+        <app-sprite [index]="spriteOf(p.species)" [label]="p.species" [size]="40" />
+        <span class="mon-name"><strong>{{ nameOf(p) }}</strong><span class="muted small">{{ p.species }}@if (levelOf(p); as level) {, Lv {{ level }}}@if (p.area !== addedByHand) {, caught on {{ p.area }}}</span></span>
+        <span class="actions">
+          <button type="button" class="quiet" [disabled]="saving()" (click)="moveOut(p, { status: 'box' })">Box</button>
+          <button type="button" class="quiet" [disabled]="saving()" [attr.aria-expanded]="fainting() === p.id" (click)="openFainted(p)">Fainted</button>
+        </span>
+        @if (fainting() === p.id) {
+          <ng-container *ngTemplateOutlet="faintForm; context: { $implicit: p }" />
+        }
+      </li>
+    }
+    @for (m of extras(); track m.slot) {
+      <li class="mon extra">
+        <app-sprite [index]="spriteOf(m.species)" [label]="m.species" [size]="40" />
+        <span class="mon-name"><strong>{{ m.nickname || m.species }}</strong><span class="muted small">{{ m.species }}, Lv {{ m.level }}, added on the team screen</span></span>
+        <span class="actions">
+          <button type="button" class="quiet" [disabled]="saving()" (click)="moveOut(adopt(m), { status: 'box' })">Box</button>
+          <button type="button" class="quiet" [disabled]="saving()" [attr.aria-expanded]="fainting() === extraKey(m)" (click)="openFainted({ id: extraKey(m) })">Fainted</button>
+        </span>
+        @if (fainting() === extraKey(m)) {
+          <ng-container *ngTemplateOutlet="faintForm; context: { $implicit: m }" />
+        }
+      </li>
+    }
+  </ul>
+
+  <h3>Box <span class="muted small">{{ boxed().length }}</span></h3>
+  @if (!boxed().length) {
+    <p class="muted small">Catches from Encounters land here.</p>
+  }
+  <ul class="mons">
+    @for (p of boxed(); track p.id) {
+      <li class="mon">
+        <app-sprite [index]="spriteOf(p.species)" [label]="p.species" [size]="40" />
+        <span class="mon-name"><strong>{{ nameOf(p) }}</strong><span class="muted small">{{ p.species }}@if (p.level) {, Lv {{ p.level }}}@if (p.shiny) {, shiny}</span></span>
+        <span class="actions">
+          <button type="button" class="quiet" [disabled]="saving()" (click)="addToParty(p)">Add to party</button>
+          <button type="button" class="quiet" [disabled]="saving()" [attr.aria-expanded]="fainting() === p.id" (click)="openFainted(p)">Fainted</button>
+          <button type="button" class="quiet" [disabled]="saving()" (click)="release(p)">Release</button>
+        </span>
+        @if (fainting() === p.id) {
+          <ng-container *ngTemplateOutlet="faintForm; context: { $implicit: p }" />
+        }
+      </li>
+    }
+  </ul>
+  @if (released().length) {
+    <p class="muted small">Released: {{ released().length }}</p>
+  }
+</section>
+
+<section class="panel graveyard" aria-labelledby="graveyard-title">
+  <header class="panel-head">
+    <span class="icon-badge"><app-icon name="stone" /></span>
+    <div>
+      <p class="eyebrow">Fainted means dead</p>
+      <h2 id="graveyard-title">Graveyard</h2>
+    </div>
+  </header>
+  @if (!dead().length) {
+    <p class="muted small">Nobody has fallen yet.</p>
+  }
+  <ul class="mons">
+    @for (p of dead(); track p.id) {
+      <li class="mon fallen">
+        <app-sprite [index]="spriteOf(p.species)" [label]="p.species" [size]="40" />
+        <span class="mon-name">
+          <strong>{{ nameOf(p) }}</strong>
+          <span class="muted small">{{ p.species }}@if (p.level) {, Lv {{ p.level }}}@if (p.diedAt) {, fell at {{ p.diedAt }}}@if (p.diedTo) {, to {{ p.diedTo }}}</span>
+        </span>
+      </li>
+    }
+  </ul>
+</section>
+
+<ng-template #faintForm let-p>
+  <form class="faint" (submit)="$event.preventDefault(); confirmFainted(p)">
+    <label>
+      <span>Where</span>
+      <input type="text" placeholder="Route 104" [value]="diedAt()" (input)="diedAt.set($any($event.target).value)" />
+    </label>
+    <label>
+      <span>Knocked out by</span>
+      <input type="text" placeholder="Roxanne's Nosepass" [value]="diedTo()" (input)="diedTo.set($any($event.target).value)" />
+    </label>
+    <button type="submit" class="danger" [disabled]="saving()">Move to graveyard</button>
+  </form>
+</ng-template>

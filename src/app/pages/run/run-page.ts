@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BossFile } from '../../core/bosses';
-import { Run, RunStatus, Team } from '../../core/models';
+import { Run, RunStatus } from '../../core/models';
 import { nextBoss, RULE_INFO } from '../../core/nuzlocke';
 import { RunRepository } from '../../data/run-repository';
-import { TeamRepository } from '../../data/team-repository';
 import { GameDataService } from '../../services/game-data.service';
 import { Icon } from '../../shared/icon/icon';
+import { BoxPanel } from './box/box-panel';
 import { EncountersPanel } from './encounters/encounters-panel';
+import { RunStore } from './run-store';
 
 interface RunData {
   run: Run;
-  party: Team | null;
   bosses: BossFile | null;
   gameName: string;
 }
@@ -23,17 +23,18 @@ const STATUS_OPTIONS: { value: RunStatus; label: string }[] = [
   { value: 'abandoned', label: 'Abandoned' },
 ];
 
-// one nuzlocke run: encounters, party, rules and bosses with level caps. box and graveyard come next (milestone 8)
+// one nuzlocke run: encounters, party, box, graveyard, rules and bosses with level caps (milestone 8)
 @Component({
   selector: 'app-run-page',
-  imports: [RouterLink, Icon, EncountersPanel],
+  imports: [RouterLink, Icon, EncountersPanel, BoxPanel],
+  providers: [RunStore],
   templateUrl: './run-page.html',
   styleUrl: './run-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RunPage {
   private readonly runs = inject(RunRepository);
-  private readonly teams = inject(TeamRepository);
+  private readonly store = inject(RunStore);
   private readonly gameData = inject(GameDataService);
 
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
@@ -46,14 +47,13 @@ export class RunPage {
     loader: async ({ params: id }): Promise<RunData | null> => {
       const run = await this.runs.getRun(id);
       if (!run) return null;
-      const [teams, versions, beaten] = await Promise.all([
-        this.teams.listTeams(), this.gameData.getVersions(), this.runs.listBosses(id),
+      const [versions, beaten] = await Promise.all([
+        this.gameData.getVersions(), this.runs.listBosses(id), this.store.load(id),
       ]);
       const version = versions.find((v) => v.key === run.game);
       this.beaten.set(new Set(beaten.map((b) => b.bossId)));
       return {
         run,
-        party: teams.find((t) => t.runId === id) ?? null,
         bosses: version ? await this.gameData.getBosses(version.versionGroup) : null,
         gameName: version?.name ?? run.game,
       };

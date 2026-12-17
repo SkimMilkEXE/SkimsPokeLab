@@ -4,7 +4,7 @@
   "sources": [
     "https://pokemondb.net/black-white-2/gymleaders-elitefour"
   ],
-  "notes": "First battles only. The Elite Four can be fought in any order. Same gym leaders in Black 2 and White 2.",
+  "notes": "First battles only. The Elite Four can be fought in any order. Same gym leaders in Black 2 and White 2. Teams list species and levels only; the source has no moves, items or abilities, and shows one team per trainer without saying which difficulty (Easy and Challenge Mode teams differ).",
   "bosses": [
     {
       "id": "cheren",
@@ -15,7 +15,17 @@
       ],
       "aceLevel": 13,
       "location": "Aspertia City",
-      "badge": "Basic Badge"
+      "badge": "Basic Badge",
+      "team": [
+        {
+          "species": "Patrat",
+          "level": 11
+        },
+        {
+          "species": "Lillipup",
+          "level": 13
+        }
+      ]
     },
     {
       "id": "roxie",
@@ -26,7 +36,17 @@
       ],
       "aceLevel": 18,
       "location": "Virbank City",
-      "badge": "Toxic Badge"
+      "badge": "Toxic Badge",
+      "team": [
+        {
+          "species": "Koffing",
+          "level": 16
+        },
+        {
+          "species": "Whirlipede",
+          "level": 18
+        }
+      ]
     },
     {
       "id": "burgh",
@@ -37,7 +57,21 @@
       ],
       "aceLevel": 24,
       "location": "Castelia City",
-      "badge": "Insect Badge"
+      "badge": "Insect Badge",
+      "team": [
+        {
+          "species": "Swadloon",
+          "level": 22
+        },
+        {
+          "species": "Dwebble",
+          "level": 22
+        },
+        {
+          "species": "Leavanny",
+          "level": 24
+        }
+      ]
     },
     {
       "id": "elesa",
@@ -48,7 +82,21 @@
       ],
       "aceLevel": 30,
       "location": "Nimbasa City",
-      "badge": "Bolt Badge"
+      "badge": "Bolt Badge",
+      "team": [
+        {
+          "species": "Emolga",
+          "level": 28
+        },
+        {
+          "species": "Flaaffy",
+          "level": 28
+        },
+        {
+          "species": "Zebstrika",
+          "level": 30
+        }
+      ]
     },
     {
       "id": "clay",
@@ -59,7 +107,21 @@
       ],
       "aceLevel": 33,
       "location": "Driftveil City",
-      "badge": "Quake Badge"
+      "badge": "Quake Badge",
+      "team": [
+        {
+          "species": "Krokorok",
+          "level": 31
+        },
+        {
+          "species": "Sandslash",
+          "level": 31
+        },
+        {
+          "species": "Excadrill",
+          "level": 33
+        }
+      ]
     },
     {
       "id": "skyla",
@@ -70,7 +132,21 @@
       ],
       "aceLevel": 39,
       "location": "Mistralton City",
-      "badge": "Jet Badge"
+      "badge": "Jet Badge",
+      "team": [
+        {
+          "species": "Swoobat",
+          "level": 37
+        },
+        {
+          "species": "Skarmory",
+          "level": 37
+        },
+        {
+          "species": "Swanna",
+          "level": 39
+        }
+      ]
     },
     {
       "id": "drayden",
@@ -81,7 +157,21 @@
       ],
       "aceLevel": 48,
       "location": "Opelucid City",
-      "badge": "Legend Badge"
+      "badge": "Legend Badge",
+      "team": [
+        {
+          "species": "Druddigon",
+          "level": 46
+        },
+        {
+          "species": "Flygon",
+          "level": 46
+        },
+        {
+          "species": "Haxorus",
+          "level": 48
+        }
+      ]
     },
     {
       "id": "marlon",
@@ -92,7 +182,21 @@
       ],
       "aceLevel": 51,
       "location": "Humilau City",
-      "badge": "Wave Badge"
+      "badge": "Wave Badge",
+      "team": [
+        {
+          "species": "Carracosta",
+          "level": 49
+        },
+        {
+          "species": "Wailord",
+          "level": 49
+        },
+        {
+          "species": "Jellicent",
+          "level": 51
+        }
+      ]
     },
     {
       "id": "shauntal",
@@ -101,7 +205,25 @@
       "types": [
         "ghost"
       ],
-      "aceLevel": 58
+      "aceLevel": 58,
+      "team": [
+        {
+          "species": "Cofagrigus",
+          "level": 56
+        },
+        {
+          "species": "Drifblim",
+          "level": 56
+        },
+        {
+          "species": "Golurk",
+          "level": 56
+        },
+        {
+          "species": "Chandelure",
+          "level": 58
+        }
+      ]
     },
     {
       "id": "grimsley",
@@ -110,7 +232,25 @@
       "types": [
         "dark"
       ],
-      "aceLevel": 58
+      "aceLevel": 58,
+      "team": [
+        {
+          "species": "Liepard",
+          "level": 56
+        },
+        {
+          "species": "Scrafty",
+          "level": 56
+        },
+        {
+          "species": "Krookodile",
+          "level": 56
+        },
+        {
+          "species": "Bisharp",
+          "level": 58
+        }
+      ]
     },
     {
       "id": "caitlin",
@@ -119,7 +259,25 @@
       "types": [
         "psychic"
       ],
-      "aceLevel": 58
+      "aceLevel": 58,
+      "team": [
+        {
+          "species": "Musharna",
+          "level": 56
+        },
+        {
+          "species": "Sigilyph",
+          "level": 56
+        },
+        {
+          "species": "Reuniclus",
+          "level": 56
+        },
+        {
+          "species": "Gothitelle",
+          "level": 58
+        }
+      ]
     },
     {
       "id": "marshal",
@@ -128,14 +286,58 @@
       "types": [
         "fighting"
       ],
-      "aceLevel": 58
+      "aceLevel": 58,
+      "team": [
+        {
+          "species": "Throh",
+          "level": 56
+        },
+        {
+          "species": "Sawk",
+          "level": 56
+        },
+        {
+          "species": "Mienshao",
+          "level": 56
+        },
+        {
+          "species": "Conkeldurr",
+          "level": 58
+        }
+      ]
     },
     {
       "id": "iris",
       "name": "Iris",
       "kind": "champion",
       "types": [],
-      "aceLevel": 59
+      "aceLevel": 59,
+      "team": [
+        {
+          "species": "Hydreigon",
+          "level": 57
+        },
+        {
+          "species": "Druddigon",
+          "level": 57
+        },
+        {
+          "species": "Aggron",
+          "level": 57
+        },
+        {
+          "species": "Archeops",
+          "level": 57
+        },
+        {
+          "species": "Lapras",
+          "level": 57
+        },
+        {
+          "species": "Haxorus",
+          "level": 59
+        }
+      ]
     }
   ]
 }

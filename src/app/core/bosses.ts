@@ -12,6 +12,16 @@ export interface Boss {
   aceLevel: number; // level of their highest-level pokemon (first battle)
   location?: string;
   badge?: string;
+  team?: BossPokemon[]; // first battle, in the source's order
+}
+
+// moves, item and ability only when a source lists them; never filled in by guess
+export interface BossPokemon {
+  species: string; // showdown name
+  level: number;
+  moves?: string[];
+  item?: string;
+  ability?: string;
 }
 
 export interface BossFile {
@@ -41,6 +51,14 @@ export function bossProblems(file: BossFile): string[] {
     for (const t of boss.types) if (!TYPES.includes(t)) problems.push(`${boss.id}: unknown type ${t}`);
     if (!Number.isInteger(boss.aceLevel) || boss.aceLevel < 1 || boss.aceLevel > 100) problems.push(`${boss.id}: level ${boss.aceLevel} isn't 1-100`);
     if (boss.kind === 'gym' && !boss.badge) problems.push(`${boss.id}: gym without a badge`);
+    if (boss.team) {
+      if (!boss.team.length) problems.push(`${boss.id}: empty team`);
+      for (const p of boss.team) {
+        if (!Number.isInteger(p.level) || p.level < 1 || p.level > 100) problems.push(`${boss.id}: ${p.species} level ${p.level} isn't 1-100`);
+      }
+      const top = Math.max(...boss.team.map((p) => p.level));
+      if (boss.team.length && top !== boss.aceLevel) problems.push(`${boss.id}: highest team level ${top} doesn't match aceLevel ${boss.aceLevel}`);
+    }
   }
   return problems;
 }

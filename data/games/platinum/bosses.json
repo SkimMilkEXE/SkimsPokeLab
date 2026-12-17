@@ -4,7 +4,7 @@
   "sources": [
     "https://pokemondb.net/platinum/gymleaders-elitefour"
   ],
-  "notes": "First battles only. Gyms 3 to 5 are in a different order from Diamond/Pearl.",
+  "notes": "First battles only. Gyms 3 to 5 are in a different order from Diamond/Pearl. Teams list species and levels only; the source has no moves, items or abilities.",
   "bosses": [
     {
       "id": "roark",
@@ -15,7 +15,21 @@
       ],
       "aceLevel": 14,
       "location": "Oreburgh City",
-      "badge": "Coal Badge"
+      "badge": "Coal Badge",
+      "team": [
+        {
+          "species": "Geodude",
+          "level": 12
+        },
+        {
+          "species": "Onix",
+          "level": 12
+        },
+        {
+          "species": "Cranidos",
+          "level": 14
+        }
+      ]
     },
     {
       "id": "gardenia",
@@ -26,7 +40,21 @@
       ],
       "aceLevel": 22,
       "location": "Eterna City",
-      "badge": "Forest Badge"
+      "badge": "Forest Badge",
+      "team": [
+        {
+          "species": "Turtwig",
+          "level": 20
+        },
+        {
+          "species": "Cherrim",
+          "level": 20
+        },
+        {
+          "species": "Roserade",
+          "level": 22
+        }
+      ]
     },
     {
       "id": "fantina",
@@ -37,7 +65,21 @@
       ],
       "aceLevel": 26,
       "location": "Hearthome City",
-      "badge": "Relic Badge"
+      "badge": "Relic Badge",
+      "team": [
+        {
+          "species": "Duskull",
+          "level": 24
+        },
+        {
+          "species": "Haunter",
+          "level": 24
+        },
+        {
+          "species": "Mismagius",
+          "level": 26
+        }
+      ]
     },
     {
       "id": "maylene",
@@ -48,7 +90,21 @@
       ],
       "aceLevel": 32,
       "location": "Veilstone City",
-      "badge": "Cobble Badge"
+      "badge": "Cobble Badge",
+      "team": [
+        {
+          "species": "Meditite",
+          "level": 28
+        },
+        {
+          "species": "Machoke",
+          "level": 29
+        },
+        {
+          "species": "Lucario",
+          "level": 32
+        }
+      ]
     },
     {
       "id": "crasher-wake",
@@ -59,7 +115,21 @@
       ],
       "aceLevel": 37,
       "location": "Pastoria City",
-      "badge": "Fen Badge"
+      "badge": "Fen Badge",
+      "team": [
+        {
+          "species": "Gyarados",
+          "level": 33
+        },
+        {
+          "species": "Quagsire",
+          "level": 34
+        },
+        {
+          "species": "Floatzel",
+          "level": 37
+        }
+      ]
     },
     {
       "id": "byron",
@@ -70,7 +140,21 @@
       ],
       "aceLevel": 41,
       "location": "Canalave City",
-      "badge": "Mine Badge"
+      "badge": "Mine Badge",
+      "team": [
+        {
+          "species": "Magneton",
+          "level": 37
+        },
+        {
+          "species": "Steelix",
+          "level": 38
+        },
+        {
+          "species": "Bastiodon",
+          "level": 41
+        }
+      ]
     },
     {
       "id": "candice",
@@ -81,7 +165,25 @@
       ],
       "aceLevel": 44,
       "location": "Snowpoint City",
-      "badge": "Icicle Badge"
+      "badge": "Icicle Badge",
+      "team": [
+        {
+          "species": "Sneasel",
+          "level": 40
+        },
+        {
+          "species": "Piloswine",
+          "level": 40
+        },
+        {
+          "species": "Abomasnow",
+          "level": 42
+        },
+        {
+          "species": "Froslass",
+          "level": 44
+        }
+      ]
     },
     {
       "id": "volkner",
@@ -92,7 +194,25 @@
       ],
       "aceLevel": 50,
       "location": "Sunyshore City",
-      "badge": "Beacon Badge"
+      "badge": "Beacon Badge",
+      "team": [
+        {
+          "species": "Jolteon",
+          "level": 46
+        },
+        {
+          "species": "Raichu",
+          "level": 46
+        },
+        {
+          "species": "Luxray",
+          "level": 48
+        },
+        {
+          "species": "Electivire",
+          "level": 50
+        }
+      ]
     },
     {
       "id": "aaron",
@@ -101,7 +221,29 @@
       "types": [
         "bug"
       ],
-      "aceLevel": 53
+      "aceLevel": 53,
+      "team": [
+        {
+          "species": "Yanmega",
+          "level": 49
+        },
+        {
+          "species": "Scizor",
+          "level": 49
+        },
+        {
+          "species": "Vespiquen",
+          "level": 50
+        },
+        {
+          "species": "Heracross",
+          "level": 51
+        },
+        {
+          "species": "Drapion",
+          "level": 53
+        }
+      ]
     },
     {
       "id": "bertha",
@@ -110,7 +252,29 @@
       "types": [
         "ground"
       ],
-      "aceLevel": 55
+      "aceLevel": 55,
+      "team": [
+        {
+          "species": "Whiscash",
+          "level": 50
+        },
+        {
+          "species": "Gliscor",
+          "level": 53
+        },
+        {
+          "species": "Golem",
+          "level": 52
+        },
+        {
+          "species": "Rhyperior",
+          "level": 52
+        },
+        {
+          "species": "Hippowdon",
+          "level": 55
+        }
+      ]
     },
     {
       "id": "flint",
@@ -119,7 +283,29 @@
       "types": [
         "fire"
       ],
-      "aceLevel": 57
+      "aceLevel": 57,
+      "team": [
+        {
+          "species": "Houndoom",
+          "level": 52
+        },
+        {
+          "species": "Flareon",
+          "level": 55
+        },
+        {
+          "species": "Rapidash",
+          "level": 53
+        },
+        {
+          "species": "Infernape",
+          "level": 55
+        },
+        {
+          "species": "Magmortar",
+          "level": 57
+        }
+      ]
     },
     {
       "id": "lucian",
@@ -128,14 +314,62 @@
       "types": [
         "psychic"
       ],
-      "aceLevel": 59
+      "aceLevel": 59,
+      "team": [
+        {
+          "species": "Mr. Mime",
+          "level": 53
+        },
+        {
+          "species": "Espeon",
+          "level": 55
+        },
+        {
+          "species": "Bronzong",
+          "level": 54
+        },
+        {
+          "species": "Alakazam",
+          "level": 56
+        },
+        {
+          "species": "Gallade",
+          "level": 59
+        }
+      ]
     },
     {
       "id": "cynthia",
       "name": "Cynthia",
       "kind": "champion",
       "types": [],
-      "aceLevel": 62
+      "aceLevel": 62,
+      "team": [
+        {
+          "species": "Spiritomb",
+          "level": 58
+        },
+        {
+          "species": "Roserade",
+          "level": 58
+        },
+        {
+          "species": "Togekiss",
+          "level": 60
+        },
+        {
+          "species": "Lucario",
+          "level": 60
+        },
+        {
+          "species": "Milotic",
+          "level": 58
+        },
+        {
+          "species": "Garchomp",
+          "level": 62
+        }
+      ]
     }
   ]
 }

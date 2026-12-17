@@ -4,7 +4,7 @@
   "sources": [
     "https://pokemondb.net/emerald/gymleaders-elitefour"
   ],
-  "notes": "First battles only. Same gyms as Ruby/Sapphire but different teams, and Juan leads the eighth gym.",
+  "notes": "First battles only. Same gyms as Ruby/Sapphire but different teams, and Juan leads the eighth gym. Teams list species and levels only; the source has no moves, items or abilities.",
   "bosses": [
     {
       "id": "roxanne",
@@ -15,7 +15,21 @@
       ],
       "aceLevel": 15,
       "location": "Rustboro City",
-      "badge": "Stone Badge"
+      "badge": "Stone Badge",
+      "team": [
+        {
+          "species": "Geodude",
+          "level": 12
+        },
+        {
+          "species": "Geodude",
+          "level": 12
+        },
+        {
+          "species": "Nosepass",
+          "level": 15
+        }
+      ]
     },
     {
       "id": "brawly",
@@ -26,7 +40,21 @@
       ],
       "aceLevel": 19,
       "location": "Dewford Town",
-      "badge": "Knuckle Badge"
+      "badge": "Knuckle Badge",
+      "team": [
+        {
+          "species": "Machop",
+          "level": 16
+        },
+        {
+          "species": "Meditite",
+          "level": 16
+        },
+        {
+          "species": "Makuhita",
+          "level": 19
+        }
+      ]
     },
     {
       "id": "wattson",
@@ -37,7 +65,25 @@
       ],
       "aceLevel": 24,
       "location": "Mauville City",
-      "badge": "Dynamo Badge"
+      "badge": "Dynamo Badge",
+      "team": [
+        {
+          "species": "Voltorb",
+          "level": 20
+        },
+        {
+          "species": "Magneton",
+          "level": 22
+        },
+        {
+          "species": "Electrike",
+          "level": 20
+        },
+        {
+          "species": "Manectric",
+          "level": 24
+        }
+      ]
     },
     {
       "id": "flannery",
@@ -48,7 +94,25 @@
       ],
       "aceLevel": 29,
       "location": "Lavaridge Town",
-      "badge": "Heat Badge"
+      "badge": "Heat Badge",
+      "team": [
+        {
+          "species": "Numel",
+          "level": 24
+        },
+        {
+          "species": "Slugma",
+          "level": 24
+        },
+        {
+          "species": "Camerupt",
+          "level": 26
+        },
+        {
+          "species": "Torkoal",
+          "level": 29
+        }
+      ]
     },
     {
       "id": "norman",
@@ -59,7 +123,25 @@
       ],
       "aceLevel": 31,
       "location": "Petalburg City",
-      "badge": "Balance Badge"
+      "badge": "Balance Badge",
+      "team": [
+        {
+          "species": "Spinda",
+          "level": 27
+        },
+        {
+          "species": "Vigoroth",
+          "level": 27
+        },
+        {
+          "species": "Linoone",
+          "level": 29
+        },
+        {
+          "species": "Slaking",
+          "level": 31
+        }
+      ]
     },
     {
       "id": "winona",
@@ -70,7 +152,29 @@
       ],
       "aceLevel": 33,
       "location": "Fortree City",
-      "badge": "Feather Badge"
+      "badge": "Feather Badge",
+      "team": [
+        {
+          "species": "Swablu",
+          "level": 29
+        },
+        {
+          "species": "Tropius",
+          "level": 29
+        },
+        {
+          "species": "Pelipper",
+          "level": 30
+        },
+        {
+          "species": "Skarmory",
+          "level": 31
+        },
+        {
+          "species": "Altaria",
+          "level": 33
+        }
+      ]
     },
     {
       "id": "tate-liza",
@@ -81,7 +185,25 @@
       ],
       "aceLevel": 42,
       "location": "Mossdeep City",
-      "badge": "Mind Badge"
+      "badge": "Mind Badge",
+      "team": [
+        {
+          "species": "Claydol",
+          "level": 41
+        },
+        {
+          "species": "Xatu",
+          "level": 41
+        },
+        {
+          "species": "Lunatone",
+          "level": 42
+        },
+        {
+          "species": "Solrock",
+          "level": 42
+        }
+      ]
     },
     {
       "id": "juan",
@@ -92,7 +214,29 @@
       ],
       "aceLevel": 46,
       "location": "Sootopolis City",
-      "badge": "Rain Badge"
+      "badge": "Rain Badge",
+      "team": [
+        {
+          "species": "Luvdisc",
+          "level": 41
+        },
+        {
+          "species": "Whiscash",
+          "level": 41
+        },
+        {
+          "species": "Sealeo",
+          "level": 43
+        },
+        {
+          "species": "Crawdaunt",
+          "level": 43
+        },
+        {
+          "species": "Kingdra",
+          "level": 46
+        }
+      ]
     },
     {
       "id": "sidney",
@@ -101,7 +245,29 @@
       "types": [
         "dark"
       ],
-      "aceLevel": 49
+      "aceLevel": 49,
+      "team": [
+        {
+          "species": "Mightyena",
+          "level": 46
+        },
+        {
+          "species": "Cacturne",
+          "level": 46
+        },
+        {
+          "species": "Shiftry",
+          "level": 48
+        },
+        {
+          "species": "Crawdaunt",
+          "level": 48
+        },
+        {
+          "species": "Absol",
+          "level": 49
+        }
+      ]
     },
     {
       "id": "phoebe",
@@ -110,7 +276,29 @@
       "types": [
         "ghost"
       ],
-      "aceLevel": 51
+      "aceLevel": 51,
+      "team": [
+        {
+          "species": "Dusclops",
+          "level": 48
+        },
+        {
+          "species": "Banette",
+          "level": 49
+        },
+        {
+          "species": "Banette",
+          "level": 49
+        },
+        {
+          "species": "Sableye",
+          "level": 50
+        },
+        {
+          "species": "Dusclops",
+          "level": 51
+        }
+      ]
     },
     {
       "id": "glacia",
@@ -119,7 +307,29 @@
       "types": [
         "ice"
       ],
-      "aceLevel": 53
+      "aceLevel": 53,
+      "team": [
+        {
+          "species": "Glalie",
+          "level": 50
+        },
+        {
+          "species": "Sealeo",
+          "level": 50
+        },
+        {
+          "species": "Glalie",
+          "level": 52
+        },
+        {
+          "species": "Sealeo",
+          "level": 52
+        },
+        {
+          "species": "Walrein",
+          "level": 53
+        }
+      ]
     },
     {
       "id": "drake",
@@ -128,7 +338,29 @@
       "types": [
         "dragon"
       ],
-      "aceLevel": 55
+      "aceLevel": 55,
+      "team": [
+        {
+          "species": "Shelgon",
+          "level": 52
+        },
+        {
+          "species": "Altaria",
+          "level": 54
+        },
+        {
+          "species": "Kingdra",
+          "level": 53
+        },
+        {
+          "species": "Flygon",
+          "level": 53
+        },
+        {
+          "species": "Salamence",
+          "level": 55
+        }
+      ]
     },
     {
       "id": "wallace",
@@ -137,7 +369,33 @@
       "types": [
         "water"
       ],
-      "aceLevel": 58
+      "aceLevel": 58,
+      "team": [
+        {
+          "species": "Wailord",
+          "level": 57
+        },
+        {
+          "species": "Tentacruel",
+          "level": 55
+        },
+        {
+          "species": "Whiscash",
+          "level": 56
+        },
+        {
+          "species": "Ludicolo",
+          "level": 56
+        },
+        {
+          "species": "Gyarados",
+          "level": 56
+        },
+        {
+          "species": "Milotic",
+          "level": 58
+        }
+      ]
     }
   ]
 }

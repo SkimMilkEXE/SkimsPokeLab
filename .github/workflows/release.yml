@@ -33,3 +33,5 @@ jobs:
           releaseBody: 'See the changelog below.'
           releaseDraft: true
           prerelease: false
+          # github renames the apostrophe in "Skim's PokeLab", so tauri-action lost the file and skipped latest.json
+          assetNamePattern: 'SkimsPokeLab_[version]_[arch]-setup[ext]'

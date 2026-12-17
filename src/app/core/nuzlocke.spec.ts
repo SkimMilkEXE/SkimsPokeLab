@@ -1,7 +1,7 @@
 import { Boss } from './bosses';
 import { makeCatch } from '../data/test-runs';
 import { RunEncounter } from './models';
-import { checkEncounter, DEFAULT_RULES, EncounterCheck, levelCap, newRun, nextBoss, partyBlock } from './nuzlocke';
+import { checkEncounter, DEFAULT_RULES, EncounterCheck, levelCap, newRun, nextBoss, partyBlock, runAreas } from './nuzlocke';
 
 const boss = (id: string, aceLevel: number): Boss => ({ id, name: id, kind: 'gym', types: ['rock'], aceLevel, badge: 'x' });
 const bosses = [boss('roxanne', 15), boss('brawly', 19), boss('wattson', 24)];
@@ -91,5 +91,24 @@ describe('partyBlock', () => {
     const boxed = makeCatch('b', 'r');
     expect(partyBlock(boxed, party(5))).toBeNull();
     expect(partyBlock(boxed, party(6))).toContain('full');
+  });
+});
+
+describe('runAreas', () => {
+  const row = (area: string, minLevel: number, method = 'walk', maxLevel = minLevel + 1) => ({ pokemon: 1, area, method, minLevel, maxLevel, rate: 10 });
+
+  it('groups floors of one place and orders areas by lowest land level', () => {
+    const areas = runAreas([row('Granite Cave (B1F)', 9), row('Route 102', 3), row('Granite Cave (1F)', 6), row('Route 101', 2), row('', 1)]);
+    expect(areas.map((a) => [a.name, a.minLevel, a.rows.length])).toEqual([['Route 101', 2, 1], ['Route 102', 3, 1], ['Granite Cave', 6, 2]]);
+  });
+
+  it('puts water-only areas by their highest level and gift or trade places last', () => {
+    const areas = runAreas([
+      row('Fortree City', 5, 'npc-trade', 100), row('Dewford Town', 5, 'old-rod', 10), row('Dewford Town', 5, 'surf', 35),
+      row('Route 110', 12), row('Route 104', 4, 'walk'), row('Route 104', 5, 'old-rod'),
+      row('Snowpoint Temple', 47), row('Snowpoint Temple', 1, 'static', 1), row('Mirage Island', 5, 'walk', 50),
+    ]);
+    expect(areas.map((a) => a.name)).toEqual(['Route 104', 'Route 110', 'Mirage Island', 'Dewford Town', 'Snowpoint Temple', 'Fortree City']);
+    expect(areas[2].minLevel).toBe(5); // the shown level is still the lowest
   });
 });

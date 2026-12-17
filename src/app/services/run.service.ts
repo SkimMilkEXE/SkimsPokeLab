@@ -6,6 +6,8 @@ import { nextEvolutions } from '../core/evolutions';
 import { BossFile } from '../core/bosses';
 import { gameMoves } from '../core/learnsets';
 import { TeamMember } from '../core/models';
+import { runAreas, RunArea } from '../core/nuzlocke';
+import { toID } from '../core/names';
 import { balanceCheck, catchSuggestions, CatchSuggestion, gapLines, gymCoverage, GymCoverage, RunMember } from '../core/run-helper';
 import { GameDataService } from './game-data.service';
 import { ShowdownService } from './showdown.service';
@@ -150,6 +152,24 @@ export class RunService {
       gaps: team.length ? gapLines(bosses.bosses, coverage) : [],
       balance: balanceCheck(team, chart, gen, hms),
       catchSource: `${game.name}'s wild encounters`,
+    };
+  }
+
+  // a nuzlocke run's areas, who can be found in each, and a showdown name -> evolution family lookup for the clauses
+  async nuzlocke(game: string): Promise<{ areas: RunArea[]; byId: Map<number, DexPokemon>; family: (species: string) => string }> {
+    const versions = await this.gameData.getVersions();
+    const [rows, pokemon, evolutions] = await Promise.all([
+      this.encounters(versions, game), this.gameData.getPokemon(), this.gameData.getEvolutions(),
+    ]);
+    const chain = familyOf(evolutions);
+    const speciesOf = new Map(pokemon.flatMap((p) => (p.showdown ? [[toID(p.showdown), p.speciesId] as const] : [])));
+    return {
+      areas: runAreas(rows),
+      byId: new Map(pokemon.map((p) => [p.id, p])),
+      family: (species) => {
+        const id = speciesOf.get(toID(species));
+        return id === undefined ? `name-${toID(species)}` : chain(id);
+      },
     };
   }
 

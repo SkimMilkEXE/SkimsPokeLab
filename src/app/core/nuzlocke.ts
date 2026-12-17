@@ -1,4 +1,5 @@
 import { Boss } from './bosses';
+import { Encounter } from './encounters';
 import { Run, RunEncounter, RunPokemon, RunRules, Team } from './models';
 import { createTeam } from './team-list';
 
@@ -86,4 +87,41 @@ export function partyBlock(pokemon: RunPokemon, all: RunPokemon[]): string | nul
 
 function nameOf(p: RunPokemon): string {
   return p.nickname ? `${p.nickname} (${p.species})` : p.species;
+}
+
+// one nuzlocke area: pokeapi's floors and parts of a place count as one ("Granite Cave (1F)", "Granite Cave (B1F)")
+export interface RunArea {
+  name: string;
+  minLevel: number; // lowest level of anything found there
+  order: number; // the level it's sorted by, see runAreas
+  rows: Encounter[];
+}
+
+// encounter methods that show how far into the game an area is; gifts, trades, statics and roamers don't
+const LAND = new Set(['walk', 'dark-grass', 'grass-spots', 'cave-spots', 'bridge-spots', 'rock-smash', 'seaweed', 'headbutt']);
+const isWater = (method: string) => method.startsWith('surf') || method.includes('rod');
+const middle = (r: Encounter) => (r.minLevel + r.maxLevel) / 2;
+
+// areas in rough story order: by their land encounters' levels (middle of each range, so one odd 5-50 slot
+// doesn't pull an area early); water-only areas by their highest level, since surf and rods come late but the
+// old rod finds lv 5 everywhere; places with only gifts, trades, statics or roamers last
+// shortcut: wild levels stand in for route order, switch to sourced data/games/<game>/areas.json once there is a source
+export function runAreas(rows: Encounter[]): RunArea[] {
+  const byName = new Map<string, RunArea>();
+  for (const row of rows) {
+    const name = row.area.replace(/\s*\(.*\)$/, '').trim();
+    if (!name) continue;
+    const area = byName.get(name) ?? { name, minLevel: row.minLevel, order: 0, rows: [] };
+    area.minLevel = Math.min(area.minLevel, row.minLevel);
+    area.rows.push(row);
+    byName.set(name, area);
+  }
+  for (const area of byName.values()) {
+    const land = area.rows.filter((r) => LAND.has(r.method));
+    const water = area.rows.filter((r) => isWater(r.method));
+    area.order = land.length ? Math.min(...land.map(middle))
+      : water.length ? Math.max(...water.map((r) => r.maxLevel))
+      : Infinity;
+  }
+  return [...byName.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
 }

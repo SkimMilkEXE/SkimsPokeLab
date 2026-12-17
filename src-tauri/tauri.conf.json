@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Skim's PokeLab",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "identifier": "dev.skimmilkexe.pokelab",
   "build": {
     "frontendDist": "../dist/skims-pokelab/browser",
@@ -40,7 +40,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "PASTE_PUBLIC_KEY_HERE",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdGNDE5QUIzQ0EzQUFFMTkKUldRWnJqcktzNXBCZjdiSkdiNytjUkpnYnNaTHQ0NG5OQWhhdXIxVG1VRjBqZHJRUTJmb1lOOGsK",
       "endpoints": [
         "https://github.com/SkimMilkEXE/SkimsPokeLab/releases/latest/download/latest.json"
       ],

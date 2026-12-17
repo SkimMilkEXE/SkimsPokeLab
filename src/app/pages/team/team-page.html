@@ -86,7 +86,9 @@
           <p class="error" role="alert">{{ message }}</p>
         }
 
+        <!-- an empty team has nothing to check, so no bar -->
         @if (team.mode === 'competitive' && legality(); as check) {
+          @if (check.kind !== 'no-members') {
           <section class="legality" [class.legal]="check.kind === 'legal'" aria-live="polite" aria-label="Legality">
             @switch (check.kind) {
               @case ('no-format') {
@@ -111,6 +113,7 @@
               }
             }
           </section>
+          }
         }
 
         <div class="team-actions" aria-live="polite">

@@ -182,6 +182,10 @@ export class TeamsPage implements OnInit {
     this.importBusy.set(false);
   }
 
+  protected startRun(): void {
+    void this.router.navigate(['/nuzlocke']);
+  }
+
   protected async saveNewTeam(): Promise<void> {
     const team = createTeam({
       id: crypto.randomUUID(),

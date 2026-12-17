@@ -91,6 +91,14 @@
           }
         </fieldset>
 
+        <!-- a nuzlocke team belongs to a run, and the run's rules are picked when it starts, so that happens on the nuzlocke page -->
+        @if (draftMode() === 'nuzlocke') {
+          <p class="nuzlocke-note">A Nuzlocke team is the party of a run. Pick the game and rules on the Nuzlocke page, and the run's team shows up here.</p>
+          <div class="form-actions">
+            <button type="button" class="primary" (click)="startRun()">Set up a run</button>
+            <button type="button" class="quiet" (click)="creating.set(false)">Cancel</button>
+          </div>
+        } @else {
         <div class="fields">
           <label>
             <span>Name</span>
@@ -124,6 +132,7 @@
           <button type="button" class="primary" (click)="saveNewTeam()">Create team</button>
           <button type="button" class="quiet" (click)="creating.set(false)">Cancel</button>
         </div>
+        }
       </section>
     }
 

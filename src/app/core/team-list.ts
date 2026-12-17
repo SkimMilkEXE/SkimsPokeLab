@@ -12,7 +12,7 @@ export interface ModeInfo {
 export const MODES: ModeInfo[] = [
   { mode: 'competitive', label: 'Competitive', description: 'Showdown formats, EVs, IVs and legality', available: true },
   { mode: 'normal', label: 'Normal run', description: 'A playthrough team for one game', available: true },
-  { mode: 'nuzlocke', label: 'Nuzlocke', description: 'Track a run and its level caps (version 2)', available: false },
+  { mode: 'nuzlocke', label: 'Nuzlocke', description: 'Track a run and its level caps', available: true },
 ];
 
 // the shape of a version in assets/data/games.json that the picker needs

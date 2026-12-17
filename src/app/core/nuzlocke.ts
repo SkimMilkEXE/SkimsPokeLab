@@ -1,5 +1,5 @@
 import { Boss } from './bosses';
-import { Run, RunRules, Team } from './models';
+import { Run, RunEncounter, RunPokemon, RunRules, Team } from './models';
 import { createTeam } from './team-list';
 
 // nuzlocke rules as plain functions (plan 4.3, milestone 8)
@@ -39,4 +39,51 @@ export function nextBoss(bosses: Boss[], beaten: ReadonlySet<string>): Boss | nu
 // the level cap is the next boss's highest level; none once every boss is beaten
 export function levelCap(bosses: Boss[], beaten: ReadonlySet<string>): number | null {
   return nextBoss(bosses, beaten)?.aceLevel ?? null;
+}
+
+// what the rules say about a pokemon found in an area, before you try to catch it
+// open: this is the area's encounter. shiny: catch it, the area stays open. dupe: try again, the area stays open
+// used: the area's encounter is gone. blocked: the species clause forbids it and the area is used up
+export type EncounterVerdict =
+  | { kind: 'open' }
+  | { kind: 'shiny' | 'dupe' | 'used' | 'blocked'; reason: string };
+
+export interface EncounterCheck {
+  rules: RunRules;
+  area: string;
+  species: string;
+  shiny: boolean;
+  encounters: RunEncounter[]; // this run's logged encounters
+  caught: RunPokemon[]; // every catch in the run, dead and released too
+  family: (species: string) => string; // showdown name -> evolution family id
+}
+
+export function checkEncounter(c: EncounterCheck): EncounterVerdict {
+  if (c.rules.shiny && c.shiny) return { kind: 'shiny', reason: "Shiny clause: you can catch it, and it doesn't use up this area." };
+
+  // a dupe retry leaves the area open, any other outcome is its one encounter
+  const logged = c.encounters.find((e) => e.area === c.area && e.outcome !== 'dupe');
+  if (logged) {
+    const what = logged.species ? `${logged.species}, ${logged.outcome}` : logged.outcome;
+    return { kind: 'used', reason: `You already had your encounter in ${c.area} (${what}).` };
+  }
+
+  const family = c.family(c.species);
+  const same = c.caught.find((p) => c.family(p.species) === family);
+  if (same && c.rules.dupes) return { kind: 'dupe', reason: `Dupes clause: you already caught ${nameOf(same)} from the same family. Try again.` };
+  if (same && c.rules.species) return { kind: 'blocked', reason: `Species clause: you already caught ${nameOf(same)} from the same family, so this one can't be caught.` };
+  return { kind: 'open' };
+}
+
+// why a catch can't join the party, or null when it can
+export function partyBlock(pokemon: RunPokemon, all: RunPokemon[]): string | null {
+  if (pokemon.status === 'party') return null;
+  if (pokemon.status === 'dead') return `${nameOf(pokemon)} fainted and can't be used again.`;
+  if (pokemon.status === 'released') return `${nameOf(pokemon)} was released.`;
+  const party = all.filter((p) => p.runId === pokemon.runId && p.status === 'party').length;
+  return party >= 6 ? 'Your party is full. Box someone first.' : null;
+}
+
+function nameOf(p: RunPokemon): string {
+  return p.nickname ? `${p.nickname} (${p.species})` : p.species;
 }

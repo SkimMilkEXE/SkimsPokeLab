@@ -2,7 +2,7 @@ import { Boss } from './bosses';
 import { makeCatch } from '../data/test-runs';
 import { newMember } from './members';
 import { RunEncounter } from './models';
-import { catchFromMember, checkEncounter, DEFAULT_RULES, EncounterCheck, joinParty, leaveParty, levelCap, newRun, nextBoss, partyBlock, runAreas } from './nuzlocke';
+import { catchFromMember, checkEncounter, fallenText, DEFAULT_RULES, EncounterCheck, joinParty, leaveParty, levelCap, newRun, nextBoss, partyBlock, runAreas } from './nuzlocke';
 
 const boss = (id: string, aceLevel: number): Boss => ({ id, name: id, kind: 'gym', types: ['rock'], aceLevel, badge: 'x' });
 const bosses = [boss('roxanne', 15), boss('brawly', 19), boss('wattson', 24)];
@@ -164,5 +164,20 @@ describe('catchFromMember', () => {
     const boxed = leaveParty(caught, party, { status: 'box' });
     expect(boxed.team.members).toEqual([]);
     expect(boxed.pokemon.set?.moves).toEqual(['Leafage']);
+  });
+});
+
+describe('fallenText', () => {
+  it('lists only the dead, with where and to what they fell when known', () => {
+    const text = fallenText([
+      makeCatch('a', 'r', { nickname: 'Rex', species: 'Poochyena', level: 12, status: 'dead', diedAt: 'Rustboro Gym', diedTo: 'Nosepass' }),
+      makeCatch('b', 'r', { nickname: null, species: 'Wurmple', level: null, status: 'dead' }),
+      makeCatch('c', 'r', { status: 'box' }),
+    ]);
+    expect(text).toBe('Fallen\n- Rex (Poochyena), Lv 12, fell at Rustboro Gym to Nosepass\n- Wurmple\n');
+  });
+
+  it('is empty when nobody has fallen', () => {
+    expect(fallenText([makeCatch('c', 'r')])).toBe('');
   });
 });

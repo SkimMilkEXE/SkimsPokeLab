@@ -138,6 +138,20 @@ export function leaveParty(pokemon: RunPokemon, team: Team, to: LeaveParty): { p
   };
 }
 
+// one fallen pokemon for the team sheet: "Rex (Poochyena), Lv 12, fell at Rustboro Gym to Nosepass"
+export function fallenLine(p: RunPokemon): string {
+  const level = p.level ? `, Lv ${p.level}` : '';
+  const where = p.diedAt ? ` at ${p.diedAt}` : '';
+  const to = p.diedTo ? ` to ${p.diedTo}` : '';
+  return `${nameOf(p)}${level}${where || to ? `, fell${where}${to}` : ''}`;
+}
+
+// the fallen section of a copied team sheet, in the order they died (caught order stands in; no death time is kept)
+export function fallenText(all: RunPokemon[]): string {
+  const dead = all.filter((p) => p.status === 'dead');
+  return dead.length ? `Fallen\n${dead.map((p) => `- ${fallenLine(p)}`).join('\n')}\n` : '';
+}
+
 function nameOf(p: RunPokemon): string {
   return p.nickname ? `${p.nickname} (${p.species})` : p.species;
 }

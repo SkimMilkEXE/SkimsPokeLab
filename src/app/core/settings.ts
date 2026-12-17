@@ -16,6 +16,7 @@ export interface AppSettings {
   weights: Record<WeightKey, number>; // teammate suggestion parts, 0 turns one off
   theme: Theme;
   checkUpdates: boolean; // look for a new app version on launch
+  dyslexiaFont: boolean; // opendyslexic instead of rubik everywhere
 }
 
 export const SETTING_LIMITS = { minBattles: { min: 0, max: 100000 }, weight: { min: 0, max: 3 } };
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   weights: Object.fromEntries(WEIGHT_KEYS.map((k) => [k, SUGGEST_WEIGHTS[k]])) as Record<WeightKey, number>,
   theme: 'system',
   checkUpdates: true,
+  dyslexiaFont: false,
 };
 
 const CUTOFFS: CutoffChoice[] = ['second', 'highest', 'all'];
@@ -42,5 +44,6 @@ export function readSettings(raw: unknown): AppSettings {
     weights: Object.fromEntries(WEIGHT_KEYS.map((k) => [k, clamp(weights[k], SETTING_LIMITS.weight, DEFAULT_SETTINGS.weights[k])])) as Record<WeightKey, number>,
     theme: THEMES.includes(saved.theme as Theme) ? (saved.theme as Theme) : DEFAULT_SETTINGS.theme,
     checkUpdates: typeof saved.checkUpdates === 'boolean' ? saved.checkUpdates : DEFAULT_SETTINGS.checkUpdates,
+    dyslexiaFont: typeof saved.dyslexiaFont === 'boolean' ? saved.dyslexiaFont : DEFAULT_SETTINGS.dyslexiaFont,
   };
 }

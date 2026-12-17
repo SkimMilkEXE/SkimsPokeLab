@@ -47,6 +47,8 @@
               "@fontsource/rubik/latin-500.css",
               "@fontsource/rubik/latin-700.css",
               "@fontsource/rubik/latin-800.css",
+              "@fontsource/opendyslexic/latin-400.css",
+              "@fontsource/opendyslexic/latin-700.css",
               "src/styles.scss"
             ],
             "webWorkerTsConfig": "tsconfig.worker.json"

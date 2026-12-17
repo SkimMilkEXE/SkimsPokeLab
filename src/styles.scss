@@ -41,6 +41,11 @@
   accent-color: var(--reagent);
 }
 
+:root[data-font='dyslexic'] {
+  --font-label: 'OpenDyslexic', 'Segoe UI', system-ui, sans-serif; // bundled (@fontsource/opendyslexic), only downloaded when on
+  --font-body: 'OpenDyslexic', 'Segoe UI', system-ui, sans-serif;
+}
+
 :root[data-theme='dark'] {
   @include theme.dark-tokens;
 }

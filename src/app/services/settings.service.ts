@@ -16,6 +16,11 @@ export class SettingsService {
       if (theme === 'system') delete this.root.dataset['theme'];
       else this.root.dataset['theme'] = theme;
     });
+    // the dyslexia font swaps the font tokens in styles.scss (index.html does this before startup too)
+    effect(() => {
+      if (this.value().dyslexiaFont) this.root.dataset['font'] = 'dyslexic';
+      else delete this.root.dataset['font'];
+    });
   }
 
   update(patch: Partial<AppSettings>): void {

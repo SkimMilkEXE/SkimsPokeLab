@@ -23,6 +23,13 @@
         </label>
       }
     </fieldset>
+    <label class="choice">
+      <input type="checkbox" [checked]="s.dyslexiaFont" (change)="settings.update({ dyslexiaFont: !s.dyslexiaFont })" />
+      <span>
+        <strong>Dyslexia-friendly font</strong>
+        <span class="muted small">Uses OpenDyslexic for all text. Its heavier letter bottoms help stop letters from flipping or swapping.</span>
+      </span>
+    </label>
   </section>
 
   <section class="panel" aria-labelledby="app-updates-title">

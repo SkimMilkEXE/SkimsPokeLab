@@ -1,4 +1,4 @@
-import { gameMoves, GameLearnsetFile, learnLabels, newestGenWithData, parseSource } from './learnsets';
+import { gameMoves, GameLearnsetFile, learnLabels, levelUpMoves, newestGenWithData, parseSource } from './learnsets';
 
 describe('parseSource', () => {
   it('reads generation, method and level', () => {
@@ -42,5 +42,26 @@ describe('gameMoves', () => {
 
   it('is null for a pokemon the game has no data for', () => {
     expect(gameMoves(file, 1)).toBeNull();
+  });
+});
+
+describe('levelUpMoves', () => {
+  const file = {
+    moves: ['Tackle', 'Growl', 'Water Gun', 'Mud-Slap', 'Bide', 'Foresight'],
+    machines: {},
+    pokemon: [[258, { L: [[0, 1], [1, 1], [2, 6], [3, 10], [4, 15], [5, 19], [0, 20]], M: [3] }]] as [number, { L: [number, number][]; M: number[] }][],
+  };
+
+  it('takes the last four level-up moves at or below the level', () => {
+    expect(levelUpMoves(file, 258, 15)).toEqual(['Growl', 'Water Gun', 'Mud-Slap', 'Bide']);
+    expect(levelUpMoves(file, 258, 5)).toEqual(['Tackle', 'Growl']);
+  });
+
+  it('counts a move learned again at its later level', () => {
+    expect(levelUpMoves(file, 258, 20)).toEqual(['Mud-Slap', 'Bide', 'Foresight', 'Tackle']);
+  });
+
+  it('is empty for a pokemon the file lacks', () => {
+    expect(levelUpMoves(file, 1, 50)).toEqual([]);
   });
 });

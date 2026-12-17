@@ -8,6 +8,7 @@ import { GameDataService } from '../../services/game-data.service';
 import { Icon } from '../../shared/icon/icon';
 import { BoxPanel } from './box/box-panel';
 import { EncountersPanel } from './encounters/encounters-panel';
+import { BossPrepPanel } from './prep/boss-prep-panel';
 import { RunStore } from './run-store';
 
 interface RunData {
@@ -26,7 +27,7 @@ const STATUS_OPTIONS: { value: RunStatus; label: string }[] = [
 // one nuzlocke run: encounters, party, box, graveyard, rules and bosses with level caps (milestone 8)
 @Component({
   selector: 'app-run-page',
-  imports: [RouterLink, Icon, EncountersPanel, BoxPanel],
+  imports: [RouterLink, Icon, EncountersPanel, BoxPanel, BossPrepPanel],
   providers: [RunStore],
   templateUrl: './run-page.html',
   styleUrl: './run-page.scss',

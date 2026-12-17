@@ -4,13 +4,14 @@ import { completeTeam, patchGaps, SuggestInput, suggestSwaps, suggestTeammates, 
 import { newMember } from '../core/members';
 import { TeamMember } from '../core/models';
 import { toID } from '../core/names';
-import { THREAT_RULES, ThreatRequest, ThreatResult } from '../core/threats';
+import { THREAT_RULES, ThreatResult } from '../core/threats';
 import { PokemonUsage, UsageSource } from '../core/usage';
 import { UsageRepository } from '../data/usage-repository';
 import { AutoBuildService } from './auto-build.service';
 import { SettingsService } from './settings.service';
 import { ShowdownService } from './showdown.service';
 import { StatsUpdateService } from './stats-update.service';
+import { runCalcWorker } from './calc-worker';
 
 interface FormatData {
   source: UsageSource;
@@ -79,7 +80,7 @@ export class HelperService {
       usagePct: p.usagePct,
       counters: p.counters.map((c) => c.species),
     })));
-    return { source: data.source, results: await runThreatWorker({ gen, team, threats, doubles: data.doubles }) };
+    return { source: data.source, results: await runCalcWorker({ gen, team, threats, doubles: data.doubles }) };
   }
 
   private async input(format: string, team: SuggestMember[], typesOf: (species: string) => string[] | null, chart: TypeChart, gen: number):
@@ -98,20 +99,4 @@ export class HelperService {
     const data = await this.formatData(format);
     return data ? { source: data.source, byType: patchGaps(gaps, data.pokemon, typesOf, chart, gen, onTeam, 3, this.settings.value().minBattles) } : null;
   }
-}
-
-function runThreatWorker(request: ThreatRequest): Promise<ThreatResult[]> {
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('../workers/calc.worker', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }: MessageEvent<{ ok: true; results: ThreatResult[] } | { ok: false; error: string }>) => {
-      worker.terminate();
-      if (data.ok) resolve(data.results);
-      else reject(new Error(data.error));
-    };
-    worker.onerror = (event) => {
-      worker.terminate();
-      reject(new Error(event.message));
-    };
-    worker.postMessage(request);
-  });
 }

@@ -16,6 +16,7 @@
 
     <div class="layout">
       <div class="main">
+        <app-boss-prep-panel [run]="run" [boss]="next()" [cap]="next()?.aceLevel ?? null" />
         <app-encounters-panel [run]="run" />
 
         <section class="panel" aria-labelledby="bosses-title">
@@ -42,13 +43,16 @@
                     <span class="boss-name">
                       <strong>{{ boss.name }}</strong>
                       <span class="muted small">{{ boss.location ?? (boss.kind === 'champion' ? 'Champion' : 'Elite Four') }}</span>
+                    @if (boss.team; as team) {
+                      <span class="boss-team small">@for (p of team; track $index) {{{ p.species }} {{ p.level }}@if (!$last) {, }}</span>
+                    }
                     </span>
                   </label>
                   <span class="cap">Lv {{ boss.aceLevel }}</span>
                 </li>
               }
             </ol>
-            <p class="muted small">Caps are each boss's highest level in the first battle. Tick a boss once you've beaten it.</p>
+            <p class="muted small">Teams and caps are from each boss's first battle. Tick a boss once you've beaten it.</p>
           } @else {
             <p class="muted">There's no boss list for {{ d.gameName }} yet, so there are no level caps. Emerald, Platinum and Black 2/White 2 have one.</p>
           }

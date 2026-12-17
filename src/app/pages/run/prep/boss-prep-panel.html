@@ -1,0 +1,57 @@
+@if (boss(); as b) {
+  <section class="panel" aria-labelledby="prep-title">
+    <header class="panel-head">
+      <span class="icon-badge"><app-icon name="target" /></span>
+      <div>
+        <p class="eyebrow">Boss prep</p>
+        <h2 id="prep-title">Bring these to {{ b.name }}</h2>
+      </div>
+    </header>
+
+    @if (prep.error()) {
+      <p class="error" role="alert">The damage calcs couldn't run. Try reopening the run.</p>
+    } @else if (prep.isLoading() && !prep.hasValue()) {
+      <p class="muted">Running damage calcs…</p>
+    } @else if (prep.hasValue()) {
+      @let result = prep.value();
+      @if (!result) {
+        <p class="muted">There's no team data for {{ b.name }}, so there's nothing to calculate.</p>
+      } @else if (!result.picks.length) {
+        <p class="muted">Nothing alive to bring yet. Catch something in Encounters, or add Pokémon on the Team screen.</p>
+      } @else {
+        <p class="muted small">
+          The best {{ pickCount }} of your living Pokémon against {{ b.name }}'s team, each calculated at
+          Lv {{ cap() ?? '?' }} (the level cap) unless it's already higher, without evolving. Your attacks are real damage
+          calcs (boss Pokémon with no EVs and perfect IVs).
+          @if (result.movesKnown < (b.team?.length ?? 0)) {
+            The boss's moves aren't in the data@if (result.movesKnown) { for every Pokémon}, so how hard they hit you is estimated from their types.
+          }
+        </p>
+        <ol class="picks">
+          @for (p of result.picks; track p.id) {
+            <li class="pick">
+              <div class="pick-head">
+                <strong>{{ p.name }}</strong>
+                <span class="score" title="Score from the boss prep rules">{{ p.score }}</span>
+              </div>
+              <ul class="why">
+                @for (s of p.strengths; track s) {
+                  <li class="good">{{ s }}</li>
+                }
+                @for (d of p.dangers; track d) {
+                  <li class="bad">{{ d }}</li>
+                }
+                @for (n of p.notes; track n) {
+                  <li class="note">{{ n }}</li>
+                }
+              </ul>
+            </li>
+          }
+        </ol>
+        @if (result.others.length) {
+          <p class="muted small">Left out: @for (o of result.others; track o.id) {{{ o.name }} ({{ o.score }})@if (!$last) {, }}</p>
+        }
+      }
+    }
+  </section>
+}

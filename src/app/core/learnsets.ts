@@ -68,3 +68,12 @@ export function gameMoves(file: GameLearnsetFile, pokemonId: number): GameMove[]
   for (const index of entry.O ?? []) if (!moves.has(index)) add(index, LABELS.other); // e.g. move reminder, already listed
   return [...moves.values()];
 }
+
+// what a pokemon knows from levelling alone: the last `count` level-up moves learned at or below `level`, which is
+// also how the games fill in a wild pokemon's moves. used when a catch has no moves set yet
+export function levelUpMoves(file: GameLearnsetFile, pokemonId: number, level: number, count = 4): string[] {
+  const entry = file.pokemon.find(([id]) => id === pokemonId)?.[1];
+  const learned = (entry?.L ?? []).filter(([, at]) => at <= level).sort((a, b) => a[1] - b[1]).map(([index]) => file.moves[index]);
+  const unique = learned.filter((move, i) => learned.lastIndexOf(move) === i); // a move learned twice counts at its last level
+  return unique.slice(-count);
+}

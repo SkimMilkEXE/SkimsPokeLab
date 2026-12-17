@@ -3,12 +3,15 @@ import { DexPokemon } from '../core/dex';
 import { dlcVersions, GameVersion } from '../core/team-list';
 import { CatchInfo, Encounter, ExclusiveMark, familyOf, versionExclusives, whereToCatch } from '../core/encounters';
 import { nextEvolutions } from '../core/evolutions';
-import { BossFile } from '../core/bosses';
-import { gameMoves } from '../core/learnsets';
-import { TeamMember } from '../core/models';
+import { Boss, BossFile } from '../core/bosses';
+import { BossPrepResult, PrepCandidate } from '../core/boss-prep';
+import { gameMoves, levelUpMoves } from '../core/learnsets';
+import { RunPokemon, Team, TeamMember } from '../core/models';
+import { newMember } from '../core/members';
 import { runAreas, RunArea, starterSpecies } from '../core/nuzlocke';
 import { toID } from '../core/names';
 import { balanceCheck, catchSuggestions, CatchSuggestion, gapLines, gymCoverage, GymCoverage, RunMember } from '../core/run-helper';
+import { runCalcWorker } from './calc-worker';
 import { GameDataService } from './game-data.service';
 import { ShowdownService } from './showdown.service';
 
@@ -174,6 +177,43 @@ export class RunService {
         return id === undefined ? `name-${toID(species)}` : chain(id);
       },
     };
+  }
+
+  // nuzlocke boss prep: every living pokemon (party and box) scored against the boss's team in the calc worker.
+  // null when the game or boss has no team data
+  async bossPrep(gameKey: string, boss: Boss, cap: number | null, catches: RunPokemon[], party: Team | null): Promise<BossPrepResult | null> {
+    const game = (await this.gameData.getVersions()).find((v) => v.key === gameKey);
+    if (!game || !boss.team?.length) return null;
+    const gen = game.generation;
+    const [chart, pokemon, learnset] = await Promise.all([
+      this.showdown.typeChart(gen), this.gameData.getPokemon(), this.gameData.getLearnset(game.versionGroup),
+    ]);
+    // shortcut: types are today's (a gen 3 mr. mime counts as fairy); use per-generation types if estimates look off
+    const byName = new Map(pokemon.flatMap((p) => (p.showdown ? [[toID(p.showdown), p] as const] : [])));
+
+    // each one is calculated at the level cap (or its own level, if already over it), since you train up before the fight
+    const candidate = (id: string, set: TeamMember): PrepCandidate | null => {
+      const entry = byName.get(toID(set.species));
+      if (!entry) return null;
+      const member = { ...set, level: cap === null ? set.level : Math.max(set.level, cap) };
+      const assumed = !member.moves.length && learnset ? levelUpMoves(learnset, entry.id, member.level) : [];
+      return {
+        id, name: member.nickname || member.species, types: entry.types, movesAssumed: assumed.length > 0,
+        member: assumed.length ? { ...member, moves: assumed } : member,
+      };
+    };
+    const held = new Map(catches.filter((p) => p.status === 'party').map((p) => [p.partySlot, p.id]));
+    const inParty = (party?.members ?? []).map((m) => candidate(held.get(m.slot) ?? `slot-${m.slot}`, m));
+    const boxed = catches.filter((p) => p.status === 'box').map((p) => {
+      const set = p.set ?? newMember(0, p.species, null, 'nuzlocke');
+      return candidate(p.id, { ...set, species: p.species, nickname: p.nickname, level: p.level ?? set.level });
+    });
+
+    return runCalcWorker({
+      kind: 'boss-prep', gen, boss: boss.name, cap, chart,
+      team: boss.team.map((p) => ({ ...p, types: byName.get(toID(p.species))?.types ?? [] })),
+      candidates: [...inParty, ...boxed].filter((c): c is PrepCandidate => c !== null),
+    });
   }
 
   // a version's encounters plus its dlc's

@@ -28,6 +28,26 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 Pokémon sprites from [PokeAPI/sprites](https://github.com/PokeAPI/sprites), packed into `sprites.png`. The repository is distributed under CC0 1.0 Universal; all image contents are copyright The Pokémon Company.
 
+## Pokémon Showdown (`@pkmn/sim`)
+
+Format rules, team validation, learnsets and Showdown import/export from [`@pkmn/sim`](https://github.com/pkmn/ps), a packaged copy of [Pokémon Showdown](https://github.com/smogon/pokemon-showdown). MIT License, Copyright (c) 2011-2026 Guangcong Luo and other contributors http://pokemonshowdown.com/. The full license is in `node_modules/@pkmn/sim/LICENSE`.
+
+## Damage calculator (`@smogon/calc`)
+
+Damage calculations from [`@smogon/calc`](https://github.com/smogon/damage-calc), MIT License. See the repository for the copyright notice and license.
+
+## Smogon usage statistics
+
+Monthly usage statistics from [Smogon](https://www.smogon.com/stats/), downloaded once a month per format and cached on the user's computer. A snapshot is bundled in `src/assets/data/usage/` (built by `scripts/build-stats-snapshot.mjs`). Smogon's written analysis sets are not used.
+
+## Pokémon Database
+
+Gym leader, Elite Four and champion teams and levels in `data/games/*/bosses.json` were compiled from [Pokémon Database](https://pokemondb.net/)'s per-game gym pages. Each file lists its exact source pages.
+
+## OpenDyslexic font
+
+The optional dyslexia-friendly font, [OpenDyslexic](https://opendyslexic.org/), is bundled through [Fontsource](https://fontsource.org/fonts/opendyslexic) (`@fontsource/opendyslexic`). Copyright (c) 2019-07-29, Abbie Gonzalez (https://abbiecod.es), with Reserved Font Name OpenDyslexic. It is licensed under the SIL Open Font License 1.1, the same license copied in full under Rubik below.
+
 ## Rubik font
 
 The app font, [Rubik](https://github.com/googlefonts/rubik), is bundled through [Fontsource](https://fontsource.org/fonts/rubik) (`@fontsource/rubik`). It is licensed under the SIL Open Font License 1.1:

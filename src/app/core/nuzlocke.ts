@@ -1,6 +1,7 @@
 import { Boss } from './bosses';
 import { Encounter } from './encounters';
-import { Run, RunEncounter, RunPokemon, RunRules, Team } from './models';
+import { newMember, removeMember, setMember } from './members';
+import { Run, RunEncounter, RunPokemon, RunRules, Team, TeamMember } from './models';
 import { createTeam } from './team-list';
 
 // nuzlocke rules as plain functions (plan 4.3, milestone 8)
@@ -83,6 +84,58 @@ export function partyBlock(pokemon: RunPokemon, all: RunPokemon[]): string | nul
   if (pokemon.status === 'released') return `${nameOf(pokemon)} was released.`;
   const party = all.filter((p) => p.runId === pokemon.runId && p.status === 'party').length;
   return party >= 6 ? 'Your party is full. Box someone first.' : null;
+}
+
+// moves a catch into the party's first free slot, with the set it had when it left (or a fresh one).
+// returns why it can't join instead when the rules or a full party say no
+export function joinParty(pokemon: RunPokemon, all: RunPokemon[], team: Team): { pokemon: RunPokemon; team: Team } | string {
+  const blocked = partyBlock(pokemon, all);
+  if (blocked) return blocked;
+  if (pokemon.status === 'party') return `${nameOf(pokemon)} is already in your party.`;
+  // a catch keeps its party slot even if its member was removed on the team screen, and the database allows one per slot
+  const used = new Set([...team.members.map((m) => m.slot), ...all.flatMap((p) => (p.status === 'party' ? [p.partySlot] : []))]);
+  const slot = [0, 1, 2, 3, 4, 5].find((s) => !used.has(s));
+  if (slot === undefined) return 'Your party is full. Box someone first.';
+  const set = pokemon.set ?? newMember(slot, pokemon.species, null, 'nuzlocke');
+  const member = { ...set, slot, species: pokemon.species, nickname: pokemon.nickname, level: pokemon.level ?? set.level };
+  return { pokemon: { ...pokemon, status: 'party', partySlot: slot, set: null }, team: setMember(team, member) };
+}
+
+export const ADDED_BY_HAND = 'Added by hand';
+
+// a catch record for a party member added on the team screen, so it can be boxed or buried like any catch
+// (games without encounter data have no other way in)
+export function catchFromMember(member: TeamMember, runId: string, id: string, now: number): RunPokemon {
+  return {
+    id, runId, species: member.species, nickname: member.nickname, level: member.level, area: ADDED_BY_HAND,
+    shiny: false, status: 'party', partySlot: member.slot, diedAt: null, diedTo: null, set: null, caughtAt: now,
+  };
+}
+
+export interface LeaveParty {
+  status: 'box' | 'dead' | 'released';
+  diedAt?: string; // where it fainted
+  diedTo?: string; // what knocked it out
+}
+
+// takes a catch out of the party (or the box) into the box, graveyard or released. its party set, with any
+// level and moves changed on the team screen, is kept so it comes back the same
+export function leaveParty(pokemon: RunPokemon, team: Team, to: LeaveParty): { pokemon: RunPokemon; team: Team } {
+  const member = pokemon.status === 'party' ? team.members.find((m) => m.slot === pokemon.partySlot) : undefined;
+  const dead = to.status === 'dead';
+  return {
+    pokemon: {
+      ...pokemon,
+      status: to.status,
+      partySlot: null,
+      set: member ?? pokemon.set,
+      level: member?.level ?? pokemon.level,
+      nickname: member ? member.nickname : pokemon.nickname,
+      diedAt: dead ? to.diedAt?.trim() || null : null,
+      diedTo: dead ? to.diedTo?.trim() || null : null,
+    },
+    team: member ? removeMember(team, member.slot) : team,
+  };
 }
 
 function nameOf(p: RunPokemon): string {

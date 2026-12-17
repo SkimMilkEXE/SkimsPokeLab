@@ -1,7 +1,8 @@
 import { Boss } from './bosses';
 import { makeCatch } from '../data/test-runs';
+import { newMember } from './members';
 import { RunEncounter } from './models';
-import { checkEncounter, DEFAULT_RULES, EncounterCheck, levelCap, newRun, nextBoss, partyBlock, runAreas } from './nuzlocke';
+import { catchFromMember, checkEncounter, DEFAULT_RULES, EncounterCheck, joinParty, leaveParty, levelCap, newRun, nextBoss, partyBlock, runAreas } from './nuzlocke';
 
 const boss = (id: string, aceLevel: number): Boss => ({ id, name: id, kind: 'gym', types: ['rock'], aceLevel, badge: 'x' });
 const bosses = [boss('roxanne', 15), boss('brawly', 19), boss('wattson', 24)];
@@ -110,5 +111,58 @@ describe('runAreas', () => {
     ]);
     expect(areas.map((a) => a.name)).toEqual(['Route 104', 'Route 110', 'Mirage Island', 'Dewford Town', 'Snowpoint Temple', 'Fortree City']);
     expect(areas[2].minLevel).toBe(5); // the shown level is still the lowest
+  });
+});
+
+describe('joinParty and leaveParty', () => {
+  const { team } = newRun({ id: 'r', teamId: 't', name: 'Run', game: 'emerald', rules: DEFAULT_RULES, now: 1 });
+  const mud = makeCatch('m', 'r', { species: 'Mudkip', nickname: 'Mud', level: 7 });
+
+  it('puts a boxed catch in the first free slot with a fresh set', () => {
+    const joined = joinParty(mud, [mud], team);
+    if (typeof joined === 'string') throw new Error(joined);
+    expect(joined.pokemon).toMatchObject({ status: 'party', partySlot: 0, set: null });
+    expect(joined.team.members).toEqual([expect.objectContaining({ slot: 0, species: 'Mudkip', nickname: 'Mud', level: 7, moves: [] })]);
+  });
+
+  it('keeps the party set when boxed, and brings it back', () => {
+    const joined = joinParty(mud, [mud], team) as Exclude<ReturnType<typeof joinParty>, string>;
+    const trained = { ...joined.team, members: [{ ...joined.team.members[0], level: 16, moves: ['Water Gun'] }] };
+    const boxed = leaveParty(joined.pokemon, trained, { status: 'box' });
+    expect(boxed.team.members).toEqual([]);
+    expect(boxed.pokemon).toMatchObject({ status: 'box', partySlot: null, level: 16 });
+    const back = joinParty(boxed.pokemon, [boxed.pokemon], boxed.team) as Exclude<ReturnType<typeof joinParty>, string>;
+    expect(back.team.members[0]).toMatchObject({ level: 16, moves: ['Water Gun'] });
+  });
+
+  it('records where and to what a pokemon died, and keeps it out of the party', () => {
+    const joined = joinParty(mud, [mud], team) as Exclude<ReturnType<typeof joinParty>, string>;
+    const dead = leaveParty(joined.pokemon, joined.team, { status: 'dead', diedAt: ' Route 104 ', diedTo: 'Wingull' });
+    expect(dead.pokemon).toMatchObject({ status: 'dead', diedAt: 'Route 104', diedTo: 'Wingull' });
+    expect(joinParty(dead.pokemon, [dead.pokemon], dead.team)).toContain('fainted');
+  });
+
+  it('skips a slot still held by a party catch whose member was removed', () => {
+    const holder = makeCatch('h', 'r', { status: 'party', partySlot: 0 });
+    const joined = joinParty(mud, [holder, mud], team) as Exclude<ReturnType<typeof joinParty>, string>;
+    expect(joined.pokemon.partySlot).toBe(1);
+  });
+
+  it("won't join a party team that already has six members", () => {
+    const full = { ...team, members: [0, 1, 2, 3, 4, 5].map((slot) => newMember(slot, 'Zigzagoon', null, 'nuzlocke')) };
+    expect(joinParty(mud, [mud], full)).toContain('full');
+  });
+});
+
+describe('catchFromMember', () => {
+  it('turns a hand-added party member into a party catch that can then be boxed with its set', () => {
+    const { team } = newRun({ id: 'r', teamId: 't', name: 'Run', game: 'brilliant-diamond', rules: DEFAULT_RULES, now: 1 });
+    const member = { ...newMember(2, 'Sprigatito', null, 'nuzlocke'), nickname: 'Sprig', moves: ['Leafage'] };
+    const party = { ...team, members: [member] };
+    const caught = catchFromMember(member, 'r', 'c1', 5);
+    expect(caught).toMatchObject({ species: 'Sprigatito', nickname: 'Sprig', status: 'party', partySlot: 2, area: 'Added by hand' });
+    const boxed = leaveParty(caught, party, { status: 'box' });
+    expect(boxed.team.members).toEqual([]);
+    expect(boxed.pokemon.set?.moves).toEqual(['Leafage']);
   });
 });

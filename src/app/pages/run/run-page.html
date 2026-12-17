@@ -1,0 +1,103 @@
+<main class="page" data-mode="nuzlocke">
+  @if (data.error()) {
+    <p class="error" role="alert">The run couldn't be loaded. Try restarting the app.</p>
+  } @else if (!data.hasValue()) {
+    <p class="muted">Loading run…</p>
+  } @else if (data.value(); as d) {
+    @let run = d.run;
+    <header class="band slim">
+      <h1>{{ run.name }}</h1>
+      <p>{{ d.gameName }} Nuzlocke</p>
+    </header>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="bosses-title">
+        <header class="panel-head">
+          <span class="icon-badge"><app-icon name="trophy" /></span>
+          <div>
+            <p class="eyebrow">Level caps</p>
+            <h2 id="bosses-title">Bosses</h2>
+          </div>
+        </header>
+
+        @if (d.bosses; as file) {
+          @if (next(); as boss) {
+            <p class="next">Next: <strong>{{ boss.name }}</strong>, level cap <strong>Lv {{ boss.aceLevel }}</strong></p>
+          } @else {
+            <p class="next">Every boss is beaten. No more level caps.</p>
+          }
+          <ol class="bosses">
+            @for (boss of file.bosses; track boss.id) {
+              @let isBeaten = beaten().has(boss.id);
+              <li class="boss" [class.beaten]="isBeaten" [class.current]="next()?.id === boss.id">
+                <label>
+                  <input type="checkbox" [checked]="isBeaten" (change)="setBeaten(run, boss.id, $any($event.target).checked)" />
+                  <span class="boss-name">
+                    <strong>{{ boss.name }}</strong>
+                    <span class="muted small">{{ boss.location ?? (boss.kind === 'champion' ? 'Champion' : 'Elite Four') }}</span>
+                  </span>
+                </label>
+                <span class="cap">Lv {{ boss.aceLevel }}</span>
+              </li>
+            }
+          </ol>
+          <p class="muted small">Caps are each boss's highest level in the first battle. Tick a boss once you've beaten it.</p>
+        } @else {
+          <p class="muted">There's no boss list for {{ d.gameName }} yet, so there are no level caps. Emerald, Platinum and Black 2/White 2 have one.</p>
+        }
+      </section>
+
+      <div class="side">
+        <section class="panel" aria-labelledby="party-title">
+          <header class="panel-head">
+            <span class="icon-badge"><app-icon name="users" /></span>
+            <div>
+              <p class="eyebrow">Party</p>
+              <h2 id="party-title">Your team</h2>
+            </div>
+          </header>
+          @if (d.party; as party) {
+            <p class="muted small">{{ party.members.length }} of 6. Edit moves and levels on the Team screen.</p>
+            <a class="button-link primary" [routerLink]="['/team', party.id]"><app-icon name="users" />Open party</a>
+          } @else {
+            <p class="muted small">This run's party team is missing.</p>
+          }
+        </section>
+
+        <section class="panel" aria-labelledby="run-title">
+          <header class="panel-head">
+            <span class="icon-badge"><app-icon name="sliders" /></span>
+            <div>
+              <p class="eyebrow">Run</p>
+              <h2 id="run-title">Status and rules</h2>
+            </div>
+          </header>
+          <label class="field">
+            <span>Status</span>
+            <select [value]="run.status" (change)="setStatus(run, $any($event.target).value)">
+              @for (option of statusOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </label>
+          <ul class="rules">
+            <li>First Pokémon in each area only</li>
+            <li>Fainted means dead</li>
+            @for (rule of ruleInfo; track rule.key) {
+              @if (run.rules[rule.key]) {
+                <li>{{ rule.label }}</li>
+              }
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+  } @else {
+    <h1>Run not found</h1>
+    <p class="muted">It may have been deleted. Go back to <a routerLink="/nuzlocke">Nuzlocke runs</a>.</p>
+  }
+</main>

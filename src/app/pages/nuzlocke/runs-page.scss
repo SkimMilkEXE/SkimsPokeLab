@@ -1,0 +1,142 @@
+.page {
+  max-width: 64rem;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+
+  @media (width < 52rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.small {
+  font-size: var(--text-xs);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.runs {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--sunken);
+
+  .muted {
+    grid-column: 1;
+  }
+
+  .status {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .confirm,
+  .icon-only {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+  }
+}
+
+.run-name {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.status.won {
+  background: var(--good-bg);
+  color: var(--good-ink);
+}
+
+.status.lost {
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: var(--space-2);
+  max-width: 16rem;
+}
+
+form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+
+  > span {
+    font-weight: 600;
+  }
+}
+
+fieldset {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  p {
+    margin: 0;
+  }
+}
+
+legend {
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
+.rule {
+  display: flex;
+  gap: var(--space-2);
+  align-items: start;
+
+  input {
+    margin-top: 0.2rem;
+  }
+
+  > span {
+    display: grid;
+  }
+}

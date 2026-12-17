@@ -1,0 +1,99 @@
+<main class="page" data-mode="nuzlocke">
+  <header class="band slim">
+    <h1>Nuzlocke runs</h1>
+    <p>Track a run's catches, deaths and level caps.</p>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="runs-title">
+      <header class="panel-head">
+        <span class="icon-badge"><app-icon name="stone" /></span>
+        <div>
+          <p class="eyebrow">Saved</p>
+          <h2 id="runs-title">Your runs</h2>
+        </div>
+      </header>
+
+      @if (list(); as runs) {
+        @if (runs.length) {
+          <ul class="runs">
+            @for (run of runs; track run.id) {
+              <li class="run">
+                <a class="run-name" [routerLink]="['/nuzlocke', run.id]">{{ run.name }}</a>
+                <span class="muted small">{{ gameName(run.game) }}, started {{ run.createdAt | date: 'd MMM y' }}</span>
+                <span class="pill status" [class]="run.status">{{ statusLabels[run.status] }}</span>
+                @if (confirmDelete() === run.id) {
+                  <span class="confirm">
+                    <span class="small">Delete this run, its catches and its party?</span>
+                    <button type="button" class="danger" (click)="remove(run.id)">Delete</button>
+                    <button type="button" class="quiet" (click)="confirmDelete.set(null)">Keep</button>
+                  </span>
+                } @else {
+                  <button type="button" class="quiet icon-only" (click)="confirmDelete.set(run.id)" [attr.aria-label]="'Delete ' + run.name">
+                    <app-icon name="trash" />
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">No runs yet. Start one with <strong>New run</strong>.</p>
+        }
+      } @else {
+        <p class="muted">Loading runs…</p>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="new-title">
+      <header class="panel-head">
+        <span class="icon-badge"><app-icon name="plus" /></span>
+        <div>
+          <p class="eyebrow">Start</p>
+          <h2 id="new-title">New run</h2>
+        </div>
+      </header>
+
+      <form (submit)="$event.preventDefault(); create()">
+        <label class="field">
+          <span>Name</span>
+          <input type="text" [value]="name()" (input)="name.set($any($event.target).value)" placeholder="Untitled run" maxlength="60" />
+        </label>
+        <label class="field">
+          <span>Game</span>
+          <select [value]="game()" (change)="game.set($any($event.target).value)" required>
+            <option value="">Pick a game</option>
+            @for (group of gamesByGeneration(); track group.generation) {
+              <optgroup [label]="'Generation ' + group.generation">
+                @for (g of group.games; track g.key) {
+                  <option [value]="g.key">{{ g.name }}</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </label>
+
+        <fieldset>
+          <legend>Rules</legend>
+          <p class="muted small">Always on: only the first Pokémon in each area counts, and a Pokémon that faints is dead.</p>
+          @for (rule of ruleInfo; track rule.key) {
+            <label class="rule">
+              <input type="checkbox" [checked]="rules()[rule.key]" (change)="setRule(rule.key, $any($event.target).checked)" />
+              <span>
+                <strong>{{ rule.label }}</strong>
+                <span class="muted small">{{ rule.note }}</span>
+              </span>
+            </label>
+          }
+        </fieldset>
+
+        <button type="submit" class="primary" [disabled]="!game() || creating()">
+          <app-icon name="plus" />{{ creating() ? 'Starting…' : 'Start run' }}
+        </button>
+      </form>
+    </section>
+  </div>
+</main>

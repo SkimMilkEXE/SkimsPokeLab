@@ -10,6 +10,8 @@ export const routes: Routes = [
   { path: 'team/:id/member/:slot', loadComponent: () => import('./pages/editor/editor-page').then((m) => m.EditorPage), title: "Editor - Skim's PokeLab" },
   { path: 'types', loadComponent: () => import('./pages/types/types-page').then((m) => m.TypesPage), title: "Type chart - Skim's PokeLab" },
   { path: 'coverage', loadComponent: () => import('./pages/coverage/coverage-page').then((m) => m.CoveragePage), title: "Coverage calc - Skim's PokeLab" },
+  { path: 'nuzlocke', loadComponent: () => import('./pages/nuzlocke/runs-page').then((m) => m.RunsPage), title: "Nuzlocke - Skim's PokeLab" },
+  { path: 'nuzlocke/:id', loadComponent: () => import('./pages/run/run-page').then((m) => m.RunPage), title: "Run - Skim's PokeLab" },
   { path: 'settings', loadComponent: () => import('./pages/settings/settings-page').then((m) => m.SettingsPage), title: "Settings - Skim's PokeLab" },
   { path: '**', redirectTo: '' },
 ];

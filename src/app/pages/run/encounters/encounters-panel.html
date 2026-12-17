@@ -29,7 +29,9 @@
           <div class="area-line">
             <span class="area-name">
               <strong>{{ row.area.name }}</strong>
-              @if (row.area.order !== Infinity) {
+              @if (row.area.order === -Infinity) {
+                <span class="muted small">your first Pokémon, Lv {{ row.area.minLevel }}</span>
+              } @else if (row.area.order !== Infinity) {
                 <span class="muted small">around Lv {{ round(row.area.order) }}</span>
               } @else {
                 <span class="muted small">gifts and specials</span>

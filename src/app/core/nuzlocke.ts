@@ -152,6 +152,23 @@ export function fallenText(all: RunPokemon[]): string {
   return dead.length ? `Fallen\n${dead.map((p) => `- ${fallenLine(p)}`).join('\n')}\n` : '';
 }
 
+// the gift rows that are the starter pick: all three starters given in one area. games that hand them out
+// in different places (yellow gives bulbasaur in cerulean city) have no starter area
+function starterRows(rows: Encounter[], starters: number[]): (row: Encounter) => boolean {
+  const gifts = rows.filter((r) => r.method === 'gift' && starters.includes(r.pokemon));
+  const area = [...new Set(gifts.map((r) => r.area))].find((a) => starters.every((id) => gifts.some((r) => r.area === a && r.pokemon === id)));
+  return area && starters.length ? (row) => row.area === area && row.method === 'gift' && starters.includes(row.pokemon) : () => false;
+}
+
+// a game's starters: #1, #4 and #7 of its regional pokedex (species ids). black 2/white 2's dex opens with
+// victini at #0, so a leading victini is skipped
+export function starterSpecies(dexSpecies: number[]): number[] {
+  const list = dexSpecies[0] === VICTINI ? dexSpecies.slice(1) : dexSpecies;
+  return [list[0], list[3], list[6]].filter((id): id is number => id !== undefined);
+}
+
+const VICTINI = 494;
+
 function nameOf(p: RunPokemon): string {
   return p.nickname ? `${p.nickname} (${p.species})` : p.species;
 }
@@ -173,10 +190,15 @@ const middle = (r: Encounter) => (r.minLevel + r.maxLevel) / 2;
 // doesn't pull an area early); water-only areas by their highest level, since surf and rods come late but the
 // old rod finds lv 5 everywhere; places with only gifts, trades, statics or roamers last
 // shortcut: wild levels stand in for route order, switch to sourced data/games/<game>/areas.json once there is a source
-export function runAreas(rows: Encounter[]): RunArea[] {
+export const STARTER_AREA = 'Starter';
+
+// `starters` are the game's three starter pokemon ids (see starterIds). when one area gives all three as gifts,
+// those gifts become their own "Starter" area at the top, and the place keeps its wild encounters
+export function runAreas(rows: Encounter[], starters: number[] = []): RunArea[] {
   const byName = new Map<string, RunArea>();
+  const isStarter = starterRows(rows, starters);
   for (const row of rows) {
-    const name = row.area.replace(/\s*\(.*\)$/, '').trim();
+    const name = isStarter(row) ? STARTER_AREA : row.area.replace(/\s*\(.*\)$/, '').trim();
     if (!name) continue;
     const area = byName.get(name) ?? { name, minLevel: row.minLevel, order: 0, rows: [] };
     area.minLevel = Math.min(area.minLevel, row.minLevel);
@@ -184,6 +206,10 @@ export function runAreas(rows: Encounter[]): RunArea[] {
     byName.set(name, area);
   }
   for (const area of byName.values()) {
+    if (area.name === STARTER_AREA) {
+      area.order = -Infinity;
+      continue;
+    }
     const land = area.rows.filter((r) => LAND.has(r.method));
     const water = area.rows.filter((r) => isWater(r.method));
     area.order = land.length ? Math.min(...land.map(middle))

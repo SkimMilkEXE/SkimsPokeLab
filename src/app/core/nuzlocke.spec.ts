@@ -2,7 +2,7 @@ import { Boss } from './bosses';
 import { makeCatch } from '../data/test-runs';
 import { newMember } from './members';
 import { RunEncounter } from './models';
-import { catchFromMember, checkEncounter, fallenText, DEFAULT_RULES, EncounterCheck, joinParty, leaveParty, levelCap, newRun, nextBoss, partyBlock, runAreas } from './nuzlocke';
+import { catchFromMember, checkEncounter, fallenText, starterSpecies, DEFAULT_RULES, EncounterCheck, joinParty, leaveParty, levelCap, newRun, nextBoss, partyBlock, runAreas } from './nuzlocke';
 
 const boss = (id: string, aceLevel: number): Boss => ({ id, name: id, kind: 'gym', types: ['rock'], aceLevel, badge: 'x' });
 const bosses = [boss('roxanne', 15), boss('brawly', 19), boss('wattson', 24)];
@@ -103,6 +103,18 @@ describe('runAreas', () => {
     expect(areas.map((a) => [a.name, a.minLevel, a.rows.length])).toEqual([['Route 101', 2, 1], ['Route 102', 3, 1], ['Granite Cave', 6, 2]]);
   });
 
+  it('gives the starter pick its own area at the top, leaving the place its wild pokemon', () => {
+    const gift = (area: string, pokemon: number) => ({ pokemon, area, method: 'gift', minLevel: 5, maxLevel: 5, rate: 100 });
+    const areas = runAreas([row('Route 101', 2), gift('Route 101', 252), gift('Route 101', 255), gift('Route 101', 258), gift('Littleroot Town', 152)], [252, 255, 258]);
+    expect(areas.map((a) => [a.name, a.rows.length])).toEqual([['Starter', 3], ['Route 101', 1], ['Littleroot Town', 1]]);
+  });
+
+  it('has no starter area when the starters are given in different places', () => {
+    const gift = (area: string, pokemon: number) => ({ pokemon, area, method: 'gift', minLevel: 10, maxLevel: 10, rate: 100 });
+    const areas = runAreas([gift('Cerulean City', 1), gift('Route 24', 4), gift('Vermilion City', 7)], [1, 4, 7]);
+    expect(areas.some((a) => a.name === 'Starter')).toBe(false);
+  });
+
   it('puts water-only areas by their highest level and gift or trade places last', () => {
     const areas = runAreas([
       row('Fortree City', 5, 'npc-trade', 100), row('Dewford Town', 5, 'old-rod', 10), row('Dewford Town', 5, 'surf', 35),
@@ -179,5 +191,15 @@ describe('fallenText', () => {
 
   it('is empty when nobody has fallen', () => {
     expect(fallenText([makeCatch('c', 'r')])).toBe('');
+  });
+});
+
+describe('starterSpecies', () => {
+  it('takes #1, #4 and #7 of the regional dex', () => {
+    expect(starterSpecies([252, 253, 254, 255, 256, 257, 258, 259])).toEqual([252, 255, 258]);
+  });
+
+  it('skips the victini that opens the black 2/white 2 dex', () => {
+    expect(starterSpecies([494, 495, 496, 497, 498, 499, 500, 501])).toEqual([495, 498, 501]);
   });
 });

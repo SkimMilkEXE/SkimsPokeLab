@@ -1,0 +1,120 @@
+<section class="panel" aria-labelledby="encounters-title">
+  <header class="panel-head">
+    <span class="icon-badge"><app-icon name="map" /></span>
+    <div>
+      <p class="eyebrow">First Pokémon in each area</p>
+      <h2 id="encounters-title">Encounters</h2>
+    </div>
+    @if (rows().length) {
+      <span class="pill count">{{ logged() }} of {{ rows().length }} areas</span>
+    }
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (data.error()) {
+    <p class="error" role="alert">This game's areas couldn't be loaded.</p>
+  } @else if (data.isLoading()) {
+    <p class="muted">Loading areas…</p>
+  } @else if (!rows().length) {
+    <p class="muted">There's no encounter data for this game, so there's no area list.</p>
+  } @else {
+    <p class="muted small">Areas are in rough order by their wild Pokémon's levels, not exact story order. Floors of a cave count as one area.</p>
+    <ol class="areas">
+      @for (row of rows(); track row.area.name) {
+        @let e = row.encounter;
+        <li class="area" [class.done]="e && e.outcome !== 'dupe'" [class.open]="open()?.name === row.area.name">
+          <div class="area-line">
+            <span class="area-name">
+              <strong>{{ row.area.name }}</strong>
+              @if (row.area.order !== Infinity) {
+                <span class="muted small">around Lv {{ round(row.area.order) }}</span>
+              } @else {
+                <span class="muted small">gifts and specials</span>
+              }
+            </span>
+            @if (e) {
+              <span class="outcome" [class]="e.outcome">{{ outcomeLabels[e.outcome] }}@if (e.species) {: {{ e.species }}}</span>
+            }
+            <span class="actions">
+              @if (e && e.outcome !== 'dupe') {
+                <button type="button" class="quiet" [disabled]="saving()" (click)="clear(e)">Clear</button>
+              }
+              <button type="button" class="quiet" [attr.aria-expanded]="open()?.name === row.area.name" (click)="startLog(row.area)">
+                {{ open()?.name === row.area.name ? 'Close' : (e && e.outcome !== 'dupe' ? 'Shiny?' : 'Log') }}
+              </button>
+            </span>
+          </div>
+
+          @if (row.catches.length) {
+            <p class="catches small">
+              @for (p of row.catches; track p.id) {
+                <span>{{ p.nickname ? p.nickname + ' (' + p.species + ')' : p.species }}, Lv {{ p.level }}@if (p.shiny) {, shiny}@if (p.status === 'dead') {, fainted}</span>
+              }
+            </p>
+          }
+
+          @if (open()?.name === row.area.name) {
+            <div class="log">
+              <p class="muted small">What did you find?</p>
+              <div class="found">
+                @for (o of options(); track o.species) {
+                  <button type="button" class="found-option" [class.picked]="picked() === o.species" [attr.aria-pressed]="picked() === o.species" (click)="pick(o.species)">
+                    <app-sprite [index]="o.sprite" [label]="o.name" [size]="40" />
+                    <span>{{ o.name }}<span class="muted small">Lv {{ o.minLevel }}@if (o.maxLevel !== o.minLevel) {–{{ o.maxLevel }}}</span></span>
+                  </button>
+                }
+              </div>
+              <label class="shiny">
+                <input type="checkbox" [checked]="shiny()" (change)="shiny.set($any($event.target).checked)" />
+                It's shiny
+              </label>
+
+              @if (verdict(); as v) {
+                @if (v.kind !== 'open') {
+                  <p class="verdict" [class]="v.kind" role="status">{{ v.reason }}</p>
+                }
+                @if (v.kind === 'open' || v.kind === 'shiny') {
+                  <div class="catch-form">
+                    <label>
+                      <span>Nickname</span>
+                      <input type="text" maxlength="12" [value]="nickname()" (input)="nickname.set($any($event.target).value)" />
+                    </label>
+                    <label>
+                      <span>Level</span>
+                      <input type="number" min="1" max="100" [value]="level()" (input)="level.set(+$any($event.target).value)" />
+                    </label>
+                  </div>
+                }
+                <div class="buttons">
+                  @switch (v.kind) {
+                    @case ('open') {
+                      <button type="button" class="primary" [disabled]="saving()" (click)="catchIt()">Caught</button>
+                      <button type="button" class="quiet" [disabled]="saving()" (click)="logOutcome('failed')">Failed to catch</button>
+                      <button type="button" class="quiet" [disabled]="saving()" (click)="logOutcome('fled')">Fled</button>
+                    }
+                    @case ('shiny') {
+                      <button type="button" class="primary" [disabled]="saving()" (click)="catchIt()">Caught</button>
+                    }
+                    @case ('dupe') {
+                      <button type="button" class="quiet" [disabled]="saving()" (click)="logOutcome('dupe')">Note the dupe</button>
+                    }
+                    @case ('blocked') {
+                      <button type="button" class="quiet" [disabled]="saving()" (click)="logOutcome('skipped')">Log it, area used</button>
+                    }
+                  }
+                </div>
+              } @else if (!row.encounter || row.encounter.outcome === 'dupe') {
+                <div class="buttons">
+                  <button type="button" class="quiet" [disabled]="saving()" (click)="logOutcome('skipped')">Skip this area</button>
+                </div>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ol>
+  }
+</section>

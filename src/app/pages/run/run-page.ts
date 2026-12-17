@@ -7,6 +7,7 @@ import { RunRepository } from '../../data/run-repository';
 import { TeamRepository } from '../../data/team-repository';
 import { GameDataService } from '../../services/game-data.service';
 import { Icon } from '../../shared/icon/icon';
+import { EncountersPanel } from './encounters/encounters-panel';
 
 interface RunData {
   run: Run;
@@ -22,10 +23,10 @@ const STATUS_OPTIONS: { value: RunStatus; label: string }[] = [
   { value: 'abandoned', label: 'Abandoned' },
 ];
 
-// one nuzlocke run: its party, rules and bosses with level caps. encounters, box and graveyard come next (milestone 8)
+// one nuzlocke run: encounters, party, rules and bosses with level caps. box and graveyard come next (milestone 8)
 @Component({
   selector: 'app-run-page',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, EncountersPanel],
   templateUrl: './run-page.html',
   styleUrl: './run-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

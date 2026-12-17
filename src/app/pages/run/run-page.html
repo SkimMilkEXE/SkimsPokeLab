@@ -15,41 +15,45 @@
     }
 
     <div class="layout">
-      <section class="panel" aria-labelledby="bosses-title">
-        <header class="panel-head">
-          <span class="icon-badge"><app-icon name="trophy" /></span>
-          <div>
-            <p class="eyebrow">Level caps</p>
-            <h2 id="bosses-title">Bosses</h2>
-          </div>
-        </header>
+      <div class="main">
+        <app-encounters-panel [run]="run" />
 
-        @if (d.bosses; as file) {
-          @if (next(); as boss) {
-            <p class="next">Next: <strong>{{ boss.name }}</strong>, level cap <strong>Lv {{ boss.aceLevel }}</strong></p>
-          } @else {
-            <p class="next">Every boss is beaten. No more level caps.</p>
-          }
-          <ol class="bosses">
-            @for (boss of file.bosses; track boss.id) {
-              @let isBeaten = beaten().has(boss.id);
-              <li class="boss" [class.beaten]="isBeaten" [class.current]="next()?.id === boss.id">
-                <label>
-                  <input type="checkbox" [checked]="isBeaten" (change)="setBeaten(run, boss.id, $any($event.target).checked)" />
-                  <span class="boss-name">
-                    <strong>{{ boss.name }}</strong>
-                    <span class="muted small">{{ boss.location ?? (boss.kind === 'champion' ? 'Champion' : 'Elite Four') }}</span>
-                  </span>
-                </label>
-                <span class="cap">Lv {{ boss.aceLevel }}</span>
-              </li>
+        <section class="panel" aria-labelledby="bosses-title">
+          <header class="panel-head">
+            <span class="icon-badge"><app-icon name="trophy" /></span>
+            <div>
+              <p class="eyebrow">Level caps</p>
+              <h2 id="bosses-title">Bosses</h2>
+            </div>
+          </header>
+
+          @if (d.bosses; as file) {
+            @if (next(); as boss) {
+              <p class="next">Next: <strong>{{ boss.name }}</strong>, level cap <strong>Lv {{ boss.aceLevel }}</strong></p>
+            } @else {
+              <p class="next">Every boss is beaten. No more level caps.</p>
             }
-          </ol>
-          <p class="muted small">Caps are each boss's highest level in the first battle. Tick a boss once you've beaten it.</p>
-        } @else {
-          <p class="muted">There's no boss list for {{ d.gameName }} yet, so there are no level caps. Emerald, Platinum and Black 2/White 2 have one.</p>
-        }
-      </section>
+            <ol class="bosses">
+              @for (boss of file.bosses; track boss.id) {
+                @let isBeaten = beaten().has(boss.id);
+                <li class="boss" [class.beaten]="isBeaten" [class.current]="next()?.id === boss.id">
+                  <label>
+                    <input type="checkbox" [checked]="isBeaten" (change)="setBeaten(run, boss.id, $any($event.target).checked)" />
+                    <span class="boss-name">
+                      <strong>{{ boss.name }}</strong>
+                      <span class="muted small">{{ boss.location ?? (boss.kind === 'champion' ? 'Champion' : 'Elite Four') }}</span>
+                    </span>
+                  </label>
+                  <span class="cap">Lv {{ boss.aceLevel }}</span>
+                </li>
+              }
+            </ol>
+            <p class="muted small">Caps are each boss's highest level in the first battle. Tick a boss once you've beaten it.</p>
+          } @else {
+            <p class="muted">There's no boss list for {{ d.gameName }} yet, so there are no level caps. Emerald, Platinum and Black 2/White 2 have one.</p>
+          }
+        </section>
+      </div>
 
       <div class="side">
         <section class="panel" aria-labelledby="party-title">
@@ -60,6 +64,9 @@
               <h2 id="party-title">Your team</h2>
             </div>
           </header>
+          @if (next(); as boss) {
+            <p class="cap-line">Level cap <strong>Lv {{ boss.aceLevel }}</strong> until {{ boss.name }}</p>
+          }
           @if (d.party; as party) {
             <p class="muted small">{{ party.members.length }} of 6. Edit moves and levels on the Team screen.</p>
             <a class="button-link primary" [routerLink]="['/team', party.id]"><app-icon name="users" />Open party</a>
@@ -96,6 +103,7 @@
         </section>
       </div>
     </div>
+
   } @else {
     <h1>Run not found</h1>
     <p class="muted">It may have been deleted. Go back to <a routerLink="/nuzlocke">Nuzlocke runs</a>.</p>

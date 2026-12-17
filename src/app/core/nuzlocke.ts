@@ -1,5 +1,6 @@
 import { Boss } from './bosses';
 import { Encounter } from './encounters';
+import { plainCatch } from './run-helper';
 import { newMember, removeMember, setMember } from './members';
 import { Run, RunEncounter, RunPokemon, RunRules, Team, TeamMember } from './models';
 import { createTeam } from './team-list';
@@ -150,6 +151,29 @@ export function fallenLine(p: RunPokemon): string {
 export function fallenText(all: RunPokemon[]): string {
   const dead = all.filter((p) => p.status === 'dead');
   return dead.length ? `Fallen\n${dead.map((p) => `- ${fallenLine(p)}`).join('\n')}\n` : '';
+}
+
+// walking encounters only: fishing, surfing, rock smash and gifts need items, hms or story you may not have yet
+const TIP_METHODS = new Set(['walk', 'dark-grass', 'grass-spots', 'cave-spots', 'bridge-spots']);
+
+// who you could find walking through the next `count` areas you haven't had an encounter in yet, one line per
+// species (its first area wins), leaving out families you've already caught. feeds the encounter tips
+export function upcomingFinds(
+  areas: RunArea[], encounters: RunEncounter[], caughtFamilies: ReadonlySet<string>,
+  speciesOf: (pokemonId: number) => string | null, family: (species: string) => string, count: number,
+): { area: string; species: string }[] {
+  const used = new Set(encounters.filter((e) => e.outcome !== 'dupe').map((e) => e.area));
+  const seen = new Set<string>();
+  const finds: { area: string; species: string }[] = [];
+  for (const area of areas.filter((a) => !used.has(a.name)).slice(0, count)) {
+    for (const row of area.rows.filter((r) => TIP_METHODS.has(r.method) && plainCatch(r))) {
+      const species = speciesOf(row.pokemon);
+      if (!species || seen.has(species) || caughtFamilies.has(family(species))) continue;
+      seen.add(species);
+      finds.push({ area: area.name, species });
+    }
+  }
+  return finds;
 }
 
 // the gift rows that are the starter pick: all three starters given in one area. games that hand them out

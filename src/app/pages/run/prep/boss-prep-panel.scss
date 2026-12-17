@@ -59,3 +59,12 @@
     font-size: var(--text-xs);
   }
 }
+
+h3 {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--text-s);
+}
+
+.tips .pick {
+  border-left-color: var(--line);
+}

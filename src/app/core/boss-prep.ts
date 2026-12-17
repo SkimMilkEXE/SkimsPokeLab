@@ -9,6 +9,8 @@ import { TeamMember } from './models';
 // every rule and weight in one place
 export const BOSS_PREP_RULES = {
   pick: 6,
+  tips: 3, // encounter tips shown
+  areasAhead: 5, // how many unlogged areas the tips look at
   twoHit: 50, // min roll %: a guaranteed 2HKO
   ohko: 100,
   points: {
@@ -55,6 +57,12 @@ export interface PrepPick {
   strengths: string[]; // "2HKOs Nosepass with Water Gun (54-64%)"
   dangers: string[]; // "Nosepass's Rock Tomb can knock it out (up to 110%)", "Weak to Nosepass's Rock type (estimate)"
   notes: string[]; // assumed moves, over the level cap
+}
+
+// a wild pokemon worth catching next, from boss prep run on what the next areas hold
+export interface EncounterTip {
+  area: string;
+  pick: PrepPick;
 }
 
 export interface BossPrepResult {

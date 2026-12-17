@@ -42,7 +42,7 @@ export interface CatchSuggestion {
 // encounter conditions any player meets on a first run; anything else (swarms, poké radar, a gba game in slot 2,
 // story flags, in-game trades) isn't a plain catch, so it isn't suggested
 const PLAIN_CONDITION = /^(time-|season-|radar-off$|swarm-no$|slot2-none$|story-progress-before-national-dex$)/;
-const plainCatch = (row: Encounter) => row.method !== 'npc-trade' && (row.conditions ?? []).every((c) => PLAIN_CONDITION.test(c));
+export const plainCatch = (row: Encounter) => row.method !== 'npc-trade' && (row.conditions ?? []).every((c) => PLAIN_CONDITION.test(c));
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const typeName = (types: string[]) => types.map(cap).join('/');

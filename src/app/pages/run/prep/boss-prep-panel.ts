@@ -6,7 +6,7 @@ import { RunService } from '../../../services/run.service';
 import { Icon } from '../../../shared/icon/icon';
 import { RunStore } from '../run-store';
 
-// the best six living pokemon for the next boss, each with its calc numbers (milestone 9)
+// the best six living pokemon for the next boss, each with its calc numbers, and what to catch next (milestone 9)
 @Component({
   selector: 'app-boss-prep-panel',
   imports: [Icon],
@@ -22,6 +22,7 @@ export class BossPrepPanel {
   private readonly store = inject(RunStore);
   private readonly runService = inject(RunService);
   protected readonly pickCount = BOSS_PREP_RULES.pick;
+  protected readonly areasAhead = BOSS_PREP_RULES.areasAhead;
 
   // re-runs whenever a catch moves, the party changes or the next boss changes
   protected readonly prep = resource({
@@ -30,5 +31,14 @@ export class BossPrepPanel {
       return boss ? { game: this.run().game, boss, cap: this.cap(), caught: this.store.caught(), party: this.store.party() } : undefined;
     },
     loader: ({ params: p }) => this.runService.bossPrep(p.game, p.boss, p.cap, p.caught, p.party),
+  });
+
+  // what to catch next: re-runs when an encounter is logged or a catch changes
+  protected readonly tips = resource({
+    params: () => {
+      const boss = this.boss();
+      return boss ? { game: this.run().game, boss, cap: this.cap(), encounters: this.store.encounters(), caught: this.store.caught() } : undefined;
+    },
+    loader: ({ params: p }) => this.runService.encounterTips(p.game, p.boss, p.cap, p.encounters, p.caught),
   });
 }

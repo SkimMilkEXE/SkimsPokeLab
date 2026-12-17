@@ -2,7 +2,7 @@ import { Boss } from './bosses';
 import { makeCatch } from '../data/test-runs';
 import { newMember } from './members';
 import { RunEncounter } from './models';
-import { catchFromMember, checkEncounter, fallenText, starterSpecies, DEFAULT_RULES, EncounterCheck, joinParty, leaveParty, levelCap, newRun, nextBoss, partyBlock, runAreas } from './nuzlocke';
+import { catchFromMember, checkEncounter, fallenText, starterSpecies, upcomingFinds, DEFAULT_RULES, EncounterCheck, joinParty, leaveParty, levelCap, newRun, nextBoss, partyBlock, runAreas } from './nuzlocke';
 
 const boss = (id: string, aceLevel: number): Boss => ({ id, name: id, kind: 'gym', types: ['rock'], aceLevel, badge: 'x' });
 const bosses = [boss('roxanne', 15), boss('brawly', 19), boss('wattson', 24)];
@@ -201,5 +201,31 @@ describe('starterSpecies', () => {
 
   it('skips the victini that opens the black 2/white 2 dex', () => {
     expect(starterSpecies([494, 495, 496, 497, 498, 499, 500, 501])).toEqual([495, 498, 501]);
+  });
+});
+
+describe('upcomingFinds', () => {
+  const r = (area: string, pokemon: number) => ({ pokemon, area, method: 'walk', minLevel: 3, maxLevel: 4, rate: 20 });
+  const areas = runAreas([r('Route 101', 1), r('Route 101', 2), r('Route 102', 2), r('Route 102', 3), r('Route 103', 4), r('Route 104', 5)]);
+  const names: Record<number, string> = { 1: 'Zigzagoon', 2: 'Wurmple', 3: 'Lotad', 4: 'Wingull', 5: 'Taillow' };
+  const families: Record<string, string> = { Zigzagoon: 'zig', Wurmple: 'wurm', Lotad: 'lotad', Wingull: 'gull', Taillow: 'tail', Linoone: 'zig' };
+
+  it('lists each species once from the next areas not used yet, skipping families already caught', () => {
+    const encounters: RunEncounter[] = [
+      { runId: 'r', area: 'Route 101', species: 'Zigzagoon', outcome: 'caught', runPokemonId: 'z' },
+      { runId: 'r', area: 'Route 102', species: 'Wurmple', outcome: 'dupe', runPokemonId: null }, // a dupe keeps the area open
+    ];
+    const finds = upcomingFinds(areas, encounters, new Set(['zig']), (id) => names[id], (s) => families[s], 2);
+    expect(finds).toEqual([{ area: 'Route 102', species: 'Wurmple' }, { area: 'Route 102', species: 'Lotad' }, { area: 'Route 103', species: 'Wingull' }]);
+  });
+
+  it('only counts plain walking encounters', () => {
+    const rows = [
+      { ...r('Route 104', 4), method: 'old-rod' },
+      { ...r('Route 104', 5), conditions: ['swarm-yes'] },
+      { ...r('Route 104', 3), conditions: ['time-day'] },
+    ];
+    const finds = upcomingFinds(runAreas(rows), [], new Set(), (id) => names[id], (s) => families[s], 1);
+    expect(finds).toEqual([{ area: 'Route 104', species: 'Lotad' }]);
   });
 });

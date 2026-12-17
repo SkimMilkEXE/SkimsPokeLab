@@ -53,5 +53,32 @@
         }
       }
     }
+
+    @if (tips.hasValue() && tips.value()?.length) {
+      <h3>Catch next</h3>
+      <p class="muted small">
+        The wild Pokémon in your next {{ areasAhead }} unlogged areas that would do best against {{ b.name }}, at
+        Lv {{ cap() ?? '?' }} with the moves they'd learn by then. Walking encounters only (no fishing, surfing, swarms
+        or gifts), and families you've caught are left out.
+      </p>
+      <ol class="picks tips">
+        @for (t of tips.value(); track t.pick.id) {
+          <li class="pick">
+            <div class="pick-head">
+              <strong>{{ t.pick.name }} <span class="muted small">on {{ t.area }}</span></strong>
+              <span class="score" title="Score from the boss prep rules">{{ t.pick.score }}</span>
+            </div>
+            <ul class="why">
+              @for (s of t.pick.strengths; track s) {
+                <li class="good">{{ s }}</li>
+              }
+              @for (d of t.pick.dangers; track d) {
+                <li class="bad">{{ d }}</li>
+              }
+            </ul>
+          </li>
+        }
+      </ol>
+    }
   </section>
 }

@@ -458,18 +458,29 @@ async function buildSpriteSheet(pokemon) {
   const images = await mapLimit(pokemon, 16, (p) =>
     download(`${SPRITE_URL}/${p.id}.png`, path.join(dir, `${p.id}.png`), { allowMissing: true }),
   );
+  const shinyImages = await mapLimit(pokemon, 16, (p) =>
+    download(`${SPRITE_URL}/shiny/${p.id}.png`, path.join(dir, 'shiny', `${p.id}.png`), { allowMissing: true }),
+  );
 
+  // a few sprites are not 96x96, so fit every one into the cell
+  const fit = (image) =>
+    sharp(image)
+      .resize(SPRITE_SIZE, SPRITE_SIZE, { fit: 'contain', kernel: 'nearest', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png()
+      .toBuffer();
+
+  // the shiny sheet uses the same cells, so one index works for both
   const tiles = [];
+  const shinyTiles = [];
+  let missingShiny = 0;
   for (let i = 0; i < pokemon.length; i++) {
     if (!images[i]) continue;
     const index = tiles.length;
     pokemon[i].sprite = index;
-    // a few sprites are not 96x96, so fit every one into the cell
-    const input = await sharp(images[i])
-      .resize(SPRITE_SIZE, SPRITE_SIZE, { fit: 'contain', kernel: 'nearest', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-      .png()
-      .toBuffer();
-    tiles.push({ input, left: (index % SHEET_COLUMNS) * SPRITE_SIZE, top: Math.floor(index / SHEET_COLUMNS) * SPRITE_SIZE });
+    const cell = { left: (index % SHEET_COLUMNS) * SPRITE_SIZE, top: Math.floor(index / SHEET_COLUMNS) * SPRITE_SIZE };
+    tiles.push({ input: await fit(images[i]), ...cell });
+    if (!shinyImages[i]) missingShiny++;
+    shinyTiles.push({ input: await fit(shinyImages[i] ?? images[i]), ...cell }); // no shiny sprite: fall back to the normal one
   }
 
   // forms without their own sprite (koraidon and miraidon ride forms) reuse their species' default sprite
@@ -478,13 +489,16 @@ async function buildSpriteSheet(pokemon) {
   const missing = pokemon.filter((p) => p.sprite === null).length;
 
   const rows = Math.ceil(tiles.length / SHEET_COLUMNS);
-  await sharp({
-    create: { width: SHEET_COLUMNS * SPRITE_SIZE, height: rows * SPRITE_SIZE, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
-  })
-    .composite(tiles)
-    .png({ compressionLevel: 9 })
-    .toFile(path.join(OUT, 'sprites.png'));
-  return { size: SPRITE_SIZE, columns: SHEET_COLUMNS, count: tiles.length, missing };
+  const writeSheet = (cells, file) =>
+    sharp({
+      create: { width: SHEET_COLUMNS * SPRITE_SIZE, height: rows * SPRITE_SIZE, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    })
+      .composite(cells)
+      .png({ compressionLevel: 9 })
+      .toFile(path.join(OUT, file));
+  await writeSheet(tiles, 'sprites.png');
+  await writeSheet(shinyTiles, 'sprites-shiny.png');
+  return { size: SPRITE_SIZE, columns: SHEET_COLUMNS, count: tiles.length, missing, missingShiny };
 }
 
 const write = (file, value) => writeFile(path.join(OUT, file), `${toLines(value)}\n`);
@@ -552,7 +566,7 @@ async function main() {
   });
 
   console.log(
-    `${pokemon.length} pokemon (${sprites.missing} without sprite), ${games.versions.length} versions, ` +
+    `${pokemon.length} pokemon (${sprites.missing} without sprite, ${sprites.missingShiny} without shiny), ${games.versions.length} versions, ` +
       `${dexes.length} pokedexes, ${evolutions.length} evolutions, encounters for ${encounters.size} versions, ` +
       `learnsets for ${learnsets.size} games`,
   );

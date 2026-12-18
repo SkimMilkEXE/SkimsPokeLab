@@ -6,6 +6,10 @@
   image-rendering: pixelated; // keep pixel art sharp when scaled up
 }
 
+:host(.shiny) {
+  background-image: url('/assets/data/sprites-shiny.png');
+}
+
 // pixelated drops whole rows of pixels when shrinking, so smaller sprites scale smoothly instead
 :host(.smooth) {
   image-rendering: auto;

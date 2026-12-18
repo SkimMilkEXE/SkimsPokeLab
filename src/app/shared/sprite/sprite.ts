@@ -14,6 +14,7 @@ const { size: CELL, columns: COLUMNS } = meta.sprites;
     '[attr.aria-label]': 'label()',
     '[class.missing]': 'index() === null',
     '[class.smooth]': 'size() < cell',
+    '[class.shiny]': 'shiny()',
     '[style.width.px]': 'size()',
     '[style.height.px]': 'size()',
     '[style.background-size.px]': 'size() * columns',
@@ -24,6 +25,7 @@ export class Sprite {
   readonly index = input.required<number | null>();
   readonly label = input.required<string>();
   readonly size = input(CELL);
+  readonly shiny = input<boolean | undefined>(false); // sprites-shiny.png has the same cells
 
   protected readonly columns = COLUMNS;
   protected readonly cell = CELL;

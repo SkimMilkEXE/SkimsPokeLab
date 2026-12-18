@@ -116,9 +116,106 @@
 
 // ---------- results ----------
 
+// the face-off strip: two stages facing each other with a vs badge between
+.arena {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+.fighter {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  text-align: center;
+
+  strong {
+    margin-top: var(--space-2);
+    font: 800 var(--text-l) var(--font-label);
+  }
+}
+
+// a stage tinted from the first type to the second, like the editor's
+.stage {
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  max-width: 20rem;
+  height: 9.5rem;
+  border-radius: var(--radius-panel);
+  border-bottom: 3px solid var(--t1, var(--mode));
+  background:
+    radial-gradient(ellipse 35% 14% at 50% 88%, color-mix(in srgb, var(--band-chip) 40%, transparent), transparent),
+    linear-gradient(135deg, color-mix(in srgb, var(--t1, var(--mode)) 50%, transparent), color-mix(in srgb, var(--t2, var(--mode)) 50%, transparent));
+
+  app-sprite {
+    margin-bottom: 0.25rem;
+    filter: var(--sprite-drop);
+  }
+}
+
+// sprites face left, so yours is mirrored to face the opponent
+.mine .stage app-sprite {
+  scale: -1 1;
+}
+
+.vs {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font: 800 1.2rem var(--font-label);
+  rotate: -8deg;
+  box-shadow: var(--lift);
+}
+
+.fighter-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-muted);
+  font: 600 var(--text-s) var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.first {
+  margin-left: var(--space-1);
+  padding: 0.1rem 0.5rem;
+  border-radius: 99px;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-size: var(--text-xs);
+}
+
 .speed {
-  margin: 0 0 1rem;
-  font: 500 0.95rem var(--font-label);
+  margin: 0 0 var(--space-4);
+  color: var(--ink-muted);
+  font: 500 0.9rem var(--font-label);
+  text-align: center;
+}
+
+.dir-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.matchup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-muted);
+  font-size: 1rem;
+
+  app-sprite:first-child {
+    scale: -1 1;
+  }
 }
 
 .rows {
@@ -156,26 +253,26 @@
   font-size: 0.9rem;
 }
 
-// the defender's hp: solid part is the damage it always takes, striped part the roll range
+// the defender's hp, green, with the damage eating in from the right:
+// solid is the damage it always takes, striped the roll range
 .bar {
   position: relative;
-  height: 0.55rem;
+  height: 0.9rem;
   margin: var(--space-2) 0;
-  border-radius: 3px;
+  border-radius: 99px;
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px var(--line);
-  background: var(--sunken);
+  background: var(--reagent);
 
   &::before,
   &::after {
     content: '';
     position: absolute;
-    inset: 0 auto 0 0;
+    inset: 0 0 0 auto;
   }
 
   &::before {
     width: var(--to);
-    background: repeating-linear-gradient(-45deg, var(--danger) 0 3px, transparent 3px 6px);
+    background: repeating-linear-gradient(-45deg, var(--danger) 0 4px, var(--sunken) 4px 8px);
   }
 
   &::after {

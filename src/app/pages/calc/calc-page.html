@@ -188,15 +188,62 @@
             @if (r.unknown.length) {
               <p class="error" role="alert">The damage calculator doesn't know {{ r.unknown.join(' or ') }} in Gen {{ gen() }}.</p>
             } @else {
+              @let mineSprite = entryOf(mine()?.species ?? '')?.sprite ?? null;
+              @let theirSprite = opponent()?.entry.sprite ?? null;
+              <!-- the face-off: both pokemon on stages in their type colors, facing each other -->
+              @if (mine(); as m) {
+                @if (opponent(); as opp) {
+                  <section class="arena" aria-label="Face-off">
+                    @for (f of [
+                      { side: 'mine', species: m.species, sprite: mineSprite, types: entryOf(m.species)?.types ?? [], speed: r.speed?.mine, first: r.speed && r.speed.mine > r.speed.theirs },
+                      { side: 'theirs', species: theirs()?.species ?? '', sprite: theirSprite, types: opp.entry.types, speed: r.speed?.theirs, first: r.speed && r.speed.theirs > r.speed.mine }
+                    ]; track f.side) {
+                      @if (f.side === 'theirs') {
+                        <span class="vs" aria-hidden="true">VS</span>
+                      }
+                      <div class="fighter" [class]="f.side" [style.--t1]="f.types[0] ? 'var(--type-' + f.types[0] + ')' : null"
+                        [style.--t2]="f.types[1] ?? f.types[0] ? 'var(--type-' + (f.types[1] ?? f.types[0]) + ')' : null">
+                        <div class="stage">
+                          <app-sprite [index]="f.sprite" [label]="f.species" [size]="128" />
+                        </div>
+                        <strong>{{ f.species }}</strong>
+                        <span class="types">
+                          @for (t of f.types; track t) {
+                            <app-type-chip [type]="t" />
+                          }
+                        </span>
+                        @if (f.speed !== undefined) {
+                          <span class="fighter-speed">
+                            <app-icon name="bolt" />{{ f.speed }} Speed
+                            @if (f.first) {
+                              <span class="first">Moves first</span>
+                            }
+                          </span>
+                        }
+                      </div>
+                    }
+                  </section>
+                }
+              }
               @if (r.speed; as speed) {
                 <p class="speed">
                   Speed: {{ mine()?.species }} {{ speed.mine }}, {{ theirs()?.species }} {{ speed.theirs }}.
                   {{ speed.mine === speed.theirs ? 'A speed tie.' : (speed.mine > speed.theirs ? mine()?.species : theirs()?.species) + ' moves first.' }}
                 </p>
               }
-              @for (dir of [{ title: (mine()?.species ?? '') + ' attacking', rows: r.mine }, { title: (theirs()?.species ?? '') + ' attacking', rows: r.theirs }]; track $index) {
+              @for (dir of [
+                { title: (mine()?.species ?? '') + ' attacking', rows: r.mine, from: mineSprite, fromName: mine()?.species ?? '', to: theirSprite, toName: theirs()?.species ?? '' },
+                { title: (theirs()?.species ?? '') + ' attacking', rows: r.theirs, from: theirSprite, fromName: theirs()?.species ?? '', to: mineSprite, toName: mine()?.species ?? '' }
+              ]; track $index) {
                 <section class="panel" [attr.aria-label]="dir.title">
-                  <h2>{{ dir.title }}</h2>
+                  <h2 class="dir-title">
+                    <span class="matchup" aria-hidden="true">
+                      <app-sprite [index]="dir.from" [label]="dir.fromName" [size]="48" />
+                      <app-icon name="bolt" />
+                      <app-sprite [index]="dir.to" [label]="dir.toName" [size]="48" />
+                    </span>
+                    {{ dir.title }}
+                  </h2>
                   @if (!dir.rows.length) {
                     <p class="muted small">No moves set.</p>
                   }

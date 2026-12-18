@@ -230,7 +230,8 @@
                   />
                 } @else {
                   <div class="team-title">
-                    <a class="team-name" [routerLink]="['/team', team.id]">{{ team.name }}</a>
+                    <!-- a run's party opens its run, where catches are boxed and buried -->
+                    <a class="team-name" [routerLink]="team.runId ? ['/nuzlocke', team.runId] : ['/team', team.id]">{{ team.name }}</a>
                     <time class="updated" [attr.datetime]="team.updatedAt | date: 'yyyy-MM-dd'">
                       Edited {{ team.updatedAt | date: 'mediumDate' }}
                     </time>
@@ -263,14 +264,19 @@
                   } @else {
                     <a class="button-link" [routerLink]="['/team', team.id, 'sheet']"><app-icon name="file" />Sheet</a>
                     <button type="button" class="quiet" (click)="startRename(team)"><app-icon name="pencil" />Rename</button>
-                    <button type="button" class="quiet" (click)="duplicate(team)"><app-icon name="copy" />Duplicate</button>
+                    @if (!team.runId) {
+                      <button type="button" class="quiet" (click)="duplicate(team)"><app-icon name="copy" />Duplicate</button>
+                    }
                     <select #folderSelect class="move" aria-label="Folder" (change)="moveToFolder(team, folderSelect.value)">
                       <option value="" [selected]="!team.folderId">No folder</option>
                       @for (folder of folders(); track folder.id) {
                         <option [value]="folder.id" [selected]="team.folderId === folder.id">{{ folder.name }}</option>
                       }
                     </select>
-                    <button type="button" class="quiet" (click)="confirmDeleteId.set(team.id)"><app-icon name="trash" />Delete</button>
+                    <!-- deleting a run's party would break the run; runs are deleted on the Nuzlocke page -->
+                    @if (!team.runId) {
+                      <button type="button" class="quiet" (click)="confirmDeleteId.set(team.id)"><app-icon name="trash" />Delete</button>
+                    }
                   }
                 </div>
               </li>

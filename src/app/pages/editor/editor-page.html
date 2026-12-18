@@ -43,11 +43,16 @@
         </section>
 
         @if (member(); as member) {
-          <div class="editor rise" [attr.data-mode]="team.mode">
+          <!-- the pokemon's two type colors, for the sprite stage and the stat chart -->
+          @let types = entry()?.types ?? [];
+          <div class="editor rise" [attr.data-mode]="team.mode" [style.--t1]="types[0] ? 'var(--type-' + types[0] + ')' : null"
+            [style.--t2]="types[1] ?? types[0] ? 'var(--type-' + (types[1] ?? types[0]) + ')' : null">
             <!-- identity and set details -->
             <section class="panel details" aria-label="Details">
               <div class="identity">
-                <app-sprite [index]="entry()?.sprite ?? null" [label]="member.species" [size]="128" />
+                <div class="stage">
+                  <app-sprite [index]="entry()?.sprite ?? null" [label]="member.species" [size]="128" />
+                </div>
                 <div>
                   <h1>{{ member.species }}</h1>
                   <span class="types">
@@ -219,6 +224,7 @@
               </div>
 
               @if (statRows(); as rows) {
+                <div class="stats-body">
                 <div class="stat-grid" [class.basic]="!advanced()">
                   <span class="col-head"></span>
                   <span class="col-head num">Base</span>
@@ -277,6 +283,8 @@
                     }
                     <span class="num final">{{ row.final }}</span>
                   }
+                </div>
+                <app-stat-hexagon class="hexagon" [stats]="hexStats()" />
                 </div>
 
                 @if (advanced()) {

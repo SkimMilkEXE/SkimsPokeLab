@@ -18,6 +18,7 @@ import { AutoBuildService } from '../../services/auto-build.service';
 import { GameDataService } from '../../services/game-data.service';
 import { AbilityOption, ItemOption, MoveOption, ShowdownService } from '../../services/showdown.service';
 import { Sprite } from '../../shared/sprite/sprite';
+import { StatHexagon } from '../../shared/stat-hexagon/stat-hexagon';
 import { TypeChip } from '../../shared/type-chip/type-chip';
 import { DexPicker } from '../dex/dex-picker';
 import { ItemPicker } from './item-picker';
@@ -31,7 +32,7 @@ const MOVE_SLOTS = [0, 1, 2, 3];
 // one team member in depth: identity, ability, nature, item, moves and stats
 @Component({
   selector: 'app-editor-page',
-  imports: [Icon, RouterLink, Sprite, TypeChip, DexPicker, MovePicker, ItemPicker, UsagePanel, CatchPanel],
+  imports: [Icon, RouterLink, Sprite, StatHexagon, TypeChip, DexPicker, MovePicker, ItemPicker, UsagePanel, CatchPanel],
   templateUrl: './editor-page.html',
   styleUrl: './editor-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -115,6 +116,8 @@ export class EditorPage {
     const entry = this.entry();
     return stats && entry ? STAT_KEYS.map((key) => ({ key, base: entry.stats[key], final: stats[key] })) : null;
   });
+  // base stats for the hexagon, in showdown's order
+  protected readonly hexStats = computed(() => (this.statRows() ?? []).map((row) => ({ label: STAT_LABELS[row.key], value: row.base })));
   protected readonly evsLeft = computed(() => MAX_EV_TOTAL - evTotal(this.member()?.evs ?? { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }));
 
   private readonly moveById = computed(() => new Map(this.moves().map((m) => [m.id, m])));

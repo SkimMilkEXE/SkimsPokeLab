@@ -131,6 +131,25 @@
   }
 }
 
+// the sprite stands on a tile tinted from its first type to its second, like the team screen's cards
+.stage {
+  display: grid;
+  flex: none;
+  place-items: end center;
+  width: 9rem;
+  height: 9rem;
+  border-radius: var(--radius-panel);
+  border-bottom: 3px solid var(--t1, var(--mode));
+  background:
+    radial-gradient(ellipse 45% 14% at 50% 88%, color-mix(in srgb, var(--band-chip) 40%, transparent), transparent), // a pool of light to stand in
+    linear-gradient(135deg, color-mix(in srgb, var(--t1, var(--mode)) 50%, transparent), color-mix(in srgb, var(--t2, var(--mode)) 50%, transparent));
+
+  app-sprite {
+    margin-bottom: 0.25rem;
+    filter: var(--sprite-drop);
+  }
+}
+
 .types {
   display: flex;
   gap: 0.25rem;
@@ -295,6 +314,23 @@
 }
 
 // name, base, bar, iv, ev slider, ev number, final
+// the stat table with the hexagon beside it; the hexagon drops below on narrow windows
+.stats-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: var(--space-5);
+  align-items: center;
+
+  @media (max-width: 60rem) {
+    grid-template-columns: minmax(0, 1fr);
+
+    .hexagon {
+      max-width: 19rem;
+      justify-self: center;
+    }
+  }
+}
+
 .stat-grid {
   display: grid;
   grid-template-columns: 4rem 2.5rem minmax(6rem, 1fr) 3.5rem minmax(8rem, 1.6fr) 4rem 3.5rem;

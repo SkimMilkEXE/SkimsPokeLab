@@ -29,8 +29,8 @@ describe('SqlTeamRepository', () => {
     expect(query).toContain('COMMIT');
 
     const used = [...query.matchAll(/\$(\d+)/g)].map((m) => Number(m[1]));
-    expect(Math.max(...used)).toBe(values.length); // 9 team values + 11 per member
-    expect(values.length).toBe(9 + 11 * team.members.length);
+    expect(Math.max(...used)).toBe(values.length); // 9 team values + 12 per member
+    expect(values.length).toBe(9 + 12 * team.members.length);
     expect(values).toContain(JSON.stringify(team.members[1].evs));
   });
 

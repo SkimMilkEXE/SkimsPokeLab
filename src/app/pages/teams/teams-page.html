@@ -244,7 +244,7 @@
                       @let sprite = spriteOf(member.species);
                       <li class="tube" [attr.title]="member.nickname || member.species">
                         @if (sprite !== null) {
-                          <app-sprite [index]="sprite" [label]="member.nickname || member.species" [size]="96" />
+                          <app-sprite [index]="sprite" [label]="member.nickname || member.species" [size]="96" [shiny]="member.shiny" />
                         } @else {
                           <span class="tube-name">{{ member.nickname || member.species }}</span>
                         }

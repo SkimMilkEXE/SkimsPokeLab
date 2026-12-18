@@ -15,6 +15,7 @@ export function makeMember(slot: number, species = 'Pikachu'): TeamMember {
     moves: ['Thunderbolt', 'Volt Switch', 'Grass Knot', 'Protect'],
     evs: { hp: 4, atk: 0, def: 0, spa: 252, spd: 0, spe: 252 },
     ivs: { hp: 31, atk: 0, def: 31, spa: 31, spd: 31, spe: 31 },
+    shiny: false,
   };
 }
 

@@ -23,6 +23,7 @@ export interface TeamMember {
   moves: string[];
   evs: StatTable;
   ivs: StatTable;
+  shiny: boolean; // old sets saved in runs and backups may not have it, so read it as truthy
 }
 
 export interface Team {

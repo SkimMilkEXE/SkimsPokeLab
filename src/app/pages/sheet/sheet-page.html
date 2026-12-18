@@ -93,7 +93,7 @@
                 @let m = card.member;
                 <li class="mon">
                   <div class="mon-head">
-                    <app-sprite [index]="card.entry?.sprite ?? null" [label]="m.species" [size]="64" />
+                    <app-sprite [index]="card.entry?.sprite ?? null" [label]="m.species" [size]="64" [shiny]="m.shiny" />
                     <div>
                       <h2 class="mon-name">{{ m.nickname || m.species }}</h2>
                       @if (m.nickname) {

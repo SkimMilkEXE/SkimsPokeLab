@@ -177,6 +177,11 @@
     font-size: 0.9rem;
   }
 
+  label.check {
+    flex-direction: row;
+    align-items: center;
+  }
+
   label > span,
   .field > span {
     color: var(--ink-muted);

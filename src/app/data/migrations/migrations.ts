@@ -138,6 +138,11 @@ export const MIGRATIONS: Migration[] = [
       );
       ALTER TABLE teams ADD COLUMN run_id TEXT REFERENCES runs(id) ON DELETE CASCADE;`,
   },
+  {
+    version: 4,
+    // shiny team members. one new column with a default, saved members become not shiny
+    sql: `ALTER TABLE team_members ADD COLUMN shiny INTEGER NOT NULL DEFAULT 0;`,
+  },
 ];
 
 // applies every migration newer than the stored schema_version, each in its own transaction

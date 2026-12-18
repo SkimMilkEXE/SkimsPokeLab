@@ -21,7 +21,7 @@
   <ul class="mons">
     @for (p of inParty(); track p.id) {
       <li class="mon">
-        <app-sprite [index]="spriteOf(p.species)" [label]="p.species" [size]="40" />
+        <app-sprite [index]="spriteOf(p.species)" [label]="p.species" [size]="40" [shiny]="p.shiny" />
         <span class="mon-name"><strong>{{ nameOf(p) }}</strong><span class="muted small">{{ p.species }}@if (levelOf(p); as level) {, Lv {{ level }}}@if (p.area !== addedByHand) {, caught on {{ p.area }}}</span></span>
         <span class="actions">
           <button type="button" class="quiet" [disabled]="saving()" (click)="moveOut(p, { status: 'box' })">Box</button>
@@ -34,7 +34,7 @@
     }
     @for (m of extras(); track m.slot) {
       <li class="mon extra">
-        <app-sprite [index]="spriteOf(m.species)" [label]="m.species" [size]="40" />
+        <app-sprite [index]="spriteOf(m.species)" [label]="m.species" [size]="40" [shiny]="m.shiny" />
         <span class="mon-name"><strong>{{ m.nickname || m.species }}</strong><span class="muted small">{{ m.species }}, Lv {{ m.level }}, added on the team screen</span></span>
         <span class="actions">
           <button type="button" class="quiet" [disabled]="saving()" (click)="moveOut(adopt(m), { status: 'box' })">Box</button>
@@ -54,7 +54,7 @@
   <ul class="mons">
     @for (p of boxed(); track p.id) {
       <li class="mon">
-        <app-sprite [index]="spriteOf(p.species)" [label]="p.species" [size]="40" />
+        <app-sprite [index]="spriteOf(p.species)" [label]="p.species" [size]="40" [shiny]="p.shiny" />
         <span class="mon-name"><strong>{{ nameOf(p) }}</strong><span class="muted small">{{ p.species }}@if (p.level) {, Lv {{ p.level }}}@if (p.shiny) {, shiny}</span></span>
         <span class="actions">
           <button type="button" class="quiet" [disabled]="saving()" (click)="addToParty(p)">Add to party</button>
@@ -86,7 +86,7 @@
   <ul class="mons">
     @for (p of dead(); track p.id) {
       <li class="mon fallen">
-        <app-sprite [index]="spriteOf(p.species)" [label]="p.species" [size]="40" />
+        <app-sprite [index]="spriteOf(p.species)" [label]="p.species" [size]="40" [shiny]="p.shiny" />
         <span class="mon-name">
           <strong>{{ nameOf(p) }}</strong>
           <span class="muted small">{{ p.species }}@if (p.level) {, Lv {{ p.level }}}@if (p.diedAt) {, fell at {{ p.diedAt }}}@if (p.diedTo) {, to {{ p.diedTo }}}</span>

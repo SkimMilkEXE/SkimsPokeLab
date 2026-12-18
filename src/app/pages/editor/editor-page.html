@@ -16,7 +16,7 @@
         <nav class="tabs" aria-label="Team members">
           @for (m of team.members; track m.slot) {
             <a class="tab" [routerLink]="['/team', teamId, 'member', m.slot]" [class.active]="m.slot === slot()" [attr.aria-current]="m.slot === slot() ? 'page' : null">
-              <app-sprite [index]="entryFor(m)?.sprite ?? null" [label]="m.species" [size]="40" />
+              <app-sprite [index]="entryFor(m)?.sprite ?? null" [label]="m.species" [size]="40" [shiny]="m.shiny" />
               <span>{{ m.nickname || m.species }}</span>
             </a>
           }
@@ -51,7 +51,7 @@
             <section class="panel details" aria-label="Details">
               <div class="identity">
                 <div class="stage">
-                  <app-sprite [index]="entry()?.sprite ?? null" [label]="member.species" [size]="128" />
+                  <app-sprite [index]="entry()?.sprite ?? null" [label]="member.species" [size]="128" [shiny]="member.shiny" />
                 </div>
                 <div>
                   <h1>{{ member.species }}</h1>
@@ -91,6 +91,10 @@
                 <label>
                   <span>Level</span>
                   <input #level type="number" min="1" max="100" [value]="member.level" (change)="setLevel(level)" />
+                </label>
+                <label class="check wide">
+                  <input type="checkbox" [checked]="member.shiny" (change)="update({ shiny: !member.shiny })" />
+                  <span>Shiny</span>
                 </label>
 
                 <label class="wide">

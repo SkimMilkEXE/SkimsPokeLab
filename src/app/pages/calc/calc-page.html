@@ -41,7 +41,7 @@
               </select>
               @if (mine(); as m) {
                 <div class="who">
-                  <app-sprite [index]="entryOf(m.species)?.sprite ?? null" [label]="m.species" [size]="64" />
+                  <app-sprite [index]="entryOf(m.species)?.sprite ?? null" [label]="m.species" [size]="64" [shiny]="m.shiny" />
                   <div>
                     <strong>{{ m.species }}</strong>
                     <span class="types">

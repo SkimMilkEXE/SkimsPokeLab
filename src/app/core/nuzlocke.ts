@@ -98,7 +98,7 @@ export function joinParty(pokemon: RunPokemon, all: RunPokemon[], team: Team): {
   const slot = [0, 1, 2, 3, 4, 5].find((s) => !used.has(s));
   if (slot === undefined) return 'Your party is full. Box someone first.';
   const set = pokemon.set ?? newMember(slot, pokemon.species, null, 'nuzlocke');
-  const member = { ...set, slot, species: pokemon.species, nickname: pokemon.nickname, level: pokemon.level ?? set.level };
+  const member = { ...set, slot, species: pokemon.species, nickname: pokemon.nickname, level: pokemon.level ?? set.level, shiny: pokemon.shiny };
   return { pokemon: { ...pokemon, status: 'party', partySlot: slot, set: null }, team: setMember(team, member) };
 }
 
@@ -109,7 +109,7 @@ export const ADDED_BY_HAND = 'Added by hand';
 export function catchFromMember(member: TeamMember, runId: string, id: string, now: number): RunPokemon {
   return {
     id, runId, species: member.species, nickname: member.nickname, level: member.level, area: ADDED_BY_HAND,
-    shiny: false, status: 'party', partySlot: member.slot, diedAt: null, diedTo: null, set: null, caughtAt: now,
+    shiny: member.shiny, status: 'party', partySlot: member.slot, diedAt: null, diedTo: null, set: null, caughtAt: now,
   };
 }
 
@@ -132,6 +132,7 @@ export function leaveParty(pokemon: RunPokemon, team: Team, to: LeaveParty): { p
       set: member ?? pokemon.set,
       level: member?.level ?? pokemon.level,
       nickname: member ? member.nickname : pokemon.nickname,
+      shiny: member ? member.shiny : pokemon.shiny, // the editor's shiny toggle carries over
       diedAt: dead ? to.diedAt?.trim() || null : null,
       diedTo: dead ? to.diedTo?.trim() || null : null,
     },

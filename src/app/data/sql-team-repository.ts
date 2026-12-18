@@ -27,9 +27,10 @@ interface MemberRow {
   moves: string;
   evs: string;
   ivs: string;
+  shiny: number;
 }
 
-const MEMBER_COLUMNS = 12;
+const MEMBER_COLUMNS = 13;
 
 // sqlite-backed teams. db is a promise so the app can start before the file is open and migrated
 export class SqlTeamRepository extends TeamRepository {
@@ -58,19 +59,19 @@ export class SqlTeamRepository extends TeamRepository {
       team.id, team.name, team.mode, team.format, team.game, team.folderId, team.createdAt, team.updatedAt, team.runId,
     ];
 
-    // $1 is the team id, member values start at $10, 12 per member
+    // $1 is the team id, member values start at $10, MEMBER_COLUMNS - 1 per member (team_id is shared)
     const memberRows = team.members.map((m, i) => {
       const base = 10 + i * (MEMBER_COLUMNS - 1);
       params.push(
         m.slot, m.species, m.nickname, m.level, m.item, m.ability, m.nature, m.teraType,
-        JSON.stringify(m.moves), JSON.stringify(m.evs), JSON.stringify(m.ivs),
+        JSON.stringify(m.moves), JSON.stringify(m.evs), JSON.stringify(m.ivs), m.shiny ? 1 : 0,
       );
       const placeholders = Array.from({ length: MEMBER_COLUMNS - 1 }, (_, k) => `$${base + k}`);
       return `($1, ${placeholders.join(', ')})`;
     });
     const insertMembers = memberRows.length
       ? `INSERT OR ROLLBACK INTO team_members
-           (team_id, slot, species, nickname, level, item, ability, nature, tera_type, moves, evs, ivs)
+           (team_id, slot, species, nickname, level, item, ability, nature, tera_type, moves, evs, ivs, shiny)
          VALUES ${memberRows.join(', ')};`
       : '';
 
@@ -142,5 +143,6 @@ function toMember(row: MemberRow): TeamMember {
     moves: JSON.parse(row.moves) as string[],
     evs: JSON.parse(row.evs) as StatTable,
     ivs: JSON.parse(row.ivs) as StatTable,
+    shiny: row.shiny === 1,
   };
 }

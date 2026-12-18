@@ -21,7 +21,7 @@
           <div class="lineup" aria-hidden="true">
             @for (card of cards(); track card.slot) {
               @if (card.member) {
-                <app-sprite [index]="card.entry?.sprite ?? null" [label]="card.member.species" [size]="112" />
+                <app-sprite [index]="card.entry?.sprite ?? null" [label]="card.member.species" [size]="112" [shiny]="card.member.shiny" />
               }
             }
           </div>
@@ -170,7 +170,7 @@
                 <div class="specimen" [style.--t1]="types[0] ? 'var(--type-' + types[0] + ')' : null"
                   [style.--t2]="types[1] ?? types[0] ? 'var(--type-' + (types[1] ?? types[0]) + ')' : null">
                   <span class="slot-number" aria-hidden="true">0{{ card.slot + 1 }}</span>
-                  <app-sprite [index]="card.entry?.sprite ?? null" [label]="member.species" [size]="112" />
+                  <app-sprite [index]="card.entry?.sprite ?? null" [label]="member.species" [size]="112" [shiny]="member.shiny" />
                 </div>
                 <div class="identity">
                   <h3 class="species">

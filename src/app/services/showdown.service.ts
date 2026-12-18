@@ -200,7 +200,8 @@ export class ShowdownService {
   }
 
   // checks imported names against the generation's data. species must also be in the bundled dex (`known`, by id)
-  // so they have sprites; items skip anything showdown marks nonstandard, the same list the editor offers
+  // so they have sprites. items from older games (mega stones, red orb) are kept: the legality check flags them
+  // when the format doesn't allow them, which tells the user more than dropping them
   async nameLookup(gen: number, known: Set<string>): Promise<NameLookup> {
     const dex = await this.dex(gen);
     return {
@@ -211,7 +212,7 @@ export class ShowdownService {
       ability: (name) => (dex.abilities.get(name).exists ? dex.abilities.get(name).name : null),
       item: (name) => {
         const item = dex.items.get(name);
-        return item.exists && !item.isNonstandard ? item.name : null;
+        return item.exists && (!item.isNonstandard || item.isNonstandard === 'Past') ? item.name : null;
       },
       move: (name) => (dex.moves.get(name).exists ? dex.moves.get(name).name : null),
     };

@@ -1,5 +1,5 @@
 import { Dex, Teams } from '@pkmn/sim';
-import { exportTeam, NameLookup, parseShowdown, toMembers } from './showdown-text';
+import { exportMember, exportTeam, NameLookup, parseShowdown, toMembers } from './showdown-text';
 
 // checks names against showdown's own gen 9 dex, the way the app does
 const dex = Dex.forGen(9);
@@ -45,7 +45,7 @@ describe('showdown text', () => {
     expect(chomp).toEqual({
       species: 'Garchomp', nickname: 'Chompy', item: 'Choice Scarf', ability: 'Rough Skin', level: null,
       teraType: 'Fire', nature: 'Jolly', evs: { hp: 4, atk: 252, spe: 252 }, ivs: {},
-      moves: ['Earthquake', 'Dragon Claw', 'Stone Edge', 'Fire Fang'], notKept: [],
+      moves: ['Earthquake', 'Dragon Claw', 'Stone Edge', 'Fire Fang'], shiny: false, unknown: [], notKept: [],
     });
     expect(rotom.species).toBe('Rotom-Wash');
     expect(rotom.level).toBe(50);
@@ -94,6 +94,19 @@ describe('showdown text', () => {
     expect(members.length).toBe(6);
     expect(members.map((m) => m.slot)).toEqual([0, 1, 2, 3, 4, 5]);
     expect(problems[0]).toBe('The text has 7 Pokémon. Only the first 6 were imported.');
-    expect(problems[1]).toBe("Pikachu: PokeLab doesn't store Gender, Shiny yet, so they were left out.");
+    expect(problems[1]).toBe("Pikachu: PokeLab doesn't store Gender yet, so it was left out.");
+  });
+
+  it('reads move lines written without a dash and reports other unknown lines', () => {
+    const { members, problems } = toMembers(parseShowdown('Pikachu\nThunderbolt\nNot a real line\n- Volt Switch'), lookup);
+    expect(members[0].moves).toEqual(['Volt Switch', 'Thunderbolt']);
+    expect(problems).toEqual(['Pikachu: "Not a real line" wasn\'t understood, so it was left out.']);
+  });
+
+  it('keeps shiny both ways', () => {
+    const { members } = toMembers(parseShowdown('Pikachu\nShiny: Yes\n- Thunderbolt\n\nRaichu\nShiny: No'), lookup);
+    expect(members.map((m) => m.shiny)).toEqual([true, false]);
+    expect(exportMember(members[0])).toContain('Shiny: Yes');
+    expect(exportMember(members[1])).not.toContain('Shiny');
   });
 });

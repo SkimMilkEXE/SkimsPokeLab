@@ -18,7 +18,9 @@ export interface ShowdownSet {
   evs: Partial<StatTable>;
   ivs: Partial<StatTable>;
   moves: string[];
-  notKept: string[]; // lines pokelab has no field for yet, like "Shiny" or "Gender"
+  shiny: boolean;
+  unknown: string[]; // lines that matched nothing, like a move written without its "- "
+  notKept: string[]; // lines pokelab has no field for yet, like "Gender"
 }
 
 // showdown accepts these spellings for stat names on EVs/IVs lines
@@ -31,7 +33,7 @@ const STAT_ALIASES: Record<string, StatKey> = {
 
 // fields pokelab doesn't store; they're reported instead of silently dropped
 const NOT_KEPT_PREFIXES: [string, string][] = [
-  ['Shiny: ', 'Shiny'], ['Happiness: ', 'Happiness'], ['Pokeball: ', 'Poké Ball'],
+  ['Happiness: ', 'Happiness'], ['Pokeball: ', 'Poké Ball'],
   ['Hidden Power: ', 'Hidden Power type'], ['Dynamax Level: ', 'Dynamax Level'], ['Gigantamax: ', 'Gigantamax'],
 ];
 
@@ -80,7 +82,7 @@ export function parseShowdown(text: string): ShowdownSet[] {
       continue;
     }
     if (!set) {
-      set = { species: '', nickname: null, item: null, ability: null, level: null, teraType: null, nature: null, evs: {}, ivs: {}, moves: [], notKept: [] };
+      set = { species: '', nickname: null, item: null, ability: null, level: null, teraType: null, nature: null, evs: {}, ivs: {}, moves: [], shiny: false, unknown: [], notKept: [] };
       parseNameLine(line, set);
       sets.push(set);
       continue;
@@ -89,12 +91,14 @@ export function parseShowdown(text: string): ShowdownSet[] {
     const notKept = NOT_KEPT_PREFIXES.find(([prefix]) => line.startsWith(prefix));
     if (line.startsWith('Ability: ') || line.startsWith('Trait: ')) set.ability = line.slice(line.indexOf(':') + 1).trim();
     else if (line.startsWith('Level: ')) set.level = Number(line.slice(7)) || null;
+    else if (line.startsWith('Shiny: ')) set.shiny = toID(line.slice(7)) === 'yes';
     else if (line.startsWith('Tera Type: ')) set.teraType = line.slice(11).trim();
     else if (line.startsWith('EVs: ')) set.evs = parseStats(line.slice(5));
     else if (line.startsWith('IVs: ')) set.ivs = parseStats(line.slice(5));
     else if (/^[A-Za-z]+ [Nn]ature/.test(line)) set.nature = line.slice(0, line.indexOf(' '));
     else if (line.startsWith('-') || line.startsWith('~')) set.moves.push(line.slice(1).trim().replace(/^Hidden Power \[(\w+)\]$/, 'Hidden Power $1'));
     else if (notKept) set.notKept.push(notKept[1]);
+    else set.unknown.push(line);
   }
   // drop the empty sets a stray header or blank species line would leave
   return sets.filter((s) => s.species);
@@ -143,7 +147,13 @@ export function toMembers(sets: ShowdownSet[], lookup: NameLookup): ImportResult
       const move = check(name, (n) => lookup.move(n), 'move');
       if (move && !moves.includes(move) && moves.length < 4) moves.push(move);
     }
-    if (set.moves.length > 4) note('only the first 4 moves were kept.');
+    // a bare line that names a move is read as one, anything else is reported
+    for (const line of set.unknown) {
+      const move = lookup.move(line);
+      if (move && !moves.includes(move) && moves.length < 4) moves.push(move);
+      else if (!move) note(`"${line}" wasn't understood, so it was left out.`);
+    }
+    if (set.moves.length + set.unknown.filter((l) => lookup.move(l)).length > 4) note('only the first 4 moves were kept.');
 
     const nature = set.nature ? (NATURES.find((n) => toID(n.name) === toID(set.nature ?? ''))?.name ?? null) : null;
     if (set.nature && !nature) note(`"${set.nature}" isn't a nature, so it was left out.`);
@@ -179,6 +189,7 @@ export function toMembers(sets: ShowdownSet[], lookup: NameLookup): ImportResult
       moves,
       evs,
       ivs,
+      shiny: set.shiny,
     });
   }
   return { members, problems };
@@ -197,6 +208,7 @@ export function exportMember(m: TeamMember): string {
   const lines = [m.item ? `${name} @ ${m.item}` : name];
   if (m.ability) lines.push(`Ability: ${m.ability}`);
   if (m.level !== 100) lines.push(`Level: ${m.level}`);
+  if (m.shiny) lines.push('Shiny: Yes');
   if (m.teraType) lines.push(`Tera Type: ${m.teraType}`);
   const evs = formatEvs(m.evs);
   if (evs) lines.push(`EVs: ${evs}`);

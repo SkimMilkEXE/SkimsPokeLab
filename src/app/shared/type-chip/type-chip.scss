@@ -22,21 +22,21 @@
   color: var(--chip-ink);
 }
 
-:host([data-type='normal']) { --type: #c2c3b8; }
-:host([data-type='fire']) { --type: #e2542b; }
-:host([data-type='water']) { --type: #3a83e0; }
-:host([data-type='electric']) { --type: #f5cd38; }
-:host([data-type='grass']) { --type: #4e9d3c; }
-:host([data-type='ice']) { --type: #8fd9e8; }
-:host([data-type='fighting']) { --type: #b8462e; }
-:host([data-type='poison']) { --type: #9049a8; }
-:host([data-type='ground']) { --type: #d9b56a; }
-:host([data-type='flying']) { --type: #a9bdf0; }
-:host([data-type='psychic']) { --type: #e3507f; }
-:host([data-type='bug']) { --type: #a9bb3a; }
-:host([data-type='rock']) { --type: #c4b073; }
-:host([data-type='ghost']) { --type: #64579e; }
-:host([data-type='dragon']) { --type: #5e4fd6; }
-:host([data-type='dark']) { --type: #5a4a43; }
-:host([data-type='steel']) { --type: #b8bfd0; }
-:host([data-type='fairy']) { --type: #eeaadf; }
+:host([data-type='normal']) { --type: var(--type-normal); }
+:host([data-type='fire']) { --type: var(--type-fire); }
+:host([data-type='water']) { --type: var(--type-water); }
+:host([data-type='electric']) { --type: var(--type-electric); }
+:host([data-type='grass']) { --type: var(--type-grass); }
+:host([data-type='ice']) { --type: var(--type-ice); }
+:host([data-type='fighting']) { --type: var(--type-fighting); }
+:host([data-type='poison']) { --type: var(--type-poison); }
+:host([data-type='ground']) { --type: var(--type-ground); }
+:host([data-type='flying']) { --type: var(--type-flying); }
+:host([data-type='psychic']) { --type: var(--type-psychic); }
+:host([data-type='bug']) { --type: var(--type-bug); }
+:host([data-type='rock']) { --type: var(--type-rock); }
+:host([data-type='ghost']) { --type: var(--type-ghost); }
+:host([data-type='dragon']) { --type: var(--type-dragon); }
+:host([data-type='dark']) { --type: var(--type-dark); }
+:host([data-type='steel']) { --type: var(--type-steel); }
+:host([data-type='fairy']) { --type: var(--type-fairy); }

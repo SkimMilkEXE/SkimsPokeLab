@@ -15,7 +15,17 @@
     }
     @case ('ready') {
       @if (team(); as team) {
-        <section class="band" [attr.data-mode]="team.mode">
+        <section class="band" [attr.data-mode]="team.mode" [class.has-lineup]="memberCount()">
+        <!-- the team itself stands on the bench in place of the glassware art -->
+        @if (memberCount()) {
+          <div class="lineup" aria-hidden="true">
+            @for (card of cards(); track card.slot) {
+              @if (card.member) {
+                <app-sprite [index]="card.entry?.sprite ?? null" [label]="card.member.species" [size]="112" />
+              }
+            }
+          </div>
+        }
         <header class="head">
           <input
             #nameInput
@@ -145,7 +155,7 @@
             <!-- six tubes like the rack on My teams, filled per member -->
             <span class="gauge" role="img" [attr.aria-label]="memberCount() + ' of 6 members'">
               @for (s of slots; track s) {
-                <span class="pip" [class.full]="s < memberCount()"></span>
+                <span class="pip" [class.full]="s < memberCount()" [style.--i]="s"></span>
               }
               <span class="gauge-count" aria-hidden="true">{{ memberCount() }}/6</span>
             </span>
@@ -155,8 +165,10 @@
             @if (card.member; as member) {
               @let name = member.nickname || member.species;
               <li class="card">
-                <!-- the specimen: sprite standing in a mode-colored liquid, slot number behind it -->
-                <div class="specimen">
+                <!-- the specimen: sprite standing in liquid tinted by its types, slot number behind it -->
+                @let types = card.entry?.types ?? [];
+                <div class="specimen" [style.--t1]="types[0] ? 'var(--type-' + types[0] + ')' : null"
+                  [style.--t2]="types[1] ?? types[0] ? 'var(--type-' + (types[1] ?? types[0]) + ')' : null">
                   <span class="slot-number" aria-hidden="true">0{{ card.slot + 1 }}</span>
                   <app-sprite [index]="card.entry?.sprite ?? null" [label]="member.species" [size]="112" />
                 </div>

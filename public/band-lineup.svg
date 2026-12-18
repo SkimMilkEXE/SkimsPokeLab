@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="620 30 880 296">
+  <!-- the stage behind a team's lineup on the team screen: same box and see-through white as band-scene.svg,
+       minus the glassware, plus a spotlight where the pokemon stand -->
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.5"/>
+    </pattern>
+    <radialGradient id="fade" cx="0.55" cy="0.6" r="0.6">
+      <stop offset="0.4" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="grid-mask">
+      <rect x="620" y="30" width="880" height="296" fill="url(#fade)"/>
+    </mask>
+    <!-- a soft glow behind the team, and a pool of light on the floor -->
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="620" y="30" width="880" height="296" fill="url(#grid)" mask="url(#grid-mask)"/>
+  <ellipse cx="1080" cy="230" rx="360" ry="170" fill="url(#glow)"/>
+  <ellipse cx="1080" cy="318" rx="400" ry="34" fill="url(#glow)"/>
+
+  <!-- molecules, one each side -->
+  <g fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3">
+    <path d="M1300 70 l34 -20 l34 20 v40 l-34 20 l-34 -20 Z"/>
+    <path d="M1368 70 l34 -20 l34 20 v40 l-34 20 l-34 -20"/>
+    <path d="M1436 70 l28 -16 M1334 130 v28"/>
+    <path d="M700 90 l26 -15 l26 15 v30 l-26 15 l-26 -15 Z"/>
+    <path d="M752 90 l24 -14"/>
+  </g>
+  <g fill="#fff" fill-opacity=".18">
+    <circle cx="1468" cy="52" r="9"/>
+    <circle cx="1334" cy="162" r="9"/>
+    <circle cx="780" cy="74" r="7"/>
+  </g>
+
+  <!-- bubbles drifting up -->
+  <g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2">
+    <circle cx="860" cy="150" r="7"/>
+    <circle cx="880" cy="104" r="5"/>
+    <circle cx="852" cy="70" r="4"/>
+    <circle cx="1170" cy="80" r="6"/>
+    <circle cx="1190" cy="48" r="4"/>
+    <circle cx="1460" cy="190" r="6"/>
+    <circle cx="1476" cy="150" r="4"/>
+    <circle cx="700" cy="200" r="5"/>
+  </g>
+</svg>

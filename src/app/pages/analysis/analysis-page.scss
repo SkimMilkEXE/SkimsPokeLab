@@ -42,53 +42,67 @@
   overflow-x: auto;
 }
 
+// a heat map: each cell a rounded tile, redder the more it hurts, greener the less
 .grid {
-  border-collapse: collapse;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
   font-variant-numeric: tabular-nums;
 
   th,
   td {
-    padding: 0.2rem 0.35rem;
+    padding: 0;
     text-align: center;
   }
 
   thead th {
+    padding-bottom: var(--space-1);
     color: var(--ink-muted);
-    font: 500 0.8rem var(--font-label);
+    font: 600 0.8rem var(--font-label);
     vertical-align: bottom;
   }
 
   tbody th {
+    padding-right: var(--space-2);
     text-align: left;
   }
 
-  tbody tr {
-    border-top: 1px solid var(--line);
-  }
-
   // three or more members weak to one type is the gap worth fixing
-  tr.gap th {
-    box-shadow: inset 3px 0 0 var(--danger);
+  tr.gap th app-type-chip {
+    outline: 2px solid var(--danger);
+    outline-offset: 2px;
   }
 }
 
-.mon-col {
-  width: 3.5rem;
+.mon-col app-sprite {
+  filter: var(--sprite-drop);
 }
 
 .cell {
-  width: 3.5rem;
-  font: 600 0.9rem var(--font-label);
+  height: 2rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  font: 700 0.9rem var(--font-label);
 }
 
 .cell.weak {
-  background: var(--bad-bg);
+  background: color-mix(in srgb, var(--danger) 30%, transparent);
   color: var(--bad-ink);
 }
 
+.cell.weak.very {
+  background: var(--danger);
+  color: var(--band-chip);
+}
+
 .cell.resist {
-  background: var(--good-bg);
+  background: color-mix(in srgb, var(--reagent) 25%, transparent);
   color: var(--good-ink);
+}
+
+.cell.resist.very {
+  background: var(--reagent);
+  color: var(--band-chip);
 }
 
 .cell.immune {
@@ -96,79 +110,146 @@
   color: var(--specimen);
 }
 
+// the counts as small round pills
 .count {
   width: 3.5rem;
-  color: var(--ink-muted);
-  font: 600 0.9rem var(--font-label);
+
+  span {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 99px;
+    font: 800 0.85rem var(--font-label);
+  }
 }
 
-.count.bad {
-  color: var(--danger);
+.weak-count span {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--bad-ink);
+}
+
+.weak-count.bad span {
+  background: var(--danger);
+  color: var(--band-chip);
+}
+
+.resist-count span {
+  background: color-mix(in srgb, var(--reagent) 16%, transparent);
+  color: var(--good-ink);
 }
 
 // ---------- coverage ----------
 
+// a tile per type: tinted with the type's color, the best multiplier big
 .coverage {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: 0.4rem 1rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  // types nothing hits hard stay visible but greyed out
-  li.uncovered {
-    color: var(--ink-muted);
-
-    app-type-chip {
-      filter: grayscale(1);
-      opacity: 0.55;
-    }
-  }
-}
-
-// ---------- speed ----------
-
-.speeds {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--space-2);
   padding: 0;
   margin: 0;
   list-style: none;
 
   li {
     display: grid;
-    grid-template-columns: 40px 10rem minmax(6rem, 1fr) 3rem 4.5rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'chip best'
+      'how how';
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 2px solid color-mix(in srgb, var(--t1) 45%, transparent);
+    border-radius: var(--radius-control);
+    background: color-mix(in srgb, var(--t1) 14%, var(--glass));
+  }
+
+  app-type-chip {
+    grid-area: chip;
+    justify-self: start;
+  }
+
+  .best {
+    grid-area: best;
+    font: 800 1.2rem/1 var(--font-label);
+  }
+
+  .how {
+    grid-area: how;
+    color: var(--ink-muted);
+  }
+
+  // types nothing hits hard stay visible but drained of color
+  li.uncovered {
+    border-style: dashed;
+    border-color: var(--line);
+    background: transparent;
+
+    app-type-chip {
+      filter: grayscale(1);
+      opacity: 0.55;
+    }
+
+    .best {
+      color: var(--ink-muted);
+    }
   }
 }
 
+// ---------- speed ----------
+
+// a ladder, fastest first: rank, sprite, name, then a bar in the pokemon's type colors
+.speeds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 2rem 56px 10rem minmax(6rem, 1fr) 3rem 4.5rem;
+    align-items: center;
+    gap: var(--space-3);
+  }
+}
+
+.rank {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--t1) 20%, transparent);
+  color: var(--ink);
+  font: 800 0.9rem var(--font-label);
+}
+
+.speeds app-sprite {
+  filter: var(--sprite-drop);
+}
+
 .speed-name {
-  font-weight: 600;
+  font: 700 1rem var(--font-label);
   overflow-wrap: anywhere;
 }
 
 .bar {
-  height: 0.5rem;
-  background: var(--specimen);
+  height: 0.9rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 
   span {
     display: block;
     height: 100%;
-    background: var(--reagent);
+    border-radius: inherit;
+    background: linear-gradient(to right, var(--t1), var(--t2));
   }
 }
 
 .speed-value {
-  font: 600 1.05rem var(--font-label);
+  font: 800 1.1rem var(--font-label);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }

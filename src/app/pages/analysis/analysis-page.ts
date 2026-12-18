@@ -88,6 +88,7 @@ export class AnalysisPage implements OnInit {
         name,
         species: member.species,
         sprite: entry.sprite,
+        types: entry.types,
         base: entry.stats.spe,
         speed: calcStats(entry.stats, member.ivs, member.evs, member.level, findNature(member.nature), entry.key === 'shedinja').spe,
       }))

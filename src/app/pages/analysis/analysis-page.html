@@ -41,7 +41,7 @@
                     <th scope="col">Attack</th>
                     @for (m of members(); track m.member.slot) {
                       <th scope="col" class="mon-col">
-                        <app-sprite [index]="m.entry.sprite" [label]="m.name" [size]="40" />
+                        <app-sprite [index]="m.entry.sprite" [label]="m.name" [size]="56" />
                         <span class="visually-hidden">{{ m.name }}</span>
                       </th>
                     }
@@ -54,10 +54,20 @@
                     <tr [class.gap]="isGap(row)">
                       <th scope="row"><app-type-chip [type]="row.attack" /></th>
                       @for (m of row.multipliers; track $index) {
-                        <td class="cell" [class.weak]="m > 1" [class.resist]="m < 1 && m > 0" [class.immune]="m === 0">{{ label(m) }}</td>
+                        <td class="cell" [class.weak]="m > 1" [class.very]="m > 2 || (m > 0 && m < 0.5)" [class.resist]="m < 1 && m > 0" [class.immune]="m === 0">
+                          <span>{{ label(m) }}</span>
+                        </td>
                       }
-                      <td class="count" [class.bad]="row.weak >= 3">{{ row.weak || '' }}</td>
-                      <td class="count">{{ row.resist || '' }}</td>
+                      <td class="count weak-count" [class.bad]="row.weak >= 3">
+                        @if (row.weak) {
+                          <span>{{ row.weak }}</span>
+                        }
+                      </td>
+                      <td class="count resist-count">
+                        @if (row.resist) {
+                          <span>{{ row.resist }}</span>
+                        }
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -105,11 +115,13 @@
             </p>
             <ul class="coverage">
               @for (c of coverage(); track c.defending) {
-                <li [class.uncovered]="c.best <= 1">
+                <!-- a tile per defending type, tinted with its color; ones nothing hits hard are dashed -->
+                <li [class.uncovered]="c.best <= 1" [style.--t1]="'var(--type-' + c.defending + ')'">
                   <app-type-chip [type]="c.defending" />
-                  <span class="small">
+                  <span class="best">{{ c.best > 1 ? label(c.best) : '—' }}</span>
+                  <span class="small how">
                     @if (c.best > 1) {
-                      {{ label(c.best) }} with {{ c.superEffective.join(', ') }}
+                      with {{ c.superEffective.join(', ') }}
                     } @else if (c.best === 1) {
                       Neutral at best
                     } @else if (attackTypes().length) {
@@ -135,8 +147,9 @@
             <p class="muted small">Final Speed with each member's level, nature, EVs and IVs, before items and boosts.</p>
             <ol class="speeds">
               @for (s of speeds(); track $index) {
-                <li>
-                  <app-sprite [index]="s.sprite" [label]="s.species" [size]="40" />
+                <li [style.--t1]="'var(--type-' + s.types[0] + ')'" [style.--t2]="'var(--type-' + (s.types[1] ?? s.types[0]) + ')'">
+                  <span class="rank" aria-hidden="true">{{ $index + 1 }}</span>
+                  <app-sprite [index]="s.sprite" [label]="s.species" [size]="56" />
                   <span class="speed-name">{{ s.name }}</span>
                   <span class="bar" aria-hidden="true"><span [style.width.%]="s.percent"></span></span>
                   <span class="speed-value">{{ s.speed }}</span>

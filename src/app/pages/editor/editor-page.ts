@@ -8,7 +8,7 @@ import { changeSpecies, removeMember, setMember } from '../../core/members';
 import { Team, TeamMember } from '../../core/models';
 import { toID } from '../../core/names';
 import {
-  calcStats, clampLevel, evTotal, findNature, MAX_EV, MAX_EV_TOTAL, MAX_IV, NATURES, setEv, setIv, STAT_KEYS, STAT_PRESETS,
+  calcStat, calcStats, clampLevel, evTotal, findNature, MAX_EV, MAX_EV_TOTAL, MAX_IV, NATURES, setEv, setIv, STAT_KEYS, STAT_PRESETS,
   StatKey, StatPreset,
 } from '../../core/stats';
 import { STAT_LABELS } from '../../core/members';
@@ -18,7 +18,7 @@ import { AutoBuildService } from '../../services/auto-build.service';
 import { GameDataService } from '../../services/game-data.service';
 import { AbilityOption, ItemOption, MoveOption, ShowdownService } from '../../services/showdown.service';
 import { Sprite } from '../../shared/sprite/sprite';
-import { StatHexagon } from '../../shared/stat-hexagon/stat-hexagon';
+import { HEX_MAX, StatHexagon } from '../../shared/stat-hexagon/stat-hexagon';
 import { TypeChip } from '../../shared/type-chip/type-chip';
 import { DexPicker } from '../dex/dex-picker';
 import { ItemPicker } from './item-picker';
@@ -28,6 +28,7 @@ import { UsagePanel } from './usage-panel';
 import { Icon } from '../../shared/icon/icon';
 
 const MOVE_SLOTS = [0, 1, 2, 3];
+const HEX_ORDER: StatKey[] = ['hp', 'atk', 'def', 'spe', 'spd', 'spa'];
 
 // one team member in depth: identity, ability, nature, item, moves and stats
 @Component({
@@ -116,8 +117,17 @@ export class EditorPage {
     const entry = this.entry();
     return stats && entry ? STAT_KEYS.map((key) => ({ key, base: entry.stats[key], final: stats[key] })) : null;
   });
-  // base stats for the hexagon, in showdown's order
-  protected readonly hexStats = computed(() => (this.statRows() ?? []).map((row) => ({ label: STAT_LABELS[row.key], value: row.base })));
+  // final stats for the hexagon, clockwise from the top with speed at the bottom like the games' summary screen.
+  // each one is drawn against a base-200 stat with full evs at this level, so evs and nature move the points
+  protected readonly hexStats = computed(() => {
+    const rows = this.statRows();
+    const level = this.member()?.level ?? 100;
+    if (!rows) return [];
+    return HEX_ORDER.map((key) => {
+      const row = rows.find((r) => r.key === key)!;
+      return { label: STAT_LABELS[key], value: row.final, max: calcStat(key, HEX_MAX, MAX_IV, MAX_EV, level, null) };
+    });
+  });
   protected readonly evsLeft = computed(() => MAX_EV_TOTAL - evTotal(this.member()?.evs ?? { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }));
 
   private readonly moveById = computed(() => new Map(this.moves().map((m) => [m.id, m])));

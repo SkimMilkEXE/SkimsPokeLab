@@ -3,9 +3,10 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export interface HexStat {
   label: string;
   value: number;
+  max?: number; // what reaches the edge, HEX_MAX when left out
 }
 
-// base stats are drawn against this, so typical pokemon fill the chart; anything higher sits on the edge
+// the default edge value: base stats around this fill the chart; anything higher sits on the edge
 export const HEX_MAX = 200;
 const RADIUS = 80;
 
@@ -15,9 +16,9 @@ export function hexPoint(i: number, share: number, radius = RADIUS): [number, nu
   return [round(Math.cos(angle) * radius * share), round(Math.sin(angle) * radius * share)];
 }
 
-// the stat shape's corners, each value as a share of HEX_MAX, capped at the edge
-export function hexShape(values: number[], max = HEX_MAX, radius = RADIUS): [number, number][] {
-  return values.map((v, i) => hexPoint(i, Math.min(Math.max(v, 0) / max, 1), radius));
+// the stat shape's corners, each value as a share of its max, capped at the edge
+export function hexShape(stats: HexStat[], radius = RADIUS): [number, number][] {
+  return stats.map((s, i) => hexPoint(i, Math.min(Math.max(s.value, 0) / (s.max ?? HEX_MAX), 1), radius));
 }
 
 function round(n: number): number {
@@ -91,7 +92,7 @@ export class StatHexagon {
   protected readonly rings = [1 / 3, 2 / 3, 1].map((share) => toPoints([0, 1, 2, 3, 4, 5].map((i) => hexPoint(i, share))));
   protected readonly spokes = [0, 1, 2, 3, 4, 5].map((i) => hexPoint(i, 1));
 
-  protected readonly shape = computed(() => toPoints(hexShape(this.stats().map((s) => s.value))));
+  protected readonly shape = computed(() => toPoints(hexShape(this.stats())));
 
   // labels sit just outside each corner, nudged up so the two lines centre on it
   protected readonly labels = computed(() =>

@@ -6,7 +6,8 @@ import { EvolutionRow } from '../core/evolutions';
 import { GameLearnsetFile } from '../core/learnsets';
 import { toID } from '../core/names';
 import {
-  applyEncounters, applyLearnsets, EncounterOverrides, HackManifest, hackVersion, LearnsetOverrides, validateManifest,
+  applyEncounters, applyLearnsets, applySpecies, buildPatch, EncounterOverrides, HackManifest, HackPatch, hackVersion, LearnsetOverrides,
+  MoveOverrides, SpeciesOverrides, validateManifest,
 } from '../core/rom-hacks';
 import { GameVersion } from '../core/team-list';
 import { ShowdownService } from './showdown.service';
@@ -26,8 +27,29 @@ export class GameDataService {
     return [...official, ...[...hacks.values()].map((h) => h.version)];
   }
 
-  getPokemon(): Promise<DexPokemon[]> {
-    return this.load<DexPokemon[]>('pokemon.json');
+  // every pokemon. with a rom hack's game key, its changed types, stats and abilities are applied
+  async getPokemon(game?: string | null): Promise<DexPokemon[]> {
+    const pokemon = await this.load<DexPokemon[]>('pokemon.json');
+    const patch = game ? await this.getPatch(game) : null;
+    return patch ? this.once(`${game}/pokemon`, async () => applySpecies(pokemon, patch)) : pokemon;
+  }
+
+  // a rom hack's species and move changes, for the calc and move info; null for official games or a hack without any
+  async getPatch(game: string | null | undefined): Promise<HackPatch | null> {
+    if (!game) return null;
+    const hack = (await this.hacks()).get(game);
+    const kinds = hack?.manifest.overrides ?? [];
+    if (!hack || !(kinds.includes('species') || kinds.includes('moves'))) return null;
+    return this.once(`${game}/patch`, async () => {
+      const [species, moves, pokemon, names] = await Promise.all([
+        kinds.includes('species') ? this.hackFile<SpeciesOverrides>(game, 'species') : null,
+        kinds.includes('moves') ? this.hackFile<MoveOverrides>(game, 'moves') : null,
+        this.load<DexPokemon[]>('pokemon.json'),
+        this.showdown.nameLookup(hack.version.generation, new Set()),
+      ]);
+      const known = new Set(pokemon.flatMap((p) => (p.showdown ? [toID(p.showdown)] : [])));
+      return this.report(game, buildPatch(species, moves, (n) => known.has(toID(n)), (n) => names.move(n) !== null));
+    }).catch((e: unknown) => this.fallBack(game, e, null));
   }
 
   getDexes(): Promise<DexList[]> {
@@ -117,7 +139,7 @@ export class GameDataService {
 
   // showdown species name -> pokeapi pokemon id, for override files
   private async pokemonIds(): Promise<(species: string) => number | null> {
-    const byName = new Map((await this.getPokemon()).flatMap((p) => (p.showdown ? [[toID(p.showdown), p.id] as const] : [])));
+    const byName = new Map((await this.load<DexPokemon[]>('pokemon.json')).flatMap((p) => (p.showdown ? [[toID(p.showdown), p.id] as const] : [])));
     return (species) => byName.get(toID(species)) ?? null;
   }
 

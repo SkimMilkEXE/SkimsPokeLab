@@ -1,13 +1,15 @@
+import { DexPokemon, TYPES } from './dex';
 import { Encounter } from './encounters';
 import { GameLearnsetFile } from './learnsets';
+import { StatTable } from './models';
 import { toID } from './names';
 import { GameVersion } from './team-list';
 
 // rom hacks (plan 16.2): a hack is its base game's data plus small override files in data/games/<hack>/.
 // the app never includes, downloads or links to roms or patches, only to the hack's official page
 
-export type OverrideKind = 'encounters' | 'learnsets' | 'bosses';
-const OVERRIDE_KINDS: OverrideKind[] = ['encounters', 'learnsets', 'bosses'];
+export type OverrideKind = 'encounters' | 'learnsets' | 'bosses' | 'species' | 'moves';
+const OVERRIDE_KINDS: OverrideKind[] = ['encounters', 'learnsets', 'bosses', 'species', 'moves'];
 
 export interface HackFlags {
   difficultyModes?: string[]; // separate boss teams or caps per mode
@@ -28,6 +30,9 @@ export interface HackManifest {
   verified: boolean;
   overrides: OverrideKind[]; // which override files the folder has
   flags: HackFlags;
+  // the generation whose type chart, moves and damage calc the hack plays by, when it's newer than its base
+  // (renegade platinum adds the fairy type to a gen 4 game, so 6)
+  mechanicsGen?: number;
 }
 
 // what the game picker and data lookups know about a hack
@@ -61,18 +66,23 @@ export function validateManifest(raw: unknown, folder: string, versions: GameVer
   if (!Array.isArray(overrides) || overrides.some((o) => !OVERRIDE_KINDS.includes(o as OverrideKind))) {
     return { error: `${folder}: "overrides" can only list ${OVERRIDE_KINDS.join(', ')}` };
   }
+  const mechanicsGen = m['mechanicsGen'];
+  if (mechanicsGen !== undefined && !(Number.isInteger(mechanicsGen) && (mechanicsGen as number) >= 1 && (mechanicsGen as number) <= 9)) {
+    return { error: `${folder}: "mechanicsGen" must be a generation from 1 to 9` };
+  }
   const flags = m['flags'] ?? {};
   if (typeof flags !== 'object' || Array.isArray(flags)) return { error: `${folder}: "flags" must be an object` };
   return { manifest: { ...(m as unknown as HackManifest), overrides: overrides as OverrideKind[], flags: flags as HackFlags } };
 }
 
-// the game picker entry: the base game's pokedex and generation under the hack's own key
+// the game picker entry: the base game's pokedex under the hack's own key. its generation is the one the hack
+// plays by, so every screen picks the right type chart, move data and calc without knowing about hacks
 export function hackVersion(manifest: HackManifest, base: GameVersion): GameVersion {
   return {
     key: manifest.id,
     name: manifest.name,
     versionGroup: manifest.id,
-    generation: base.generation,
+    generation: manifest.mechanicsGen ?? base.generation,
     pokedexes: base.pokedexes,
     hack: { base: base.key, baseGroup: base.versionGroup, hackVersion: manifest.hackVersion, author: manifest.author, url: manifest.url },
   };
@@ -156,4 +166,86 @@ export function applyLearnsets(
   }
   // shortcut: tm numbers come from the base game, so a hack that renumbers tms shows the old numbers; add a machines override then
   return { data: { moves, machines: base.machines, pokemon: [...pokemon] }, problems };
+}
+
+// species.json: changed pokemon by showdown name. only the fields listed change; stats can be partial
+export interface SpeciesOverrides {
+  pokemon: Record<string, { types?: string[]; stats?: Partial<StatTable>; abilities?: string[] }>;
+}
+
+// moves.json: changed moves by showdown name
+export interface MoveOverrides {
+  moves: Record<string, { type?: string; power?: number; accuracy?: number }>;
+}
+
+// one game's changes, keyed by toID, for the calc and the move info shown on screens
+export interface HackPatch {
+  species: Map<string, { types?: string[]; stats?: Partial<StatTable>; abilities?: string[] }>;
+  moves: Map<string, { type?: string; power?: number; accuracy?: number }>;
+}
+
+const STAT_NAMES: (keyof StatTable)[] = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+const validTypes = (types: unknown): types is string[] =>
+  Array.isArray(types) && types.length >= 1 && types.length <= 2 && types.every((t) => (TYPES as readonly string[]).includes(t));
+const validStat = (n: unknown) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 255;
+
+// checks species and move files and keeps the good entries, so one typo doesn't drop a whole hack
+export function buildPatch(
+  species: SpeciesOverrides | null, moves: MoveOverrides | null, knownSpecies: (name: string) => boolean, knownMove: (name: string) => boolean,
+): ApplyResult<HackPatch> {
+  const problems: string[] = [];
+  const patch: HackPatch = { species: new Map(), moves: new Map() };
+  for (const [name, change] of Object.entries(species?.pokemon ?? {})) {
+    if (!knownSpecies(name)) {
+      problems.push(`species: "${name}" isn't a known Pokémon`);
+      continue;
+    }
+    if (change.types !== undefined && !validTypes(change.types)) {
+      problems.push(`species: ${name} has types ${JSON.stringify(change.types)}, which aren't one or two real types`);
+      continue;
+    }
+    const stats = change.stats ?? {};
+    const bad = Object.entries(stats).filter(([k, v]) => !STAT_NAMES.includes(k as keyof StatTable) || !validStat(v));
+    if (bad.length) {
+      problems.push(`species: ${name} has bad stats ${bad.map(([k, v]) => `${k}=${v}`).join(', ')}`);
+      continue;
+    }
+    if (change.abilities !== undefined && !(isStringList(change.abilities) && change.abilities.length <= 3)) {
+      problems.push(`species: ${name} has abilities ${JSON.stringify(change.abilities)}, which should be up to three names`);
+      continue;
+    }
+    patch.species.set(toID(name), change);
+  }
+  for (const [name, change] of Object.entries(moves?.moves ?? {})) {
+    if (!knownMove(name)) {
+      problems.push(`moves: "${name}" isn't a known move`);
+      continue;
+    }
+    if (change.type !== undefined && !validTypes([change.type])) {
+      problems.push(`moves: ${name} has type "${change.type}", which isn't a real type`);
+      continue;
+    }
+    if ((change.power !== undefined && !(Number.isInteger(change.power) && change.power >= 0 && change.power <= 250))
+      || (change.accuracy !== undefined && !(Number.isInteger(change.accuracy) && change.accuracy >= 1 && change.accuracy <= 100))) {
+      problems.push(`moves: ${name} has a power or accuracy out of range`);
+      continue;
+    }
+    patch.moves.set(toID(name), change);
+  }
+  return { data: patch, problems };
+}
+
+// the dex with a hack's species changes applied: types, stats and abilities replaced where given.
+// abilities are listed in game order, the third one being the hidden ability
+export function applySpecies(pokemon: DexPokemon[], patch: HackPatch): DexPokemon[] {
+  return pokemon.map((p) => {
+    const change = p.showdown ? patch.species.get(toID(p.showdown)) : undefined;
+    if (!change) return p;
+    return {
+      ...p,
+      types: change.types ?? p.types,
+      stats: { ...p.stats, ...change.stats },
+      abilities: change.abilities ? change.abilities.map((name, i) => ({ name, hidden: i === 2 })) : p.abilities,
+    };
+  });
 }

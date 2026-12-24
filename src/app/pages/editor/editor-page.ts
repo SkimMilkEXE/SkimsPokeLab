@@ -158,7 +158,7 @@ export class EditorPage {
   protected readonly allowed = computed(() => {
     const team = this.team();
     const game = this.games().find((g) => g.key === team?.game);
-    return team?.mode === 'normal' && game ? inGame(this.dexes(), game.pokedexes) : null;
+    return team?.mode === 'normal' && game && !game.hack ? inGame(this.dexes(), game.pokedexes) : null; // hacks aren't limited, see team page
   });
 
   constructor() {

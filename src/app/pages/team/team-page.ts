@@ -158,7 +158,8 @@ export class TeamPage implements OnInit {
   // a normal run only picks from its game's pokedex; competitive legality comes with the format list later
   protected readonly allowed = computed(() => {
     const game = this.game();
-    return this.team()?.mode === 'normal' && game ? inGame(this.dexes(), game.pokedexes) : null;
+    // shortcut: rom hacks add pokemon outside their base game's pokedex, so they aren't limited; build a list from their encounters if wanted
+    return this.team()?.mode === 'normal' && game && !game.hack ? inGame(this.dexes(), game.pokedexes) : null;
   });
 
   protected readonly pickerNote = computed(() => {

@@ -8,6 +8,7 @@ import { DexPokemon } from '../../core/dex';
 import { formatEvs, newMember } from '../../core/members';
 import { Team, TeamMember } from '../../core/models';
 import { toID } from '../../core/names';
+import { HackPatch } from '../../core/rom-hacks';
 import { GameVersion, teamGeneration } from '../../core/team-list';
 import { UsageSource } from '../../core/usage';
 import { TeamRepository } from '../../data/team-repository';
@@ -56,6 +57,7 @@ export class CalcPage implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly pokemon = signal<DexPokemon[]>([]);
   private readonly games = signal<GameVersion[]>([]);
+  private readonly patch = signal<HackPatch | null>(null); // rom hack changes, null for normal games
   private readonly lib = signal<CalcLib | null>(null);
   protected readonly doubles = signal(false);
 
@@ -115,8 +117,8 @@ export class CalcPage implements OnInit {
     const theirs = this.theirs();
     if (!mine || !theirs) return null;
     return {
-      mine: { member: mine, tera: this.mineTera(), screens: this.mineScreens() } as CalcSide,
-      theirs: { member: theirs, tera: this.theirTera(), screens: this.theirScreens() } as CalcSide,
+      mine: { member: mine, tera: this.mineTera(), screens: this.mineScreens(), patch: this.patch() } as CalcSide,
+      theirs: { member: theirs, tera: this.theirTera(), screens: this.theirScreens(), patch: this.patch() } as CalcSide,
     };
   });
 
@@ -154,10 +156,12 @@ export class CalcPage implements OnInit {
     this.oppLevel.set(newMember(0, '', null, team.mode).level);
 
     try {
-      const [pokemon, versions, lib, doubles] = await Promise.all([
-        this.gameData.getPokemon(), this.gameData.getVersions(), this.calc.load(),
+      const [pokemon, versions, lib, doubles, patch] = await Promise.all([
+        this.gameData.getPokemon(team.game), this.gameData.getVersions(), this.calc.load(),
         team.mode === 'competitive' ? this.showdown.isDoubles(team.format) : Promise.resolve(false),
+        this.gameData.getPatch(team.game),
       ]);
+      this.patch.set(patch);
       this.pokemon.set(pokemon);
       this.games.set(versions);
       this.lib.set(lib);

@@ -2,6 +2,7 @@ import * as lib from '@smogon/calc';
 import { applyPreset, calcKnows, calcMoves, CalcField, CalcSide } from './calc';
 import { newMember } from './members';
 import { TeamMember } from './models';
+import { HackPatch } from './rom-hacks';
 
 const NO_SCREENS = { reflect: false, lightScreen: false };
 const FIELD: CalcField = { weather: null, terrain: null, doubles: false, crit: false };
@@ -49,5 +50,23 @@ describe('presets and known species', () => {
   it('knows real species only', () => {
     expect(calcKnows(lib, 9, 'Urshifu-Rapid-Strike')).toBe(true);
     expect(calcKnows(lib, 9, 'Nonsense')).toBe(false);
+  });
+});
+
+describe('rom hack changes in the calc', () => {
+  const garchomp: TeamMember = { ...newMember(0, 'Garchomp', 'Rough Skin', 'normal'), moves: ['Dragon Claw', 'Cut'] };
+  const altaria: TeamMember = newMember(1, 'Altaria', 'Natural Cure', 'normal');
+  const patch: HackPatch = {
+    species: new Map([['altaria', { types: ['dragon', 'fairy'], stats: { hp: 200 } }]]),
+    moves: new Map([['cut', { type: 'grass', power: 60 }]]),
+  };
+
+  it('uses changed types, stats and moves', () => {
+    const plain = calcMoves(lib, 6, side(garchomp), side(altaria), FIELD);
+    const hacked = calcMoves(lib, 6, side(garchomp, { patch }), side(altaria, { patch }), FIELD);
+    expect(plain[0].kind).toBe('damage');
+    expect(hacked[0].kind).toBe('none'); // fairy is immune to dragon
+    expect(hacked[1].desc).toContain('Cut');
+    expect(hacked[1].max).toBeLessThan(plain[1].max); // grass cut is resisted by dragon, and altaria has more hp
   });
 });

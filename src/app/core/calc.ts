@@ -1,5 +1,7 @@
 import type * as SmogonCalc from '@smogon/calc';
 import { StatTable, TeamMember } from './models';
+import { toID } from './names';
+import type { HackPatch } from './rom-hacks';
 
 // damage calc (plan 4, damage calc): turns team members and field options into @smogon/calc calls and
 // readable rows. the library is passed in, so the app can lazy-load it and tests can import it directly
@@ -43,6 +45,7 @@ export interface CalcField {
 
 export interface CalcSide {
   member: TeamMember;
+  patch?: HackPatch | null; // a rom hack's species and move changes
   tera: boolean; // terastallized into member.teraType
   screens: Screens;
 }
@@ -59,9 +62,35 @@ export interface CalcRow {
 // floored to 1 decimal like showdown's description line, so the two always agree
 const pct = (damage: number, maxHP: number) => Math.floor((damage * 1000) / maxHP) / 10;
 
+const titleCase = (type: string) => type[0].toUpperCase() + type.slice(1);
+
+// a rom hack's changed base stats and types, in the shape @smogon/calc's overrides take
+type SpeciesOverride = NonNullable<SmogonCalc.State.Pokemon['overrides']>;
+type MoveOverride = NonNullable<SmogonCalc.State.Move['overrides']>;
+
+function speciesOverrides(lib: CalcLib, gen: number, species: string, patch: HackPatch | null | undefined): SpeciesOverride | undefined {
+  const change = patch?.species.get(toID(species));
+  if (!change) return undefined;
+  const base = lib.Generations.get(gen as SmogonCalc.GenerationNum).species.get(lib.toID(species));
+  return {
+    ...(change.types ? { types: change.types.map(titleCase) as SpeciesOverride['types'] } : {}),
+    ...(change.stats && base ? { baseStats: { ...base.baseStats, ...change.stats } } : {}),
+  };
+}
+
+function makeMove(lib: CalcLib, gen: number, name: string, crit: boolean, patch: HackPatch | null | undefined): SmogonCalc.Move {
+  const change = patch?.moves.get(toID(name));
+  const overrides: MoveOverride | undefined = change && {
+    ...(change.type ? { type: titleCase(change.type) as MoveOverride['type'] } : {}),
+    ...(change.power !== undefined ? { basePower: change.power } : {}),
+  };
+  return new lib.Move(gen as SmogonCalc.GenerationNum, name, { isCrit: crit, overrides });
+}
+
 function pokemon(lib: CalcLib, gen: number, side: CalcSide): SmogonCalc.Pokemon {
   const m = side.member;
   return new lib.Pokemon(gen as SmogonCalc.GenerationNum, m.species, {
+    overrides: speciesOverrides(lib, gen, m.species, side.patch),
     level: m.level,
     ability: m.ability ?? undefined,
     item: m.item ?? undefined,
@@ -84,16 +113,16 @@ export function calcMoves(lib: CalcLib, gen: number, attacker: CalcSide, defende
     attackerSide: { isReflect: attacker.screens.reflect, isLightScreen: attacker.screens.lightScreen },
     defenderSide: { isReflect: defender.screens.reflect, isLightScreen: defender.screens.lightScreen },
   });
-  return attacker.member.moves.filter(Boolean).map((move): CalcRow => {
+  return attacker.member.moves.filter(Boolean).map((name): CalcRow => {
     try {
-      const result = lib.calculate(gen as SmogonCalc.GenerationNum, atk, def, new lib.Move(gen as SmogonCalc.GenerationNum, move, { isCrit: field.crit }), calcField);
+      const result = lib.calculate(gen as SmogonCalc.GenerationNum, atk, def, makeMove(lib, gen, name, field.crit, attacker.patch), calcField);
       const [min, max] = result.range();
       // status moves and immunities: the library's ko text throws on 0 damage
-      if (!max) return { move, kind: 'none', min: 0, max: 0, ko: '', desc: result.move.category === 'Status' ? 'Status move' : 'No damage' };
-      return { move, kind: 'damage', min: pct(min, def.maxHP()), max: pct(max, def.maxHP()), ko: result.kochance().text, desc: result.desc() };
+      if (!max) return { move: name, kind: 'none', min: 0, max: 0, ko: '', desc: result.move.category === 'Status' ? 'Status move' : 'No damage' };
+      return { move: name, kind: 'damage', min: pct(min, def.maxHP()), max: pct(max, def.maxHP()), ko: result.kochance().text, desc: result.desc() };
     } catch (err) {
       console.error(err);
-      return { move, kind: 'error', min: 0, max: 0, ko: '', desc: 'This move could not be calculated.' };
+      return { move: name, kind: 'error', min: 0, max: 0, ko: '', desc: 'This move could not be calculated.' };
     }
   });
 }

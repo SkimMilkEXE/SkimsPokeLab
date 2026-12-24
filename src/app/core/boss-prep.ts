@@ -1,6 +1,7 @@
 import { effectiveness, TypeChart } from './analysis';
 import { CalcLib, calcKnows, calcMoves, CalcRow, CalcSide, calcSpeed } from './calc';
 import { TeamMember } from './models';
+import { HackPatch } from './rom-hacks';
 
 // nuzlocke boss prep (plan 4.3, milestone 9): scores each living pokemon against the next boss's real team.
 // your attacks use real damage calcs; the boss's attacks use real calcs only for pokemon whose moves are in the
@@ -48,6 +49,7 @@ export interface BossPrepRequest {
   team: PrepBossPokemon[];
   candidates: PrepCandidate[];
   chart: TypeChart;
+  patch?: HackPatch | null; // rom hack stat, type and move changes
 }
 
 export interface PrepPick {
@@ -73,7 +75,7 @@ export interface BossPrepResult {
 
 const NO_SCREENS = { reflect: false, lightScreen: false };
 const FIELD = { weather: null, terrain: null, doubles: false, crit: false };
-const side = (member: TeamMember): CalcSide => ({ member, tera: false, screens: NO_SCREENS });
+const side = (member: TeamMember, patch?: HackPatch | null): CalcSide => ({ member, tera: false, screens: NO_SCREENS, patch });
 const best = (rows: CalcRow[], by: 'min' | 'max') => rows.filter((r) => r.kind === 'damage').sort((a, b) => b[by] - a[by])[0] ?? null;
 const range = (row: CalcRow) => `${row.min}-${row.max}%`;
 
@@ -95,14 +97,14 @@ export function bossPrep(lib: CalcLib, req: BossPrepRequest): BossPrepResult {
     .filter((c) => calcKnows(lib, req.gen, c.member.species))
     .map((c): PrepPick => {
       const pick: PrepPick = { id: c.id, name: c.name, score: 0, strengths: [], dangers: [], notes: [] };
-      const speed = calcSpeed(lib, req.gen, side(c.member));
+      const speed = calcSpeed(lib, req.gen, side(c.member, req.patch));
       let outsped = 0;
 
       for (const [i, foe] of team.entries()) {
         const foeMember = bossMember(foe, i);
 
         // your attack, always a real calc
-        const dealt = best(calcMoves(lib, req.gen, side(c.member), side(foeMember), FIELD), 'min');
+        const dealt = best(calcMoves(lib, req.gen, side(c.member, req.patch), side(foeMember, req.patch), FIELD), 'min');
         if (dealt && dealt.min >= BOSS_PREP_RULES.ohko) {
           pick.score += P.ohko;
           pick.strengths.push(`OHKOs ${foe.species} with ${dealt.move} (${range(dealt)})`);
@@ -113,7 +115,7 @@ export function bossPrep(lib: CalcLib, req: BossPrepRequest): BossPrepResult {
 
         // its attack: a real calc when its moves are known, else its types
         if (foe.moves?.length) {
-          const taken = best(calcMoves(lib, req.gen, side(foeMember), side(c.member), FIELD), 'max');
+          const taken = best(calcMoves(lib, req.gen, side(foeMember, req.patch), side(c.member, req.patch), FIELD), 'max');
           if (taken && taken.max >= BOSS_PREP_RULES.ohko) {
             pick.score += P.ohkoed;
             pick.dangers.push(`${foe.species}'s ${taken.move} can knock it out (${range(taken)})`);
@@ -136,7 +138,7 @@ export function bossPrep(lib: CalcLib, req: BossPrepRequest): BossPrepResult {
           }
         }
 
-        if (speed > calcSpeed(lib, req.gen, side(foeMember))) {
+        if (speed > calcSpeed(lib, req.gen, side(foeMember, req.patch))) {
           pick.score += P.faster;
           outsped++;
         }

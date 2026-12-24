@@ -7,6 +7,7 @@ import { CutoffChoice, UsageSource } from '../../core/usage';
 import { TeamRepository } from '../../data/team-repository';
 import { UsageRepository } from '../../data/usage-repository';
 import { SettingsService } from '../../services/settings.service';
+import { GameDataService } from '../../services/game-data.service';
 import { ShowdownService } from '../../services/showdown.service';
 import { StatsUpdateService } from '../../services/stats-update.service';
 import { UpdateService } from '../../services/update.service';
@@ -43,7 +44,7 @@ const CREDITS: { name: string; use: string; url: string }[] = [
   { name: 'Pokémon Showdown (@pkmn/sim)', use: 'Format rules, legality checks, learnsets and Showdown text. MIT license.', url: 'github.com/pkmn/ps' },
   { name: '@smogon/calc', use: 'Damage calculations. MIT license.', url: 'github.com/smogon/damage-calc' },
   { name: 'Smogon', use: 'Monthly usage statistics for the competitive helpers.', url: 'smogon.com/stats' },
-  { name: 'Pokémon Nuzlocke Tracker', use: 'Areas and species for Brilliant Diamond, Shining Pearl, Scarlet and Violet. BSD 3-Clause license, © 2021 Diego Ballesteros.', url: 'github.com/Bassel-T/nuzlocke.app' },
+  { name: 'Pokémon Nuzlocke Tracker', use: 'Areas and species for Brilliant Diamond, Shining Pearl, Scarlet and Violet, and ROM hack data. BSD 3-Clause license, © 2021 Diego Ballesteros.', url: 'github.com/Bassel-T/nuzlocke.app' },
   { name: 'Pokémon Database', use: 'Gym leader, Elite Four and champion teams and levels.', url: 'pokemondb.net' },
   { name: 'Rubik and OpenDyslexic', use: 'Fonts, under the SIL Open Font License 1.1.', url: 'fontsource.org' },
 ];
@@ -82,6 +83,13 @@ export class SettingsPage implements OnInit {
   // format display names ("[Gen 9] OU") for the saved stats table, ids until showdown's list loads
   private readonly showdown = inject(ShowdownService);
   private readonly formats = resource({ loader: () => this.showdown.formats() });
+
+  // one credit per rom hack, straight from its manifest, so a new hack is credited without touching this page
+  private readonly gameData = inject(GameDataService);
+  protected readonly hackCredits = resource({
+    loader: async () => (await this.gameData.getVersions()).flatMap((v) => (v.hack ? [{ name: v.name, ...v.hack }] : [])),
+  });
+  protected readonly shortUrl = (url: string) => url.replace(/^https:\/\//, '').replace(/^(github\.com\/[^/]+\/[^/]+).*$/, '$1').replace(/\/$/, '');
 
   protected formatName(id: string): string {
     return (this.formats.hasValue() ? this.formats.value() : []).find((f) => f.id === id)?.name ?? id;

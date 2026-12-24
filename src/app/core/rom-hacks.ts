@@ -43,6 +43,7 @@ export interface HackInfo {
   hackVersion: string;
   author: string;
   url: string;
+  sources: string[]; // where its data came from, for the credits
 }
 
 export type ManifestResult = { manifest: HackManifest; error?: never } | { manifest?: never; error: string };
@@ -86,7 +87,9 @@ export function hackVersion(manifest: HackManifest, base: GameVersion): GameVers
     versionGroup: manifest.id,
     generation: manifest.mechanicsGen ?? base.generation,
     pokedexes: base.pokedexes,
-    hack: { base: base.key, baseGroup: base.versionGroup, hackVersion: manifest.hackVersion, author: manifest.author, url: manifest.url },
+    hack: { base: base.key, baseGroup: base.versionGroup, hackVersion: manifest.hackVersion, author: manifest.author, url: manifest.url,
+      sources: manifest.sources,
+    },
   };
 }
 

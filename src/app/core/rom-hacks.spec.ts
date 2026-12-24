@@ -57,7 +57,9 @@ describe('rom hack manifests', () => {
   it('builds a picker entry from the base game', () => {
     const version = hackVersion(manifest as HackManifest, platinum);
     expect(version).toEqual(expect.objectContaining({ key: 'test-platinum', versionGroup: 'test-platinum', generation: 4, pokedexes: ['extended-sinnoh'] }));
-    expect(version.hack).toEqual({ base: 'platinum', baseGroup: 'platinum', hackVersion: '1.0', author: 'Tester', url: 'https://example.com/test-platinum' });
+    expect(version.hack).toEqual({ base: 'platinum', baseGroup: 'platinum', hackVersion: '1.0', author: 'Tester', url: 'https://example.com/test-platinum',
+      sources: ['https://example.com/docs'],
+    });
   });
 
   it('plays by its mechanics generation when it has one', () => {

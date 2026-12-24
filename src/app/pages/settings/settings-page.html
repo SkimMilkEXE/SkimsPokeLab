@@ -229,6 +229,22 @@
             </div>
           }
         </dl>
+        @if (hackCredits.value()?.length) {
+          <h3>ROM hacks</h3>
+          <p class="muted small">Each hack belongs to its creator. The app links only to the hack's own page, never to the game itself.</p>
+          <dl class="credits">
+            @for (hack of hackCredits.value(); track hack.name) {
+              <div>
+                <dt>{{ hack.name }} {{ hack.hackVersion }}</dt>
+                <dd class="small">Made by {{ hack.author }}.</dd>
+                <dd class="small url">{{ shortUrl(hack.url) }}</dd>
+                @for (source of hack.sources; track source) {
+                  <dd class="small">Data: <span class="url">{{ shortUrl(source) }}</span></dd>
+                }
+              </div>
+            }
+          </dl>
+        }
         <p class="muted small">
           Pokémon and Pokémon character names are trademarks of Nintendo. Pokémon is © Nintendo, Game Freak and The Pokémon Company.
           This app is a fan project and is not affiliated with or endorsed by them. Full license texts are in THIRD-PARTY-NOTICES.md in the app's GitHub repository.

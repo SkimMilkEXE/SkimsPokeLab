@@ -33,6 +33,7 @@ export interface HackManifest {
   // the generation whose type chart, moves and damage calc the hack plays by, when it's newer than its base
   // (renegade platinum adds the fairy type to a gen 4 game, so 6)
   mechanicsGen?: number;
+  devOnly?: boolean; // only shown in dev builds, until the data's authors say it can ship
 }
 
 // what the game picker and data lookups know about a hack
@@ -61,6 +62,7 @@ export function validateManifest(raw: unknown, folder: string, versions: GameVer
   if (!versions.some((v) => v.key === m['base'])) return { error: `${folder}: base game "${String(m['base'])}" doesn't exist` };
   if (!/^https:\/\//.test(m['url'] as string)) return { error: `${folder}: url must start with https://` };
   if (!isStringList(m['sources']) || !m['sources'].length) return { error: `${folder}: "sources" needs at least one source` };
+  if (m['devOnly'] !== undefined && typeof m['devOnly'] !== 'boolean') return { error: `${folder}: "devOnly" must be true or false` };
   if (typeof m['verified'] !== 'boolean') return { error: `${folder}: "verified" must be true or false` };
   const overrides = m['overrides'] ?? [];
   if (!Array.isArray(overrides) || overrides.some((o) => !OVERRIDE_KINDS.includes(o as OverrideKind))) {
@@ -92,6 +94,7 @@ export function hackVersion(manifest: HackManifest, base: GameVersion): GameVers
 
 // encounters.json: whole areas, by showdown species name so the files stay readable
 export interface EncounterOverrides {
+  replaceAll?: boolean; // the file lists every area, in story order, so none of the base game's are kept
   areas: Record<string, { species: string; method: string; minLevel: number; maxLevel: number; rate: number; conditions?: string[] }[]>;
 }
 
@@ -105,14 +108,15 @@ export interface ApplyResult<T> {
   problems: string[]; // names that didn't match, shown in the console for whoever edits the files
 }
 
-// a listed area replaces the base game's area entirely; an empty list removes it. other areas stay as they are
+// a listed area replaces the base game's area entirely; an empty list removes it. other areas stay as they are,
+// unless replaceAll is set
 export function applyEncounters(
   base: Encounter[], overrides: EncounterOverrides, pokemonId: (species: string) => number | null,
 ): ApplyResult<Encounter[]> {
   const problems: string[] = [];
   const replaced = new Set(Object.keys(overrides.areas ?? {}).map(toID));
-  const rows = base.filter((e) => !replaced.has(toID(e.area)));
-  for (const [area, list] of Object.entries(overrides.areas ?? {})) {
+  const rows = overrides.replaceAll ? [] : base.filter((e) => !replaced.has(toID(e.area)));
+  for (const [order, [area, list]] of Object.entries(overrides.areas ?? {}).entries()) {
     for (const row of list) {
       const pokemon = pokemonId(row.species);
       if (pokemon === null) {
@@ -120,7 +124,7 @@ export function applyEncounters(
         continue;
       }
       const { method, minLevel, maxLevel, rate, conditions } = row;
-      rows.push({ pokemon, area, method, minLevel, maxLevel, rate, ...(conditions ? { conditions } : {}) });
+      rows.push({ pokemon, area, method, minLevel, maxLevel, rate, ...(conditions ? { conditions } : {}), ...(overrides.replaceAll ? { order } : {}) });
     }
   }
   return { data: rows, problems };

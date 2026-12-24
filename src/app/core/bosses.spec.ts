@@ -2,6 +2,7 @@ import { BossFile, bossProblems } from './bosses';
 import emerald from '../../../data/games/emerald/bosses.json';
 import platinum from '../../../data/games/platinum/bosses.json';
 import blackWhite2 from '../../../data/games/black-2-white-2/bosses.json';
+import renegadePlatinum from '../../../data/games/renegade-platinum/bosses.json';
 import pokemon from '../../assets/data/pokemon.json';
 import { Dex } from '@pkmn/sim';
 import { toID } from './names';
@@ -13,6 +14,7 @@ const FILES: Record<string, BossFile> = {
   emerald: emerald as BossFile,
   platinum: platinum as BossFile,
   'black-2-white-2': blackWhite2 as BossFile,
+  'renegade-platinum': renegadePlatinum as BossFile,
 };
 
 describe('data/games bosses files', () => {

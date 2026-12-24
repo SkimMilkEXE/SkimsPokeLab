@@ -1,0 +1,64 @@
+{
+  "source": "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data",
+  "moves": {
+    "Aurora Beam": {
+      "power": 75
+    },
+    "Blaze Kick": {
+      "power": 90
+    },
+    "Bubble Beam": {
+      "power": 75
+    },
+    "Chatter": {
+      "power": 90
+    },
+    "Cross Poison": {
+      "power": 90
+    },
+    "Cut": {
+      "type": "grass",
+      "power": 60
+    },
+    "Draining Kiss": {
+      "power": 75
+    },
+    "Flame Wheel": {
+      "power": 75
+    },
+    "Fly": {
+      "power": 100
+    },
+    "Needle Arm": {
+      "power": 90
+    },
+    "Poison Fang": {
+      "power": 65
+    },
+    "Poison Tail": {
+      "power": 90
+    },
+    "Rock Climb": {
+      "type": "rock",
+      "power": 80
+    },
+    "Rock Smash": {
+      "power": 60
+    },
+    "Shadow Claw": {
+      "power": 80
+    },
+    "Shadow Punch": {
+      "power": 80
+    },
+    "Sludge": {
+      "power": 75
+    },
+    "Strength": {
+      "power": 100
+    },
+    "Wild Charge": {
+      "power": 100
+    }
+  }
+}

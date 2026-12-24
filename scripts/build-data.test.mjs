@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  areaName, attachShowdownNames, buildEncounters, buildEvolutions, buildLearnsets, parseCsv, toLines, trackerEncounters, trackerNameLookup,
+  areaName, attachShowdownNames, buildEncounters, buildEvolutions, buildLearnsets, hackBosses, hackEncounters, hackPatch, parseCsv, toLines,
+  trackerEncounters, trackerNameLookup,
 } from './build-data.mjs';
 
 test('parseCsv handles quotes, escaped quotes, commas and newlines', () => {
@@ -167,4 +168,53 @@ test('trackerEncounters keeps story order, turns the starter area into gifts and
     { pokemon: 399, area: 'Route 201', method: 'listed', minLevel: 0, maxLevel: 0, rate: 0, order: 2 },
   ]);
   assert.deepEqual(unmatched, ['fakemon']);
+});
+// fake showdown lookups: known names title-cased, anything with "fake" unknown
+const proper = (n) => (n.includes('fake') ? null : n.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '));
+const NAMES = { species: proper, move: proper, item: proper, ability: proper };
+
+test('hackEncounters keeps story order, merges repeats and reports unknown species', () => {
+  const { file, unmatched } = hackEncounters([
+    { type: 'route', name: 'Starter', encounters: ['piplup'] },
+    { type: 'gym', name: 'Route 201', value: 'b1' },
+    { type: 'route', name: 'Route 201', encounters: ['starly', 'fakemon', 'starly'] },
+  ], NAMES.species);
+  assert.equal(file.replaceAll, true);
+  assert.deepEqual(Object.keys(file.areas), ['Starter', 'Route 201']);
+  assert.equal(file.areas.Starter[0].method, 'gift');
+  assert.deepEqual(file.areas['Route 201'], [{ species: 'Starly', method: 'listed', minLevel: 0, maxLevel: 0, rate: 0 }]);
+  assert.deepEqual(unmatched, ['fakemon']);
+});
+
+test('hackBosses keeps gyms, elite four and champion, with base badges and real names only', () => {
+  const entries = [
+    { type: 'gym', name: 'Route 201', value: 'b1', group: 'rival', boss: 'Barry' },
+    { type: 'gym', name: 'Oreburgh Gym', value: '1', group: 'gym-leader', boss: 'Roark' },
+    { type: 'gym', name: 'League', value: 'e1a', group: 'elite-four', boss: 'Aaron (Team A)' },
+    { type: 'gym', name: 'League', value: 'ca', group: 'elite-four', boss: 'Cynthia (Team A)' },
+  ];
+  const mon = (name, level) => ({ name, level: String(level), moves: ['rock-tomb', 'fake-move'], ability: 'sturdy', held: 'fake-item' });
+  const league = {
+    b1: { pokemon: [mon('piplup', 5)] },
+    1: { speciality: 'rock', pokemon: [mon('onix', 15), mon('cranidos', 16)] },
+    e1a: { speciality: 'bug', pokemon: [mon('drapion', 72)] },
+    ca: { speciality: '', pokemon: [mon('garchomp', 78)] },
+  };
+  const { bosses, unmatched } = hackBosses(entries, league, NAMES, new Map([['roark', 'Coal Badge']]));
+  assert.deepEqual(bosses.map((b) => `${b.id}:${b.kind}:${b.badge ?? '-'}:${b.aceLevel}`), [
+    'roark:gym:Coal Badge:16', 'aaron-team-a:elite-four:-:72', 'cynthia-team-a:champion:-:78',
+  ]);
+  assert.deepEqual(bosses[0].team[0], { species: 'Onix', level: 15, moves: ['Rock Tomb'], ability: 'Sturdy' });
+  assert.deepEqual(bosses[2].types, []);
+  assert.deepEqual(unmatched.sort(), ['fake-item', 'fake-move']);
+});
+
+test('hackPatch keeps real types and numbers and reports bad source values', () => {
+  const { species, moves, problems } = hackPatch({
+    pokemon: { altaria: { types: ['dragon', 'fairy'], stats: { spa: 90 } }, fakemon: { types: ['fire'] } },
+    move: { cut: { power: '60', type: 'grass', effect: 'text' }, 'disarming-voice': { type: '50' }, scald: { effect: 'text' } },
+  }, NAMES);
+  assert.deepEqual(species.pokemon, { Altaria: { types: ['dragon', 'fairy'], stats: { spa: 90 } } });
+  assert.deepEqual(moves.moves, { Cut: { type: 'grass', power: 60 } });
+  assert.deepEqual(problems, ['pokemon fakemon: unknown', 'move disarming-voice: bad type 50']);
 });

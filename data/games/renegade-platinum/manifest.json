@@ -1,0 +1,18 @@
+{
+  "id": "renegade-platinum",
+  "name": "Renegade Platinum",
+  "base": "platinum",
+  "hackVersion": "1.3.0",
+  "author": "Drayano",
+  "url": "https://projectpokemon.org/home/profile/5596-drayano/content/",
+  "sources": [
+    "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data"
+  ],
+  "verified": false,
+  "devOnly": true,
+  "overrides": ["encounters", "bosses", "species", "moves"],
+  "mechanicsGen": 6,
+  "flags": {
+    "modernMechanics": true
+  }
+}

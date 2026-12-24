@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, isDevMode } from '@angular/core';
 import { BossFile } from '../core/bosses';
 import { DexList, DexPokemon } from '../core/dex';
 import { Encounter } from '../core/encounters';
@@ -125,6 +125,7 @@ export class GameDataService {
           console.warn(`rom hack skipped: ${result.error}`);
           continue;
         }
+        if (result.manifest.devOnly && !isDevMode()) continue; // not cleared to ship yet
         const base = official.find((v) => v.key === result.manifest.base)!;
         hacks.set(folder, { manifest: result.manifest, version: hackVersion(result.manifest, base) });
       }

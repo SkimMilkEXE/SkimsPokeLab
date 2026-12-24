@@ -1,0 +1,1365 @@
+{
+  "source": "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data",
+  "pokemon": {
+    "Absol": {
+      "stats": {
+        "hp": 65,
+        "atk": 130,
+        "def": 60,
+        "spa": 85,
+        "spd": 60,
+        "spe": 85
+      }
+    },
+    "Altaria": {
+      "types": [
+        "dragon",
+        "fairy"
+      ],
+      "stats": {
+        "hp": 75,
+        "atk": 90,
+        "def": 90,
+        "spa": 90,
+        "spd": 105,
+        "spe": 80
+      }
+    },
+    "Ampharos": {
+      "types": [
+        "electric",
+        "dragon"
+      ]
+    },
+    "Arbok": {
+      "stats": {
+        "hp": 60,
+        "atk": 110,
+        "def": 70,
+        "spa": 55,
+        "spd": 80,
+        "spe": 80
+      }
+    },
+    "Ariados": {
+      "stats": {
+        "hp": 70,
+        "atk": 110,
+        "def": 70,
+        "spa": 50,
+        "spd": 70,
+        "spe": 80
+      }
+    },
+    "Azelf": {
+      "types": [
+        "psychic",
+        "fairy"
+      ]
+    },
+    "Azumarill": {
+      "stats": {
+        "hp": 110,
+        "atk": 50,
+        "def": 80,
+        "spa": 80,
+        "spd": 80,
+        "spe": 50
+      }
+    },
+    "Banette": {
+      "stats": {
+        "hp": 64,
+        "atk": 125,
+        "def": 65,
+        "spa": 93,
+        "spd": 63,
+        "spe": 65
+      }
+    },
+    "Bastiodon": {
+      "stats": {
+        "hp": 60,
+        "atk": 72,
+        "def": 168,
+        "spa": 27,
+        "spd": 138,
+        "spe": 30
+      }
+    },
+    "Beautifly": {
+      "stats": {
+        "hp": 60,
+        "atk": 70,
+        "def": 60,
+        "spa": 125,
+        "spd": 60,
+        "spe": 75
+      }
+    },
+    "Beedrill": {
+      "stats": {
+        "hp": 65,
+        "atk": 115,
+        "def": 40,
+        "spa": 40,
+        "spd": 95,
+        "spe": 95
+      }
+    },
+    "Bibarel": {
+      "stats": {
+        "hp": 94,
+        "atk": 100,
+        "def": 65,
+        "spa": 55,
+        "spd": 65,
+        "spe": 71
+      }
+    },
+    "Blastoise": {
+      "stats": {
+        "hp": 79,
+        "atk": 83,
+        "def": 100,
+        "spa": 90,
+        "spd": 105,
+        "spe": 78
+      }
+    },
+    "Blaziken": {
+      "stats": {
+        "hp": 80,
+        "atk": 120,
+        "def": 75,
+        "spa": 110,
+        "spd": 70,
+        "spe": 80
+      }
+    },
+    "Bonsly": {
+      "stats": {
+        "hp": 60,
+        "atk": 85,
+        "def": 95,
+        "spa": 10,
+        "spd": 55,
+        "spe": 10
+      }
+    },
+    "Burmy": {
+      "stats": {
+        "hp": 40,
+        "atk": 20,
+        "def": 45,
+        "spa": 45,
+        "spd": 45,
+        "spe": 30
+      }
+    },
+    "Butterfree": {
+      "stats": {
+        "hp": 60,
+        "atk": 45,
+        "def": 45,
+        "spa": 110,
+        "spd": 100,
+        "spe": 90
+      }
+    },
+    "Carnivine": {
+      "stats": {
+        "hp": 74,
+        "atk": 110,
+        "def": 72,
+        "spa": 100,
+        "spd": 72,
+        "spe": 36
+      }
+    },
+    "Castform": {
+      "stats": {
+        "hp": 60,
+        "atk": 60,
+        "def": 60,
+        "spa": 105,
+        "spd": 70,
+        "spe": 95
+      }
+    },
+    "Charizard": {
+      "types": [
+        "fire",
+        "dragon"
+      ],
+      "stats": {
+        "hp": 78,
+        "atk": 84,
+        "def": 78,
+        "spa": 110,
+        "spd": 85,
+        "spe": 100
+      }
+    },
+    "Chatot": {
+      "stats": {
+        "hp": 75,
+        "atk": 45,
+        "def": 55,
+        "spa": 110,
+        "spd": 55,
+        "spe": 110
+      }
+    },
+    "Cherrim": {
+      "stats": {
+        "hp": 70,
+        "atk": 45,
+        "def": 70,
+        "spa": 107,
+        "spd": 83,
+        "spe": 90
+      }
+    },
+    "Chimecho": {
+      "stats": {
+        "hp": 75,
+        "atk": 40,
+        "def": 80,
+        "spa": 110,
+        "spd": 100,
+        "spe": 65
+      }
+    },
+    "Chingling": {
+      "stats": {
+        "hp": 45,
+        "atk": 30,
+        "def": 50,
+        "spa": 80,
+        "spd": 60,
+        "spe": 45
+      }
+    },
+    "Corsola": {
+      "stats": {
+        "hp": 65,
+        "atk": 45,
+        "def": 115,
+        "spa": 90,
+        "spd": 115,
+        "spe": 35
+      }
+    },
+    "Delcatty": {
+      "stats": {
+        "hp": 70,
+        "atk": 95,
+        "def": 65,
+        "spa": 85,
+        "spd": 55,
+        "spe": 95
+      }
+    },
+    "Delibird": {
+      "stats": {
+        "hp": 45,
+        "atk": 85,
+        "def": 50,
+        "spa": 110,
+        "spd": 50,
+        "spe": 110
+      }
+    },
+    "Dewgong": {
+      "stats": {
+        "hp": 90,
+        "atk": 80,
+        "def": 80,
+        "spa": 80,
+        "spd": 95,
+        "spe": 70
+      }
+    },
+    "Dunsparce": {
+      "stats": {
+        "hp": 105,
+        "atk": 95,
+        "def": 95,
+        "spa": 55,
+        "spd": 55,
+        "spe": 45
+      }
+    },
+    "Dustox": {
+      "stats": {
+        "hp": 60,
+        "atk": 50,
+        "def": 75,
+        "spa": 75,
+        "spd": 115,
+        "spe": 75
+      }
+    },
+    "Electivire": {
+      "types": [
+        "electric",
+        "fighting"
+      ]
+    },
+    "Empoleon": {
+      "stats": {
+        "hp": 84,
+        "atk": 86,
+        "def": 88,
+        "spa": 116,
+        "spd": 101,
+        "spe": 60
+      }
+    },
+    "Farfetch’d": {
+      "types": [
+        "fighting",
+        "flying"
+      ],
+      "stats": {
+        "hp": 55,
+        "atk": 110,
+        "def": 60,
+        "spa": 55,
+        "spd": 60,
+        "spe": 110
+      }
+    },
+    "Fearow": {
+      "stats": {
+        "hp": 65,
+        "atk": 110,
+        "def": 65,
+        "spa": 61,
+        "spd": 61,
+        "spe": 100
+      }
+    },
+    "Feraligatr": {
+      "types": [
+        "water",
+        "dark"
+      ],
+      "stats": {
+        "hp": 85,
+        "atk": 110,
+        "def": 100,
+        "spa": 79,
+        "spd": 83,
+        "spe": 78
+      }
+    },
+    "Finneon": {
+      "stats": {
+        "hp": 50,
+        "atk": 30,
+        "def": 60,
+        "spa": 60,
+        "spd": 60,
+        "spe": 70
+      }
+    },
+    "Flareon": {
+      "stats": {
+        "hp": 110,
+        "atk": 130,
+        "def": 60,
+        "spa": 65,
+        "spd": 65,
+        "spe": 95
+      }
+    },
+    "Flygon": {
+      "types": [
+        "bug",
+        "dragon"
+      ],
+      "stats": {
+        "hp": 90,
+        "atk": 110,
+        "def": 85,
+        "spa": 130,
+        "spd": 85,
+        "spe": 100
+      }
+    },
+    "Froslass": {
+      "stats": {
+        "hp": 70,
+        "atk": 70,
+        "def": 70,
+        "spa": 110,
+        "spd": 70,
+        "spe": 110
+      }
+    },
+    "Furret": {
+      "stats": {
+        "hp": 95,
+        "atk": 85,
+        "def": 65,
+        "spa": 45,
+        "spd": 55,
+        "spe": 105
+      }
+    },
+    "Glaceon": {
+      "stats": {
+        "hp": 65,
+        "atk": 60,
+        "def": 110,
+        "spa": 130,
+        "spd": 65,
+        "spe": 95
+      }
+    },
+    "Glalie": {
+      "types": [
+        "ice",
+        "rock"
+      ],
+      "stats": {
+        "hp": 80,
+        "atk": 110,
+        "def": 110,
+        "spa": 60,
+        "spd": 60,
+        "spe": 80
+      }
+    },
+    "Glameow": {
+      "stats": {
+        "hp": 50,
+        "atk": 65,
+        "def": 45,
+        "spa": 45,
+        "spd": 40,
+        "spe": 90
+      }
+    },
+    "Goldeen": {
+      "stats": {
+        "hp": 45,
+        "atk": 77,
+        "def": 60,
+        "spa": 25,
+        "spd": 50,
+        "spe": 73
+      }
+    },
+    "Golduck": {
+      "types": [
+        "water",
+        "psychic"
+      ]
+    },
+    "Hoppip": {
+      "stats": {
+        "hp": 35,
+        "atk": 35,
+        "def": 40,
+        "spa": 45,
+        "spd": 55,
+        "spe": 50
+      }
+    },
+    "Illumise": {
+      "types": [
+        "bug",
+        "fairy"
+      ]
+    },
+    "Infernape": {
+      "stats": {
+        "hp": 76,
+        "atk": 104,
+        "def": 71,
+        "spa": 104,
+        "spd": 71,
+        "spe": 109
+      }
+    },
+    "Jigglypuff": {
+      "stats": {
+        "hp": 115,
+        "atk": 55,
+        "def": 30,
+        "spa": 55,
+        "spd": 35,
+        "spe": 30
+      }
+    },
+    "Jumpluff": {
+      "stats": {
+        "hp": 75,
+        "atk": 55,
+        "def": 70,
+        "spa": 85,
+        "spd": 95,
+        "spe": 110
+      }
+    },
+    "Jynx": {
+      "stats": {
+        "hp": 75,
+        "atk": 40,
+        "def": 35,
+        "spa": 125,
+        "spd": 95,
+        "spe": 95
+      }
+    },
+    "Kecleon": {
+      "stats": {
+        "hp": 60,
+        "atk": 100,
+        "def": 70,
+        "spa": 60,
+        "spd": 120,
+        "spe": 40
+      }
+    },
+    "Kirlia": {
+      "stats": {
+        "hp": 38,
+        "atk": 35,
+        "def": 35,
+        "spa": 95,
+        "spd": 85,
+        "spe": 50
+      }
+    },
+    "Kricketot": {
+      "stats": {
+        "hp": 37,
+        "atk": 35,
+        "def": 41,
+        "spa": 35,
+        "spd": 41,
+        "spe": 25
+      }
+    },
+    "Kricketune": {
+      "stats": {
+        "hp": 80,
+        "atk": 115,
+        "def": 70,
+        "spa": 50,
+        "spd": 70,
+        "spe": 65
+      }
+    },
+    "Ledian": {
+      "stats": {
+        "hp": 65,
+        "atk": 105,
+        "def": 50,
+        "spa": 35,
+        "spd": 110,
+        "spe": 85
+      }
+    },
+    "Ledyba": {
+      "stats": {
+        "hp": 40,
+        "atk": 50,
+        "def": 30,
+        "spa": 20,
+        "spd": 80,
+        "spe": 55
+      }
+    },
+    "Linoone": {
+      "stats": {
+        "hp": 85,
+        "atk": 85,
+        "def": 60,
+        "spa": 50,
+        "spd": 60,
+        "spe": 110
+      }
+    },
+    "Lopunny": {
+      "types": [
+        "normal",
+        "fighting"
+      ],
+      "stats": {
+        "hp": 65,
+        "atk": 106,
+        "def": 84,
+        "spa": 44,
+        "spd": 96,
+        "spe": 105
+      }
+    },
+    "Lumineon": {
+      "stats": {
+        "hp": 70,
+        "atk": 40,
+        "def": 75,
+        "spa": 105,
+        "spd": 90,
+        "spe": 105
+      }
+    },
+    "Lunatone": {
+      "stats": {
+        "hp": 90,
+        "atk": 55,
+        "def": 65,
+        "spa": 100,
+        "spd": 85,
+        "spe": 70
+      }
+    },
+    "Luvdisc": {
+      "types": [
+        "water",
+        "fairy"
+      ],
+      "stats": {
+        "hp": 50,
+        "atk": 30,
+        "def": 75,
+        "spa": 95,
+        "spd": 75,
+        "spe": 125
+      }
+    },
+    "Luxray": {
+      "types": [
+        "electric",
+        "dark"
+      ]
+    },
+    "Magcargo": {
+      "stats": {
+        "hp": 60,
+        "atk": 50,
+        "def": 150,
+        "spa": 110,
+        "spd": 100,
+        "spe": 30
+      }
+    },
+    "Marill": {
+      "stats": {
+        "hp": 70,
+        "atk": 20,
+        "def": 50,
+        "spa": 40,
+        "spd": 50,
+        "spe": 40
+      }
+    },
+    "Masquerain": {
+      "types": [
+        "bug",
+        "water"
+      ],
+      "stats": {
+        "hp": 70,
+        "atk": 50,
+        "def": 50,
+        "spa": 110,
+        "spd": 100,
+        "spe": 100
+      }
+    },
+    "Mawile": {
+      "stats": {
+        "hp": 50,
+        "atk": 95,
+        "def": 115,
+        "spa": 55,
+        "spd": 85,
+        "spe": 50
+      }
+    },
+    "Medicham": {
+      "stats": {
+        "hp": 60,
+        "atk": 60,
+        "def": 80,
+        "spa": 80,
+        "spd": 80,
+        "spe": 90
+      }
+    },
+    "Meditite": {
+      "stats": {
+        "hp": 30,
+        "atk": 40,
+        "def": 55,
+        "spa": 60,
+        "spd": 55,
+        "spe": 60
+      }
+    },
+    "Meganium": {
+      "types": [
+        "grass",
+        "fairy"
+      ],
+      "stats": {
+        "hp": 80,
+        "atk": 82,
+        "def": 100,
+        "spa": 93,
+        "spd": 100,
+        "spe": 80
+      }
+    },
+    "Mesprit": {
+      "types": [
+        "psychic",
+        "fairy"
+      ]
+    },
+    "Mightyena": {
+      "stats": {
+        "hp": 70,
+        "atk": 110,
+        "def": 70,
+        "spa": 60,
+        "spd": 60,
+        "spe": 95
+      }
+    },
+    "Milotic": {
+      "types": [
+        "water",
+        "fairy"
+      ]
+    },
+    "Mime Jr.": {
+      "stats": {
+        "hp": 20,
+        "atk": 15,
+        "def": 45,
+        "spa": 80,
+        "spd": 90,
+        "spe": 65
+      }
+    },
+    "Minun": {
+      "stats": {
+        "hp": 60,
+        "atk": 50,
+        "def": 50,
+        "spa": 85,
+        "spd": 95,
+        "spe": 110
+      }
+    },
+    "Misdreavus": {
+      "types": [
+        "ghost",
+        "fairy"
+      ]
+    },
+    "Mismagius": {
+      "types": [
+        "ghost",
+        "fairy"
+      ]
+    },
+    "Mothim": {
+      "stats": {
+        "hp": 70,
+        "atk": 70,
+        "def": 50,
+        "spa": 110,
+        "spd": 50,
+        "spe": 100
+      }
+    },
+    "Mr. Mime": {
+      "stats": {
+        "hp": 40,
+        "atk": 35,
+        "def": 65,
+        "spa": 110,
+        "spd": 120,
+        "spe": 95
+      }
+    },
+    "Ninetales": {
+      "types": [
+        "fire",
+        "fairy"
+      ],
+      "stats": {
+        "hp": 73,
+        "atk": 67,
+        "def": 75,
+        "spa": 81,
+        "spd": 100,
+        "spe": 109
+      }
+    },
+    "Noctowl": {
+      "types": [
+        "psychic",
+        "flying"
+      ],
+      "stats": {
+        "hp": 100,
+        "atk": 40,
+        "def": 40,
+        "spa": 106,
+        "spd": 116,
+        "spe": 60
+      }
+    },
+    "Nosepass": {
+      "stats": {
+        "hp": 30,
+        "atk": 35,
+        "def": 135,
+        "spa": 55,
+        "spd": 90,
+        "spe": 30
+      }
+    },
+    "Onix": {
+      "stats": {
+        "hp": 35,
+        "atk": 75,
+        "def": 160,
+        "spa": 30,
+        "spd": 45,
+        "spe": 80
+      }
+    },
+    "Pachirisu": {
+      "stats": {
+        "hp": 60,
+        "atk": 45,
+        "def": 80,
+        "spa": 80,
+        "spd": 90,
+        "spe": 95
+      }
+    },
+    "Parasect": {
+      "stats": {
+        "hp": 60,
+        "atk": 115,
+        "def": 100,
+        "spa": 55,
+        "spd": 90,
+        "spe": 30
+      }
+    },
+    "Pelipper": {
+      "stats": {
+        "hp": 60,
+        "atk": 50,
+        "def": 110,
+        "spa": 95,
+        "spd": 80,
+        "spe": 65
+      }
+    },
+    "Persian": {
+      "stats": {
+        "hp": 65,
+        "atk": 80,
+        "def": 60,
+        "spa": 80,
+        "spd": 65,
+        "spe": 115
+      }
+    },
+    "Pidgeot": {
+      "stats": {
+        "hp": 83,
+        "atk": 60,
+        "def": 70,
+        "spa": 115,
+        "spd": 70,
+        "spe": 101
+      }
+    },
+    "Pidgeotto": {
+      "stats": {
+        "hp": 63,
+        "atk": 50,
+        "def": 50,
+        "spa": 65,
+        "spd": 50,
+        "spe": 71
+      }
+    },
+    "Pidgey": {
+      "stats": {
+        "hp": 40,
+        "atk": 35,
+        "def": 35,
+        "spa": 50,
+        "spd": 35,
+        "spe": 56
+      }
+    },
+    "Plusle": {
+      "stats": {
+        "hp": 60,
+        "atk": 50,
+        "def": 50,
+        "spa": 95,
+        "spd": 85,
+        "spe": 110
+      }
+    },
+    "Poochyena": {
+      "stats": {
+        "hp": 35,
+        "atk": 75,
+        "def": 35,
+        "spa": 30,
+        "spd": 30,
+        "spe": 65
+      }
+    },
+    "Probopass": {
+      "stats": {
+        "hp": 60,
+        "atk": 45,
+        "def": 145,
+        "spa": 85,
+        "spd": 150,
+        "spe": 40
+      }
+    },
+    "Purugly": {
+      "stats": {
+        "hp": 90,
+        "atk": 95,
+        "def": 70,
+        "spa": 65,
+        "spd": 60,
+        "spe": 115
+      }
+    },
+    "Quagsire": {
+      "stats": {
+        "hp": 95,
+        "atk": 95,
+        "def": 95,
+        "spa": 65,
+        "spd": 65,
+        "spe": 35
+      }
+    },
+    "Qwilfish": {
+      "stats": {
+        "hp": 65,
+        "atk": 95,
+        "def": 95,
+        "spa": 45,
+        "spd": 55,
+        "spe": 95
+      }
+    },
+    "Raichu": {
+      "stats": {
+        "hp": 60,
+        "atk": 95,
+        "def": 55,
+        "spa": 95,
+        "spd": 80,
+        "spe": 110
+      }
+    },
+    "Ralts": {
+      "stats": {
+        "hp": 28,
+        "atk": 25,
+        "def": 25,
+        "spa": 65,
+        "spd": 55,
+        "spe": 40
+      }
+    },
+    "Raticate": {
+      "stats": {
+        "hp": 55,
+        "atk": 97,
+        "def": 70,
+        "spa": 45,
+        "spd": 70,
+        "spe": 113
+      }
+    },
+    "Rotom": {
+      "stats": {
+        "hp": 50,
+        "atk": 50,
+        "def": 77,
+        "spa": 95,
+        "spd": 77,
+        "spe": 101
+      }
+    },
+    "Sableye": {
+      "stats": {
+        "hp": 50,
+        "atk": 85,
+        "def": 95,
+        "spa": 85,
+        "spd": 85,
+        "spe": 50
+      }
+    },
+    "Sceptile": {
+      "types": [
+        "grass",
+        "dragon"
+      ],
+      "stats": {
+        "hp": 70,
+        "atk": 90,
+        "def": 65,
+        "spa": 110,
+        "spd": 80,
+        "spe": 120
+      }
+    },
+    "Seaking": {
+      "stats": {
+        "hp": 80,
+        "atk": 122,
+        "def": 80,
+        "spa": 45,
+        "spd": 80,
+        "spe": 78
+      }
+    },
+    "Sentret": {
+      "stats": {
+        "hp": 45,
+        "atk": 45,
+        "def": 35,
+        "spa": 35,
+        "spd": 45,
+        "spe": 40
+      }
+    },
+    "Seviper": {
+      "types": [
+        "poison",
+        "dark"
+      ],
+      "stats": {
+        "hp": 75,
+        "atk": 115,
+        "def": 60,
+        "spa": 80,
+        "spd": 60,
+        "spe": 75
+      }
+    },
+    "Shieldon": {
+      "stats": {
+        "hp": 30,
+        "atk": 62,
+        "def": 118,
+        "spa": 22,
+        "spd": 88,
+        "spe": 30
+      }
+    },
+    "Skiploom": {
+      "stats": {
+        "hp": 55,
+        "atk": 45,
+        "def": 50,
+        "spa": 65,
+        "spd": 65,
+        "spe": 80
+      }
+    },
+    "Skitty": {
+      "stats": {
+        "hp": 50,
+        "atk": 50,
+        "def": 50,
+        "spa": 40,
+        "spd": 40,
+        "spe": 60
+      }
+    },
+    "Skuntank": {
+      "stats": {
+        "hp": 115,
+        "atk": 95,
+        "def": 70,
+        "spa": 70,
+        "spd": 60,
+        "spe": 85
+      }
+    },
+    "Slugma": {
+      "stats": {
+        "hp": 50,
+        "atk": 50,
+        "def": 50,
+        "spa": 90,
+        "spd": 50,
+        "spe": 20
+      }
+    },
+    "Smoochum": {
+      "stats": {
+        "hp": 45,
+        "atk": 30,
+        "def": 15,
+        "spa": 95,
+        "spd": 65,
+        "spe": 65
+      }
+    },
+    "Solrock": {
+      "stats": {
+        "hp": 90,
+        "atk": 100,
+        "def": 85,
+        "spa": 55,
+        "spd": 65,
+        "spe": 70
+      }
+    },
+    "Spinarak": {
+      "stats": {
+        "hp": 40,
+        "atk": 70,
+        "def": 40,
+        "spa": 40,
+        "spd": 40,
+        "spe": 45
+      }
+    },
+    "Spinda": {
+      "stats": {
+        "hp": 75,
+        "atk": 75,
+        "def": 75,
+        "spa": 75,
+        "spd": 75,
+        "spe": 75
+      }
+    },
+    "Steelix": {
+      "stats": {
+        "hp": 75,
+        "atk": 105,
+        "def": 200,
+        "spa": 45,
+        "spd": 65,
+        "spe": 30
+      }
+    },
+    "Sudowoodo": {
+      "stats": {
+        "hp": 90,
+        "atk": 115,
+        "def": 125,
+        "spa": 30,
+        "spd": 75,
+        "spe": 30
+      }
+    },
+    "Sunflora": {
+      "stats": {
+        "hp": 85,
+        "atk": 55,
+        "def": 85,
+        "spa": 125,
+        "spd": 95,
+        "spe": 30
+      }
+    },
+    "Surskit": {
+      "stats": {
+        "hp": 40,
+        "atk": 30,
+        "def": 30,
+        "spa": 55,
+        "spd": 55,
+        "spe": 65
+      }
+    },
+    "Swablu": {
+      "types": [
+        "fairy",
+        "flying"
+      ],
+      "stats": {
+        "hp": 45,
+        "atk": 60,
+        "def": 60,
+        "spa": 60,
+        "spd": 75,
+        "spe": 50
+      }
+    },
+    "Swellow": {
+      "stats": {
+        "hp": 60,
+        "atk": 90,
+        "def": 60,
+        "spa": 80,
+        "spd": 50,
+        "spe": 125
+      }
+    },
+    "Torterra": {
+      "stats": {
+        "hp": 95,
+        "atk": 114,
+        "def": 110,
+        "spa": 75,
+        "spd": 85,
+        "spe": 56
+      }
+    },
+    "Trapinch": {
+      "types": [
+        "bug",
+        "ground"
+      ],
+      "stats": {
+        "hp": 55,
+        "atk": 100,
+        "def": 45,
+        "spa": 45,
+        "spd": 45,
+        "spe": 10
+      }
+    },
+    "Typhlosion": {
+      "stats": {
+        "hp": 78,
+        "atk": 79,
+        "def": 73,
+        "spa": 124,
+        "spd": 80,
+        "spe": 101
+      }
+    },
+    "Unown": {
+      "stats": {
+        "hp": 54,
+        "atk": 108,
+        "def": 54,
+        "spa": 108,
+        "spd": 54,
+        "spe": 54
+      }
+    },
+    "Uxie": {
+      "types": [
+        "psychic",
+        "fairy"
+      ]
+    },
+    "Venomoth": {
+      "stats": {
+        "hp": 70,
+        "atk": 55,
+        "def": 60,
+        "spa": 100,
+        "spd": 75,
+        "spe": 90
+      }
+    },
+    "Venusaur": {
+      "stats": {
+        "hp": 80,
+        "atk": 82,
+        "def": 83,
+        "spa": 110,
+        "spd": 100,
+        "spe": 80
+      }
+    },
+    "Vibrava": {
+      "types": [
+        "bug",
+        "dragon"
+      ],
+      "stats": {
+        "hp": 60,
+        "atk": 80,
+        "def": 55,
+        "spa": 90,
+        "spd": 55,
+        "spe": 70
+      }
+    },
+    "Volbeat": {
+      "types": [
+        "bug",
+        "electric"
+      ]
+    },
+    "Wigglytuff": {
+      "stats": {
+        "hp": 140,
+        "atk": 80,
+        "def": 55,
+        "spa": 95,
+        "spd": 60,
+        "spe": 55
+      }
+    },
+    "Wooper": {
+      "stats": {
+        "hp": 55,
+        "atk": 55,
+        "def": 55,
+        "spa": 25,
+        "spd": 25,
+        "spe": 15
+      }
+    },
+    "Wormadam": {
+      "stats": {
+        "hp": 60,
+        "atk": 50,
+        "def": 90,
+        "spa": 110,
+        "spd": 110,
+        "spe": 30
+      }
+    },
+    "Zangoose": {
+      "stats": {
+        "hp": 75,
+        "atk": 115,
+        "def": 60,
+        "spa": 60,
+        "spd": 60,
+        "spe": 95
+      }
+    },
+    "Zigzagoon": {
+      "stats": {
+        "hp": 38,
+        "atk": 40,
+        "def": 41,
+        "spa": 30,
+        "spd": 41,
+        "spe": 60
+      }
+    }
+  }
+}

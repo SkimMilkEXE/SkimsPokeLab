@@ -15,7 +15,11 @@ const SPRITE_URL = `https://raw.githubusercontent.com/PokeAPI/sprites/${SPRITES_
 // species per area, in story order, from the open-source nuzlocke tracker (BSD-3-Clause, see THIRD-PARTY-NOTICES.md).
 // only used for games pokeapi has no encounters for. it has no levels, rates or methods
 const TRACKER_REF = '2b4f2ec8e0bf4d7112a210b4ac922feedb49662e';
-const TRACKER_URL = `https://raw.githubusercontent.com/Bassel-T/nuzlocke.app/${TRACKER_REF}/src/lib/data/routes.json`;
+const TRACKER_DATA = `https://raw.githubusercontent.com/Bassel-T/nuzlocke.app/${TRACKER_REF}/src/lib/data`;
+const TRACKER_URL = `${TRACKER_DATA}/routes.json`;
+const TRACKER_SOURCE = `https://github.com/Bassel-T/nuzlocke.app/tree/${TRACKER_REF}/src/lib/data`;
+// rom hacks built from the tracker: its key -> our data/games folder, whose manifest.json is written by hand
+const TRACKER_HACKS = { renplat: 'renegade-platinum' };
 const TRACKER_GAMES = { 'brilliant-diamond': 'bd', 'shining-pearl': 'sp', scarlet: 'sc', violet: 'vi' };
 const LISTED_METHOD = 'listed';
 
@@ -343,6 +347,101 @@ export function trackerNameLookup(pokemon) {
   return (name) => ids.get(id(name)) ?? ids.get(id(name.replace(/-?female$/, 'f').replace(/-?male$/, 'm'))) ?? null;
 }
 
+// ---------- rom hacks from the tracker ----------
+
+const TYPE_NAMES = new Set([
+  'normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground',
+  'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy',
+]);
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const realTypes = (types) => Array.isArray(types) && types.length >= 1 && types.length <= 2 && types.every((t) => TYPE_NAMES.has(t));
+
+// a hack's areas by showdown name, in story order. the tracker lists every area, so the base game's are all replaced
+export function hackEncounters(entries, species) {
+  const areas = {};
+  const unmatched = new Set();
+  for (const entry of entries) {
+    if (entry.type !== 'route' || !Array.isArray(entry.encounters)) continue;
+    const method = entry.name === 'Starter' ? 'gift' : LISTED_METHOD;
+    const list = (areas[entry.name] ??= []);
+    for (const name of entry.encounters) {
+      const s = species(name);
+      if (!s) unmatched.add(name);
+      else if (!list.some((r) => r.species === s)) list.push({ species: s, method, minLevel: 0, maxLevel: 0, rate: 0 });
+    }
+  }
+  return { file: { replaceAll: true, areas }, unmatched: [...unmatched] };
+}
+
+// gym leaders, elite four and champion teams in story order. rivals and villains are left out, since the app has
+// no boss kind for them. badges come from the base game's sourced bosses file (hacks keep them)
+export function hackBosses(entries, league, names, badges) {
+  const bosses = [];
+  const unmatched = new Set();
+  const known = (list, lookup) => list.flatMap((n) => {
+    const name = lookup(n);
+    if (!name) unmatched.add(n);
+    return name ? [name] : [];
+  });
+  for (const entry of entries) {
+    if (entry.type !== 'gym') continue;
+    const kind = entry.group === 'gym-leader' ? 'gym'
+      : entry.group === 'elite-four' ? (entry.value.startsWith('c') ? 'champion' : 'elite-four') : null;
+    const data = league[entry.value];
+    if (!kind || !data?.pokemon?.length) continue;
+    const team = data.pokemon.flatMap((p) => {
+      const [species] = known([p.name], names.species);
+      if (!species) return [];
+      const moves = known(p.moves ?? [], names.move);
+      const [item] = p.held ? known([p.held], names.item) : [];
+      const [ability] = p.ability ? known([p.ability], names.ability) : [];
+      return [{ species, level: Number(p.level), ...(moves.length ? { moves } : {}), ...(item ? { item } : {}), ...(ability ? { ability } : {}) }];
+    });
+    if (!team.length) continue;
+    const id = slug(entry.boss); // the route's label, since a league name can be wrong ("Bertha (Team D)" under team A)
+    const badge = kind === 'gym' ? badges.get(id) : undefined;
+    bosses.push({
+      id, name: entry.boss, kind, types: TYPE_NAMES.has(data.speciality) ? [data.speciality] : [],
+      aceLevel: Math.max(...team.map((p) => p.level)), location: entry.name, ...(badge ? { badge } : {}), team,
+    });
+  }
+  return { bosses, unmatched: [...unmatched] };
+}
+
+// a hack's changed stats, types and move power/type. bad values in the source (a move type of "50") are
+// reported and left out, never fixed by guess
+export function hackPatch(patches, names) {
+  const problems = [];
+  const pokemon = {};
+  for (const [key, change] of Object.entries(patches.pokemon ?? {})) {
+    const species = names.species(key);
+    if (!species) {
+      problems.push(`pokemon ${key}: unknown`);
+      continue;
+    }
+    const entry = {};
+    if (change.types && realTypes(change.types)) entry.types = change.types;
+    else if (change.types) problems.push(`pokemon ${key}: bad types ${change.types}`);
+    if (change.stats) entry.stats = Object.fromEntries(Object.entries(change.stats).map(([k, v]) => [k, Number(v)]));
+    if (Object.keys(entry).length) pokemon[species] = entry;
+  }
+  const moves = {};
+  for (const [key, change] of Object.entries(patches.move ?? {})) {
+    const move = names.move(key);
+    if (!move) {
+      problems.push(`move ${key}: unknown`);
+      continue;
+    }
+    const entry = {};
+    if (change.type && TYPE_NAMES.has(change.type)) entry.type = change.type;
+    else if (change.type) problems.push(`move ${key}: bad type ${change.type}`);
+    if (change.power !== undefined && Number.isInteger(Number(change.power))) entry.power = Number(change.power);
+    // effect text changes aren't something the calc can use, so they're skipped
+    if (Object.keys(entry).length) moves[move] = entry;
+  }
+  return { species: { pokemon }, moves: { moves }, problems };
+}
+
 // learn method codes in the learnset files. "reminder", "train" and other rare methods count as other
 const LEARN_CODES = { 'level-up': 'L', machine: 'M', tutor: 'T', egg: 'E' };
 
@@ -561,6 +660,56 @@ async function addTrackerEncounters(pokemon, games, encounters) {
   }
 }
 
+// showdown names for the tracker's species, move, item and ability keys; null for names it doesn't know
+async function showdownLookups(pokemon) {
+  const { Dex } = await import('@pkmn/sim');
+  const pokemonId = trackerNameLookup(pokemon);
+  const showdownOf = new Map(pokemon.map((p) => [p.id, p.showdown]));
+  const from = (table) => (name) => {
+    const entry = table.get(name);
+    return entry.exists ? entry.name : null;
+  };
+  return { species: (n) => showdownOf.get(pokemonId(n)) ?? null, move: from(Dex.moves), item: from(Dex.items), ability: from(Dex.abilities) };
+}
+
+// writes each TRACKER_HACKS folder's encounters, bosses, species and moves files beside its hand-written manifest
+async function writeTrackerHacks(pokemon) {
+  const dir = path.join(CACHE, `tracker-${TRACKER_REF.slice(0, 7)}`);
+  const load = async (file) => JSON.parse((await download(`${TRACKER_DATA}/${file}`, path.join(dir, file))).toString('utf8'));
+  const [routes, league, patches] = await Promise.all(['routes.json', 'league.json', 'patches.json'].map(load));
+  const names = await showdownLookups(pokemon);
+  const pretty = (folder, file, value) => writeFile(path.join(folder, file), `${JSON.stringify(value, null, 2)}\n`);
+
+  for (const [key, folder] of Object.entries(TRACKER_HACKS)) {
+    const out = path.join(ROOT, 'data', 'games', folder);
+    const manifest = JSON.parse(await readFile(path.join(out, 'manifest.json'), 'utf8'));
+    const baseBosses = JSON.parse(await readFile(path.join(ROOT, 'data', 'games', manifest.base, 'bosses.json'), 'utf8'));
+    const badges = new Map(baseBosses.bosses.flatMap((b) => (b.badge ? [[b.id, b.badge]] : [])));
+
+    const encounters = hackEncounters(routes[key], names.species);
+    const bosses = hackBosses(routes[key], league[key], names, badges);
+    const patch = hackPatch(patches[key], names);
+    assert.ok(Object.keys(encounters.file.areas).length > 40, `${folder} areas`);
+    assert.equal(bosses.bosses.filter((b) => b.kind === 'gym').length, 8, `${folder} gyms`);
+
+    await pretty(out, 'encounters.json', { source: TRACKER_SOURCE, ...encounters.file });
+    await pretty(out, 'bosses.json', {
+      game: folder, verified: false, sources: [TRACKER_SOURCE],
+      notes: 'From the nuzlocke tracker, not yet checked against the hack\'s own documentation. Elite Four and Champion have ' +
+        'one entry per team the tracker lists (A to D). Rivals and villain teams are not included.',
+      bosses: bosses.bosses,
+    });
+    await pretty(out, 'species.json', { source: TRACKER_SOURCE, ...patch.species });
+    await pretty(out, 'moves.json', { source: TRACKER_SOURCE, ...patch.moves });
+    const skipped = [...encounters.unmatched, ...bosses.unmatched, ...patch.problems];
+    console.log(
+      `${folder}: ${Object.keys(encounters.file.areas).length} areas, ${bosses.bosses.length} bosses, ` +
+        `${Object.keys(patch.species.pokemon).length} species and ${Object.keys(patch.moves.moves).length} move changes` +
+        `${skipped.length ? `, skipped: ${skipped.join(', ')}` : ''}`,
+    );
+  }
+}
+
 const write = (file, value) => writeFile(path.join(OUT, file), `${toLines(value)}\n`);
 
 // sanity checks on the real output, so a pokeapi format change fails loudly instead of shipping bad data
@@ -610,6 +759,7 @@ async function main() {
   console.log(`showdown species not in pokeapi (${names.unmatchedShowdown.length}): ${names.unmatchedShowdown.join(', ')}`);
   await addTrackerEncounters(pokemon, games, encounters);
   checkOutput(pokemon, games, dexes, encounters, learnsets);
+  await writeTrackerHacks(pokemon);
 
   // clears old output but keeps usage/, the stats snapshot from build-stats-snapshot.mjs
   await mkdir(OUT, { recursive: true });

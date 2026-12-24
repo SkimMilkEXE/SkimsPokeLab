@@ -1,8 +1,26 @@
 import { Encounter } from './encounters';
 import { GameLearnsetFile } from './learnsets';
 import { DexPokemon } from './dex';
-import { applyEncounters, applyLearnsets, applySpecies, buildPatch, hackVersion, HackManifest, validateManifest } from './rom-hacks';
+import {
+  applyEncounters, applyLearnsets, applySpecies, buildPatch, EncounterOverrides, hackVersion, HackManifest, MoveOverrides, SpeciesOverrides, validateManifest,
+} from './rom-hacks';
 import { GameVersion, groupGames } from './team-list';
+import { toID } from './names';
+import { Dex } from '@pkmn/sim';
+import games from '../../assets/data/games.json';
+import pokemon from '../../assets/data/pokemon.json';
+import hacks from '../../../data/games/hacks.json';
+import rpManifest from '../../../data/games/renegade-platinum/manifest.json';
+import rpSpecies from '../../../data/games/renegade-platinum/species.json';
+import rpMoves from '../../../data/games/renegade-platinum/moves.json';
+import rpEncounters from '../../../data/games/renegade-platinum/encounters.json';
+
+// shortcut: each hack folder's files are imported by hand; switch to a glob if more hacks are added
+const HACK_FILES: Record<string, { manifest: unknown; species?: SpeciesOverrides; moves?: MoveOverrides; encounters?: EncounterOverrides }> = {
+  'renegade-platinum': {
+    manifest: rpManifest, species: rpSpecies as SpeciesOverrides, moves: rpMoves as MoveOverrides, encounters: rpEncounters,
+  },
+};
 
 // a made-up hack, only for tests: it never ships in data/games
 const platinum: GameVersion = { key: 'platinum', name: 'Platinum', versionGroup: 'platinum', generation: 4, pokedexes: ['extended-sinnoh'] };
@@ -31,6 +49,7 @@ describe('rom hack manifests', () => {
     expect(check({ verified: 'yes' })).toContain('true or false');
     expect(check({ overrides: ['pokedex'] })).toContain('can only list');
     expect(check({ mechanicsGen: 12 })).toContain('mechanicsGen');
+    expect(check({ devOnly: 'yes' })).toContain('devOnly');
     expect(check({ author: '' })).toContain('"author" is missing');
     expect(validateManifest(null, 'x', versions).error).toContain('not an object');
   });
@@ -61,6 +80,17 @@ describe('rom hack overrides', () => {
     }, pokemonId);
     expect(data).toEqual([row(399, 'Route 202'), { pokemon: 133, area: 'route 201', method: 'walk', minLevel: 5, maxLevel: 5, rate: 100 }]);
     expect(problems).toEqual([]);
+  });
+
+  it('drops every base area with replaceAll and keeps the file order as story order', () => {
+    const { data } = applyEncounters([row(399, 'Route 202')], {
+      replaceAll: true,
+      areas: {
+        'Route 201': [{ species: 'Starly', method: 'listed', minLevel: 0, maxLevel: 0, rate: 0 }],
+        'Lake Verity': [{ species: 'Eevee', method: 'listed', minLevel: 0, maxLevel: 0, rate: 0 }],
+      },
+    }, pokemonId);
+    expect(data.map((e) => `${e.order}:${e.area}:${e.pokemon}`)).toEqual(['0:Route 201:396', '1:Lake Verity:133']);
   });
 
   it('reports unknown species instead of adding them', () => {
@@ -119,4 +149,28 @@ describe('rom hack species and move changes', () => {
     expect(altaria.abilities).toEqual([{ name: 'Natural Cure', hidden: false }, { name: 'Pixilate', hidden: false }]);
     expect(swablu).toBe(dex[1]);
   });
+});
+// the real hack folders, checked the way the app loads them
+describe('data/games rom hack files', () => {
+  const official = (games.versions as GameVersion[]);
+  const species = new Set(pokemon.flatMap((p) => (p.showdown ? [toID(p.showdown)] : [])));
+  const showdownId = new Map(pokemon.flatMap((p) => (p.showdown ? [[toID(p.showdown), p.id] as const] : [])));
+
+  for (const folder of hacks.hacks) {
+    const files = HACK_FILES[folder];
+
+    it(`${folder} has a valid manifest`, () => {
+      expect(validateManifest(files.manifest, folder, official).error).toBeUndefined();
+    });
+
+    it(`${folder} species and move changes all apply`, () => {
+      const { problems } = buildPatch(files.species ?? null, files.moves ?? null, (n) => species.has(toID(n)), (n) => Dex.moves.get(n).exists);
+      expect(problems).toEqual([]);
+    });
+
+    it(`${folder} encounters use real species`, () => {
+      const { problems } = applyEncounters([], files.encounters ?? { areas: {} }, (n) => showdownId.get(toID(n)) ?? null);
+      expect(problems).toEqual([]);
+    });
+  }
 });

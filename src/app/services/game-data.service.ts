@@ -1,18 +1,29 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { BossFile } from '../core/bosses';
 import { DexList, DexPokemon } from '../core/dex';
 import { Encounter } from '../core/encounters';
 import { EvolutionRow } from '../core/evolutions';
 import { GameLearnsetFile } from '../core/learnsets';
+import { toID } from '../core/names';
+import {
+  applyEncounters, applyLearnsets, EncounterOverrides, HackManifest, hackVersion, LearnsetOverrides, validateManifest,
+} from '../core/rom-hacks';
 import { GameVersion } from '../core/team-list';
+import { ShowdownService } from './showdown.service';
 
-// bundled game data from src/assets/data (built by scripts/build-data.mjs). each file loads once and is shared
+// bundled game data from src/assets/data (built by scripts/build-data.mjs). each file loads once and is shared.
+// rom hacks (data/games/<hack>/, listed in data/games/hacks.json) look like any other game here: their keys
+// resolve to the base game's data with the hack's overrides applied
 @Injectable({ providedIn: 'root' })
 export class GameDataService {
+  private readonly showdown = inject(ShowdownService);
   private readonly files = new Map<string, Promise<unknown>>();
+  private hackList?: Promise<Map<string, { manifest: HackManifest; version: GameVersion }>>;
+  private readonly applied = new Map<string, Promise<unknown>>();
 
-  getVersions(): Promise<GameVersion[]> {
-    return this.load<{ versions: GameVersion[] }>('games.json').then((data) => data.versions);
+  async getVersions(): Promise<GameVersion[]> {
+    const [official, hacks] = await Promise.all([this.officialVersions(), this.hacks()]);
+    return [...official, ...[...hacks.values()].map((h) => h.version)];
   }
 
   getPokemon(): Promise<DexPokemon[]> {
@@ -38,18 +49,97 @@ export class GameDataService {
   }
 
   // one version's encounters; empty when pokeapi has none for it (scarlet/violet, legends games...)
-  getEncounters(version: string): Promise<Encounter[]> {
-    return this.load<Encounter[]>(`encounters/${version}.json`).catch(() => []);
+  async getEncounters(version: string): Promise<Encounter[]> {
+    const hack = (await this.hacks()).get(version);
+    if (!hack) return this.load<Encounter[]>(`encounters/${version}.json`).catch(() => []);
+    const base = await this.getEncounters(hack.manifest.base);
+    if (!hack.manifest.overrides.includes('encounters')) return base;
+    return this.once(`${version}/encounters`, async () => {
+      const [overrides, pokemonId] = await Promise.all([this.hackFile<EncounterOverrides>(version, 'encounters'), this.pokemonIds()]);
+      return this.report(version, applyEncounters(base, overrides, pokemonId));
+    }).catch((e: unknown) => this.fallBack(version, e, base));
   }
 
   // one game's learnsets (version group key, e.g. "emerald"); null when pokeapi has none for it
-  getLearnset(versionGroup: string): Promise<GameLearnsetFile | null> {
-    return this.load<GameLearnsetFile>(`learnsets/${versionGroup}.json`).catch(() => null);
+  async getLearnset(versionGroup: string): Promise<GameLearnsetFile | null> {
+    const hack = (await this.hacks()).get(versionGroup);
+    if (!hack) return this.load<GameLearnsetFile>(`learnsets/${versionGroup}.json`).catch(() => null);
+    const base = await this.getLearnset(hack.version.hack!.baseGroup);
+    if (!base || !hack.manifest.overrides.includes('learnsets')) return base;
+    return this.once(`${versionGroup}/learnsets`, async () => {
+      const [overrides, pokemonId, names] = await Promise.all([
+        this.hackFile<LearnsetOverrides>(versionGroup, 'learnsets'),
+        this.pokemonIds(),
+        this.showdown.nameLookup(hack.version.generation, new Set()),
+      ]);
+      return this.report(versionGroup, applyLearnsets(base, overrides, pokemonId, (n) => names.move(n)));
+    }).catch((e: unknown) => this.fallBack(versionGroup, e, base));
   }
 
-  // a game's curated gyms, elite four and champion (data/games, copied to assets/games); null when not curated yet
-  getBosses(versionGroup: string): Promise<BossFile | null> {
+  // a game's curated gyms, elite four and champion (data/games, copied to assets/games); null when not curated yet.
+  // a hack's bosses are its own file only, never the base game's, since hacks change boss teams
+  async getBosses(versionGroup: string): Promise<BossFile | null> {
+    const hack = (await this.hacks()).get(versionGroup);
+    if (hack && !hack.manifest.overrides.includes('bosses')) return null;
     return this.load<BossFile>(`../games/${versionGroup}/bosses.json`).catch(() => null);
+  }
+
+  private officialVersions(): Promise<GameVersion[]> {
+    return this.load<{ versions: GameVersion[] }>('games.json').then((data) => data.versions);
+  }
+
+  // every hack named in hacks.json with a valid manifest. a broken one is skipped with a warning, never fatal
+  private hacks(): Promise<Map<string, { manifest: HackManifest; version: GameVersion }>> {
+    this.hackList ??= (async () => {
+      const hacks = new Map<string, { manifest: HackManifest; version: GameVersion }>();
+      const [official, list] = await Promise.all([
+        this.officialVersions(),
+        this.load<{ hacks: string[] }>('../games/hacks.json').catch(() => ({ hacks: [] })),
+      ]);
+      for (const folder of list.hacks ?? []) {
+        const raw = await this.load<unknown>(`../games/${folder}/manifest.json`).catch(() => null);
+        const result = validateManifest(raw, folder, official);
+        if (!result.manifest) {
+          console.warn(`rom hack skipped: ${result.error}`);
+          continue;
+        }
+        const base = official.find((v) => v.key === result.manifest.base)!;
+        hacks.set(folder, { manifest: result.manifest, version: hackVersion(result.manifest, base) });
+      }
+      return hacks;
+    })();
+    return this.hackList;
+  }
+
+  private hackFile<T>(hack: string, kind: string): Promise<T> {
+    return this.load<T>(`../games/${hack}/${kind}.json`);
+  }
+
+  // showdown species name -> pokeapi pokemon id, for override files
+  private async pokemonIds(): Promise<(species: string) => number | null> {
+    const byName = new Map((await this.getPokemon()).flatMap((p) => (p.showdown ? [[toID(p.showdown), p.id] as const] : [])));
+    return (species) => byName.get(toID(species)) ?? null;
+  }
+
+  private report<T>(hack: string, result: { data: T; problems: string[] }): T {
+    for (const problem of result.problems) console.warn(`rom hack ${hack}: ${problem}`);
+    return result.data;
+  }
+
+  // a broken override file shows the base game's data instead of breaking the screen
+  private fallBack<T>(hack: string, error: unknown, base: T): T {
+    console.warn(`rom hack ${hack}: override file failed, using the base game's data`, error);
+    return base;
+  }
+
+  // caches a merged result so overrides are applied once per session
+  private once<T>(key: string, build: () => Promise<T>): Promise<T> {
+    if (!this.applied.has(key)) {
+      const request = build();
+      request.catch(() => this.applied.delete(key));
+      this.applied.set(key, request);
+    }
+    return this.applied.get(key) as Promise<T>;
   }
 
   private load<T>(file: string): Promise<T> {

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { Router, RouterLink } from '@angular/router';
 import { Run, RunRules } from '../../core/models';
 import { DEFAULT_RULES, newRun, RULE_INFO } from '../../core/nuzlocke';
-import { GameVersion, playthroughGames } from '../../core/team-list';
+import { GameVersion, groupGames, playthroughGames } from '../../core/team-list';
 import { RunRepository } from '../../data/run-repository';
 import { TeamRepository } from '../../data/team-repository';
 import { GameDataService } from '../../services/game-data.service';
@@ -39,11 +39,7 @@ export class RunsPage implements OnInit {
   protected readonly game = signal('');
   protected readonly rules = signal<RunRules>({ ...DEFAULT_RULES });
 
-  protected readonly gamesByGeneration = computed(() => {
-    const byGen = new Map<number, GameVersion[]>();
-    for (const g of this.games()) byGen.set(g.generation, [...(byGen.get(g.generation) ?? []), g]);
-    return [...byGen].map(([generation, games]) => ({ generation, games }));
-  });
+  protected readonly gameGroups = computed(() => groupGames(this.games()));
   private readonly gameNames = computed(() => new Map(this.games().map((g) => [g.key, g.name])));
 
   async ngOnInit(): Promise<void> {

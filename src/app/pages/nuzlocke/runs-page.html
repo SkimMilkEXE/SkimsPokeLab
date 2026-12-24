@@ -66,8 +66,8 @@
           <span>Game</span>
           <select [value]="game()" (change)="game.set($any($event.target).value)" required>
             <option value="">Pick a game</option>
-            @for (group of gamesByGeneration(); track group.generation) {
-              <optgroup [label]="'Generation ' + group.generation">
+            @for (group of gameGroups(); track group.label) {
+              <optgroup [label]="group.label">
                 @for (g of group.games; track g.key) {
                   <option [value]="g.key">{{ g.name }}</option>
                 }

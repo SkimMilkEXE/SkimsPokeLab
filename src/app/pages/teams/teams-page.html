@@ -123,9 +123,9 @@
               <span>Game</span>
               <select [(ngModel)]="draftGame">
                 <option value="">Choose later</option>
-                @for (gen of gamesByGeneration(); track gen.generation) {
-                  <optgroup [label]="'Generation ' + gen.generation">
-                    @for (game of gen.games; track game.key) {
+                @for (group of gameGroups(); track group.label) {
+                  <optgroup [label]="group.label">
+                    @for (game of group.games; track game.key) {
                       <option [value]="game.key">{{ game.name }}</option>
                     }
                   </optgroup>

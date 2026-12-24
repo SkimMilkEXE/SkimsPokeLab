@@ -7,7 +7,7 @@ import { Folder, Team, TeamMember, TeamMode } from '../../core/models';
 import { toID } from '../../core/names';
 import { NameLookup, parseShowdown, toMembers } from '../../core/showdown-text';
 import {
-  createTeam, duplicateTeam, filterTeams, GameVersion, groupTeams, MODES, playthroughGames, teamGeneration,
+  createTeam, duplicateTeam, filterTeams, GameVersion, groupGames, groupTeams, MODES, playthroughGames, teamGeneration,
 } from '../../core/team-list';
 import { TeamRepository } from '../../data/team-repository';
 import { FileFilter, FileService } from '../../services/file.service';
@@ -83,11 +83,7 @@ export class TeamsPage implements OnInit {
   private readonly formats = resource({ loader: () => this.showdown.formats() });
   private readonly formatNames = computed(() => new Map((this.formats.hasValue() ? this.formats.value() : []).map((f) => [f.id, f.name])));
 
-  protected readonly gamesByGeneration = computed(() => {
-    const byGen = new Map<number, GameVersion[]>();
-    for (const g of this.games()) byGen.set(g.generation, [...(byGen.get(g.generation) ?? []), g]);
-    return [...byGen].map(([generation, games]) => ({ generation, games }));
-  });
+  protected readonly gameGroups = computed(() => groupGames(this.games()));
 
   protected readonly visible = computed(() =>
     groupTeams(

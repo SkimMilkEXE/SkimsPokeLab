@@ -1,4 +1,5 @@
 import { Team, TeamMode } from './models';
+import type { HackInfo } from './rom-hacks';
 
 // list logic for the My teams screen: modes, game picker options, search, grouping, new and duplicate
 
@@ -22,6 +23,19 @@ export interface GameVersion {
   versionGroup: string;
   generation: number;
   pokedexes: string[];
+  hack?: HackInfo; // set for rom hacks, which are built from a base game
+}
+
+// picker groups: official games by generation, then rom hacks
+export function groupGames(versions: GameVersion[]): { label: string; games: GameVersion[] }[] {
+  const groups = new Map<string, GameVersion[]>();
+  for (const v of versions) {
+    const label = v.hack ? 'ROM hacks' : `Generation ${v.generation}`;
+    groups.set(label, [...(groups.get(label) ?? []), v]);
+  }
+  const hacks = groups.get('ROM hacks');
+  groups.delete('ROM hacks');
+  return [...groups, ...(hacks ? [['ROM hacks', hacks] as const] : [])].map(([label, games]) => ({ label, games }));
 }
 
 // dlc version groups: planned inside their base game, never picked on their own

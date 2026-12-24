@@ -1,6 +1,6 @@
 [package]
 name = "skims-pokelab"
-version = "1.1.1"
+version = "1.2.0"
 description = "Pokémon team planner by SkimMilk.EXE"
 authors = ["Richard Hurley"]
 license = "MIT"

@@ -218,3 +218,18 @@ test('hackPatch keeps real types and numbers and reports bad source values', () 
   assert.deepEqual(moves.moves, { Cut: { type: 'grass', power: 60 } });
   assert.deepEqual(problems, ['pokemon fakemon: unknown', 'move disarming-voice: bad type 50']);
 });
+
+test('hackBosses skips the other version, numbers repeat fights, spots every champion label and skips relative levels', () => {
+  const gym = (value, boss, group = 'gym-leader') => ({ type: 'gym', name: 'Somewhere', value, group, boss });
+  const entries = [
+    gym('1', 'Roxanne'), gym('saph1', 'Archie'), gym('e1', 'Caitlin', 'elite-four'), gym('e2', 'Caitlin', 'elite-four'),
+    gym('ec', 'Gary', 'elite-four'), gym('ch2', 'Alder', 'elite-four'), gym('9', 'Brock Rematch'),
+  ];
+  const team = (level) => ({ pokemon: [{ name: 'onix', level: String(level) }] });
+  const league = { 1: team(12), saph1: team(20), e1: team(50), e2: team(55), ec: team(60), ch2: team(62), 9: team(-2) };
+  const { bosses, unmatched } = hackBosses(entries, league, NAMES, new Map(), ['saph']);
+  assert.deepEqual(bosses.map((b) => `${b.id}:${b.kind}`), [
+    'roxanne:gym', 'caitlin:elite-four', 'caitlin-2:elite-four', 'gary:champion', 'alder:champion',
+  ]);
+  assert.deepEqual(unmatched, ['Brock Rematch (relative levels)']);
+});

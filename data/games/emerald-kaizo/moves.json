@@ -1,0 +1,180 @@
+{
+  "source": "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data",
+  "moves": {
+    "Rock Smash": {
+      "power": 40
+    },
+    "Drill Run": {
+      "power": 80
+    },
+    "Pin Missile": {
+      "power": 15
+    },
+    "Petal Dance": {
+      "power": 95
+    },
+    "Earth Power": {
+      "power": 90
+    },
+    "Egg Bomb": {
+      "type": "grass",
+      "power": 120
+    },
+    "Head Smash": {
+      "power": 150
+    },
+    "Sky Attack": {
+      "power": 120
+    },
+    "Superpower": {
+      "power": 120
+    },
+    "Overheat": {
+      "power": 120
+    },
+    "Dizzy Punch": {
+      "power": 90
+    },
+    "Crabhammer": {
+      "power": 120
+    },
+    "Super Fang": {
+      "type": "dark"
+    },
+    "Aeroblast": {
+      "power": 120
+    },
+    "Octazooka": {
+      "power": 95
+    },
+    "Bone Rush": {
+      "power": 100
+    },
+    "Giga Drain": {
+      "power": 75
+    },
+    "Steel Wing": {
+      "power": 80
+    },
+    "Return": {
+      "power": 103
+    },
+    "Frustration": {
+      "power": 103
+    },
+    "Sacred Fire": {
+      "power": 120
+    },
+    "Extreme Speed": {
+      "power": 100
+    },
+    "Ancient Power": {
+      "power": 80
+    },
+    "Spit Up": {
+      "power": 100
+    },
+    "Heat Wave": {
+      "power": 100
+    },
+    "Draco Meteor": {
+      "power": 120
+    },
+    "Mist Ball": {
+      "power": 90
+    },
+    "Luster Purge": {
+      "power": 90
+    },
+    "Blaze Kick": {
+      "power": 100
+    },
+    "Needle Arm": {
+      "power": 95
+    },
+    "Hyper Voice": {
+      "power": 120
+    },
+    "Poison Fang": {
+      "power": 90
+    },
+    "Crush Claw": {
+      "power": 100
+    },
+    "Air Slash": {
+      "power": 80
+    },
+    "Flash Cannon": {
+      "power": 90
+    },
+    "Shadow Punch": {
+      "power": 70
+    },
+    "Sky Uppercut": {
+      "power": 90
+    },
+    "Poison Tail": {
+      "power": 120
+    },
+    "Bullet Seed": {
+      "power": 25
+    },
+    "Leaf Blade": {
+      "power": 90
+    },
+    "Water Spout": {
+      "power": 150
+    },
+    "Psycho Boost": {
+      "power": 140
+    },
+    "Hidden Power Bug": {
+      "type": "bug",
+      "power": 60
+    },
+    "Hidden Power Electric": {
+      "type": "electric",
+      "power": 60
+    },
+    "Hidden Power Fighting": {
+      "type": "fighting",
+      "power": 60
+    },
+    "Hidden Power Fire": {
+      "type": "fire",
+      "power": 60
+    },
+    "Hidden Power Flying": {
+      "type": "flying",
+      "power": 60
+    },
+    "Hidden Power Ghost": {
+      "type": "ghost",
+      "power": 60
+    },
+    "Hidden Power Grass": {
+      "type": "grass",
+      "power": 60
+    },
+    "Hidden Power Ground": {
+      "type": "ground",
+      "power": 60
+    },
+    "Hidden Power Ice": {
+      "type": "ice",
+      "power": 60
+    },
+    "Hidden Power Psychic": {
+      "type": "psychic",
+      "power": 60
+    },
+    "Hidden Power Rock": {
+      "type": "rock",
+      "power": 60
+    },
+    "Hidden Power Water": {
+      "type": "water",
+      "power": 60
+    }
+  }
+}

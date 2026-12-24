@@ -1,0 +1,1102 @@
+{
+  "game": "rising-ruby",
+  "verified": false,
+  "sources": [
+    "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data"
+  ],
+  "notes": "From the nuzlocke tracker, not yet checked against the hack's own documentation. Bosses are in the tracker's order; a boss with several possible teams has one entry per team. Rivals and villain teams are not included.",
+  "bosses": [
+    {
+      "id": "roxanne",
+      "name": "Roxanne",
+      "kind": "gym",
+      "types": [
+        "rock"
+      ],
+      "aceLevel": 16,
+      "location": "Rustboro Gym",
+      "team": [
+        {
+          "species": "Archen",
+          "level": 14,
+          "moves": [
+            "Rock Tomb",
+            "Wing Attack",
+            "Double Team",
+            "Quick Attack"
+          ],
+          "item": "Sharp Beak",
+          "ability": "Defeatist"
+        },
+        {
+          "species": "Omanyte",
+          "level": 14,
+          "moves": [
+            "Ancient Power",
+            "Bubble Beam",
+            "Icy Wind",
+            "Tickle"
+          ],
+          "item": "Mystic Water",
+          "ability": "Weak Armor"
+        },
+        {
+          "species": "Tyrunt",
+          "level": 14,
+          "moves": [
+            "Rock Tomb",
+            "Dragon Pulse",
+            "Bite",
+            "Stealth Rock"
+          ],
+          "item": "Dragon Fang",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Anorith",
+          "level": 14,
+          "moves": [
+            "Rock Tomb",
+            "Bug Bite",
+            "Aqua Jet",
+            "Sandstorm"
+          ],
+          "item": "Silver Powder",
+          "ability": "Battle Armor"
+        },
+        {
+          "species": "Lileep",
+          "level": 14,
+          "moves": [
+            "Rock Tomb",
+            "Bullet Seed",
+            "Acid",
+            "Sandstorm"
+          ],
+          "item": "Miracle Seed",
+          "ability": "Storm Drain"
+        },
+        {
+          "species": "Nosepass",
+          "level": 16,
+          "moves": [
+            "Rock Tomb",
+            "Magnitude",
+            "Zap Cannon",
+            "Lock-On"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Sand Force"
+        }
+      ]
+    },
+    {
+      "id": "brawly",
+      "name": "Brawly",
+      "kind": "gym",
+      "types": [
+        "fighting"
+      ],
+      "aceLevel": 19,
+      "location": "Dewford Gym",
+      "team": [
+        {
+          "species": "Machop",
+          "level": 17,
+          "moves": [
+            "Bulk Up",
+            "Low Sweep",
+            "Bullet Punch",
+            "Rock Tomb"
+          ],
+          "item": "Berry Juice",
+          "ability": "No Guard"
+        },
+        {
+          "species": "Meditite",
+          "level": 17,
+          "moves": [
+            "Substitute",
+            "Focus Punch",
+            "Psyshock",
+            "Shadow Ball"
+          ],
+          "item": "Black Belt",
+          "ability": "Pure Power"
+        },
+        {
+          "species": "Pancham",
+          "level": 17,
+          "moves": [
+            "Bulk Up",
+            "Power-Up Punch",
+            "Shadow Claw",
+            "Aerial Ace"
+          ],
+          "item": "Muscle Band",
+          "ability": "Iron Fist"
+        },
+        {
+          "species": "Scraggy",
+          "level": 17,
+          "moves": [
+            "Headbutt",
+            "Drain Punch",
+            "Feint Attack",
+            "Fake Out"
+          ],
+          "item": "Assault Vest",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Mienfoo",
+          "level": 17,
+          "moves": [
+            "Calm Mind",
+            "Fake Out",
+            "Aura Sphere",
+            "Hidden Power"
+          ],
+          "item": "Wise Glasses",
+          "ability": "Inner Focus"
+        },
+        {
+          "species": "Hariyama",
+          "level": 19,
+          "moves": [
+            "Bulk Up",
+            "Arm Thrust",
+            "Bullet Punch",
+            "Smack Down"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Sheer Force"
+        }
+      ]
+    },
+    {
+      "id": "wattson",
+      "name": "Wattson",
+      "kind": "gym",
+      "types": [
+        "electric"
+      ],
+      "aceLevel": 28,
+      "location": "Mauville Gym",
+      "team": [
+        {
+          "species": "Electrode",
+          "level": 26,
+          "moves": [
+            "Volt Switch",
+            "Electro Ball",
+            "Thunder Wave",
+            "Light Screen"
+          ],
+          "item": "Magnet",
+          "ability": "Aftermath"
+        },
+        {
+          "species": "Magneton",
+          "level": 26,
+          "moves": [
+            "Volt Switch",
+            "Mirror Shot",
+            "Electric Terrain",
+            "Supersonic"
+          ],
+          "item": "Air Balloon",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Flaaffy",
+          "level": 26,
+          "moves": [
+            "Volt Switch",
+            "Thunder Wave",
+            "Fire Punch",
+            "Electric Terrain"
+          ],
+          "item": "Leftovers",
+          "ability": "Static"
+        },
+        {
+          "species": "Rotom",
+          "level": 26,
+          "moves": [
+            "Volt Switch",
+            "Ominous Wind",
+            "Thunder Wave",
+            "Confuse Ray"
+          ],
+          "item": "Spell Tag",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Luxio",
+          "level": 26,
+          "moves": [
+            "Volt Switch",
+            "Night Slash",
+            "Ice Fang",
+            "Baby-Doll Eyes"
+          ],
+          "item": "Muscle Band",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Manectric",
+          "level": 28,
+          "moves": [
+            "Volt Switch",
+            "Flame Burst",
+            "Snarl",
+            "Electric Terrain"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Static"
+        }
+      ]
+    },
+    {
+      "id": "flannery",
+      "name": "Flannery",
+      "kind": "gym",
+      "types": [
+        "fire"
+      ],
+      "aceLevel": 38,
+      "location": "Lavaridge Gym",
+      "team": [
+        {
+          "species": "Ninetales",
+          "level": 36,
+          "moves": [
+            "Overheat",
+            "Solar Beam",
+            "Extrasensory",
+            "Hypnosis"
+          ],
+          "item": "Heat Rock",
+          "ability": "Drought"
+        },
+        {
+          "species": "Houndoom",
+          "level": 36,
+          "moves": [
+            "Overheat",
+            "Dark Pulse",
+            "Sludge Bomb",
+            "Solar Beam"
+          ],
+          "item": "White Herb",
+          "ability": "Flash Fire"
+        },
+        {
+          "species": "Delphox",
+          "level": 36,
+          "moves": [
+            "Overheat",
+            "Psyshock",
+            "Shadow Ball",
+            "Dazzling Gleam"
+          ],
+          "item": "White Herb",
+          "ability": "Blaze"
+        },
+        {
+          "species": "Magcargo",
+          "level": 36,
+          "moves": [
+            "Overheat",
+            "Earth Power",
+            "Rock Slide",
+            "Sunny Day"
+          ],
+          "item": "White Herb",
+          "ability": "Flame Body"
+        },
+        {
+          "species": "Camerupt",
+          "level": 36,
+          "moves": [
+            "Overheat",
+            "Earth Power",
+            "Flash Cannon",
+            "Rock Slide"
+          ],
+          "item": "White Herb",
+          "ability": "Solid Rock"
+        },
+        {
+          "species": "Torkoal",
+          "level": 38,
+          "moves": [
+            "Overheat",
+            "Earthquake",
+            "Rock Slide",
+            "Shell Smash"
+          ],
+          "item": "White Herb",
+          "ability": "White Smoke"
+        }
+      ]
+    },
+    {
+      "id": "norman",
+      "name": "Norman",
+      "kind": "gym",
+      "types": [
+        "normal"
+      ],
+      "aceLevel": 42,
+      "location": "Petalburg Gym",
+      "team": [
+        {
+          "species": "Ambipom",
+          "level": 40,
+          "moves": [
+            "Fake Out",
+            "Double Hit",
+            "Acrobatics",
+            "Knock Off"
+          ],
+          "item": "Normal Gem",
+          "ability": "Technician"
+        },
+        {
+          "species": "Exploud",
+          "level": 40,
+          "moves": [
+            "Boomburst",
+            "Flamethrower",
+            "Ice Beam",
+            "Thunderbolt"
+          ],
+          "item": "Wise Glasses",
+          "ability": "Scrappy"
+        },
+        {
+          "species": "Staraptor",
+          "level": 40,
+          "moves": [
+            "Retaliate",
+            "Close Combat",
+            "U-turn",
+            "Sky Attack"
+          ],
+          "item": "Power Herb",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Sawsbuck",
+          "level": 40,
+          "moves": [
+            "Retaliate",
+            "Horn Leech",
+            "Jump Kick",
+            "Megahorn"
+          ],
+          "item": "Assault Vest",
+          "ability": "Sap Sipper"
+        },
+        {
+          "species": "Bouffalant",
+          "level": 40,
+          "moves": [
+            "Head Charge",
+            "Zen Headbutt",
+            "Megahorn",
+            "Revenge"
+          ],
+          "item": "Silk Scarf",
+          "ability": "Sap Sipper"
+        },
+        {
+          "species": "Slaking",
+          "level": 42,
+          "moves": [
+            "Retaliate",
+            "Rock Slide",
+            "Play Rough",
+            "Slack Off"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Truant"
+        }
+      ]
+    },
+    {
+      "id": "winona",
+      "name": "Winona",
+      "kind": "gym",
+      "types": [
+        "flying"
+      ],
+      "aceLevel": 50,
+      "location": "Fortree Gym",
+      "team": [
+        {
+          "species": "Skarmory",
+          "level": 48,
+          "moves": [
+            "Iron Head",
+            "Brave Bird",
+            "Stealth Rock",
+            "Roost"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Honchkrow",
+          "level": 48,
+          "moves": [
+            "Night Slash",
+            "Brave Bird",
+            "Steel Wing",
+            "Thunder Wave"
+          ],
+          "item": "Scope Lens",
+          "ability": "Super Luck"
+        },
+        {
+          "species": "Sigilyph",
+          "level": 48,
+          "moves": [
+            "Psychic",
+            "Hurricane",
+            "Dazzling Gleam",
+            "Ice Beam"
+          ],
+          "item": "Life Orb",
+          "ability": "Magic Guard"
+        },
+        {
+          "species": "Gyarados",
+          "level": 48,
+          "moves": [
+            "Dragon Dance",
+            "Waterfall",
+            "Bounce",
+            "Earthquake"
+          ],
+          "item": "Wacan Berry",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Talonflame",
+          "level": 48,
+          "moves": [
+            "Brave Bird",
+            "Flare Blitz",
+            "Will-O-Wisp",
+            "Roost"
+          ],
+          "item": "Sharp Beak",
+          "ability": "Gale Wings"
+        },
+        {
+          "species": "Altaria",
+          "level": 50,
+          "moves": [
+            "Dragon Dance",
+            "Body Slam",
+            "Earthquake",
+            "Roost"
+          ],
+          "item": "Altarianite",
+          "ability": "Natural Cure"
+        }
+      ]
+    },
+    {
+      "id": "tate-liza",
+      "name": "Tate & Liza",
+      "kind": "gym",
+      "types": [
+        "psychic"
+      ],
+      "aceLevel": 62,
+      "location": "Mossdeep Gym",
+      "team": [
+        {
+          "species": "Solrock",
+          "level": 60,
+          "moves": [
+            "Light Screen",
+            "Protect",
+            "Stone Edge",
+            "Flare Blitz"
+          ],
+          "item": "Focus Sash",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Lunatone",
+          "level": 60,
+          "moves": [
+            "Reflect",
+            "Protect",
+            "Psychic",
+            "Moonblast"
+          ],
+          "item": "Focus Sash",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Bronzong",
+          "level": 60,
+          "moves": [
+            "Reflect",
+            "Hypnosis",
+            "Gyro Ball",
+            "Earthquake"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Slowking",
+          "level": 60,
+          "moves": [
+            "Scald",
+            "Focus Blast",
+            "Psychic",
+            "Fire Blast"
+          ],
+          "item": "Assault Vest",
+          "ability": "Own Tempo"
+        },
+        {
+          "species": "Gallade",
+          "level": 62,
+          "moves": [
+            "Close Combat",
+            "Zen Headbutt",
+            "Knock Off",
+            "Leaf Blade"
+          ],
+          "item": "Life Orb",
+          "ability": "Justified"
+        },
+        {
+          "species": "Gardevoir",
+          "level": 62,
+          "moves": [
+            "Hyper Voice",
+            "Psychic",
+            "Thunderbolt",
+            "Protect"
+          ],
+          "item": "Gardevoirite",
+          "ability": "Trace"
+        }
+      ]
+    },
+    {
+      "id": "wallace",
+      "name": "Wallace",
+      "kind": "gym",
+      "types": [
+        "water"
+      ],
+      "aceLevel": 67,
+      "location": "Sootopolis Gym",
+      "team": [
+        {
+          "species": "Politoed",
+          "level": 65,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Focus Blast",
+            "Hypnosis"
+          ],
+          "item": "Damp Rock",
+          "ability": "Drizzle"
+        },
+        {
+          "species": "Ludicolo",
+          "level": 65,
+          "moves": [
+            "Hydro Pump",
+            "Giga Drain",
+            "Ice Beam",
+            "Rain Dance"
+          ],
+          "item": "Life Orb",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Kingdra",
+          "level": 65,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Dragon Pulse",
+            "Rain Dance"
+          ],
+          "item": "Mystic Water",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Starmie",
+          "level": 65,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Thunder",
+            "Psychic"
+          ],
+          "item": "Expert Belt",
+          "ability": "Analytic"
+        },
+        {
+          "species": "Milotic",
+          "level": 67,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Recover",
+            "Protect"
+          ],
+          "item": "Leftovers",
+          "ability": "Cute Charm"
+        },
+        {
+          "species": "Swampert",
+          "level": 67,
+          "moves": [
+            "Waterfall",
+            "Ice Punch",
+            "Earthquake",
+            "Stone Edge"
+          ],
+          "item": "Swampertite",
+          "ability": "Torrent"
+        }
+      ]
+    },
+    {
+      "id": "sidney",
+      "name": "Sidney",
+      "kind": "elite-four",
+      "types": [
+        "dark"
+      ],
+      "aceLevel": 72,
+      "location": "Pokémon League",
+      "team": [
+        {
+          "species": "Weavile",
+          "level": 70,
+          "moves": [
+            "Icicle Crash",
+            "Knock Off",
+            "Low Kick",
+            "Poison Jab"
+          ],
+          "item": "Life Orb",
+          "ability": "Pressure"
+        },
+        {
+          "species": "Scrafty",
+          "level": 70,
+          "moves": [
+            "High Jump Kick",
+            "Knock Off",
+            "Iron Head",
+            "Head Smash"
+          ],
+          "item": "Leftovers",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Bisharp",
+          "level": 70,
+          "moves": [
+            "Sucker Punch",
+            "Iron Head",
+            "Stone Edge",
+            "Thunder Wave"
+          ],
+          "item": "Focus Sash",
+          "ability": "Defiant"
+        },
+        {
+          "species": "Tyranitar",
+          "level": 70,
+          "moves": [
+            "Stone Edge",
+            "Crunch",
+            "Ice Punch",
+            "Superpower"
+          ],
+          "item": "Assault Vest",
+          "ability": "Sand Stream"
+        },
+        {
+          "species": "Greninja",
+          "level": 70,
+          "moves": [
+            "Dark Pulse",
+            "Hydro Pump",
+            "Ice Beam",
+            "Gunk Shot"
+          ],
+          "item": "Expert Belt",
+          "ability": "Protean"
+        },
+        {
+          "species": "Absol",
+          "level": 72,
+          "moves": [
+            "Sucker Punch",
+            "Play Rough",
+            "Fire Blast",
+            "Iron Tail"
+          ],
+          "item": "Absolite",
+          "ability": "Super Luck"
+        }
+      ]
+    },
+    {
+      "id": "phoebe",
+      "name": "Phoebe",
+      "kind": "elite-four",
+      "types": [
+        "ghost"
+      ],
+      "aceLevel": 73,
+      "location": "Pokémon League",
+      "team": [
+        {
+          "species": "Mismagius",
+          "level": 71,
+          "moves": [
+            "Shadow Ball",
+            "Moonblast",
+            "Thunderbolt",
+            "Thunder Wave"
+          ],
+          "item": "Wise Glasses",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Gengar",
+          "level": 71,
+          "moves": [
+            "Shadow Ball",
+            "Sludge Wave",
+            "Focus Blast",
+            "Hypnosis"
+          ],
+          "item": "Expert Belt",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Gourgeist-Large",
+          "level": 71,
+          "moves": [
+            "Petal Blizzard",
+            "Phantom Force",
+            "Rock Slide",
+            "Fire Blast"
+          ],
+          "item": "Assault Vest",
+          "ability": "Insomnia"
+        },
+        {
+          "species": "Chandelure",
+          "level": 71,
+          "moves": [
+            "Fire Blast",
+            "Shadow Ball",
+            "Energy Ball",
+            "Trick"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Flame Body"
+        },
+        {
+          "species": "Dusknoir",
+          "level": 71,
+          "moves": [
+            "Phantom Force",
+            "Earthquake",
+            "Rock Slide",
+            "Ice Punch"
+          ],
+          "item": "Life Orb",
+          "ability": "Pressure"
+        },
+        {
+          "species": "Sableye",
+          "level": 73,
+          "moves": [
+            "Knock Off",
+            "Recover",
+            "Will-O-Wisp",
+            "Metal Burst"
+          ],
+          "item": "Sablenite",
+          "ability": "Prankster"
+        }
+      ]
+    },
+    {
+      "id": "glacia",
+      "name": "Glacia",
+      "kind": "elite-four",
+      "types": [
+        "ice"
+      ],
+      "aceLevel": 74,
+      "location": "Pokémon League",
+      "team": [
+        {
+          "species": "Aurorus",
+          "level": 72,
+          "moves": [
+            "Blizzard",
+            "Earth Power",
+            "Freeze-Dry",
+            "Thunderbolt"
+          ],
+          "item": "Icy Rock",
+          "ability": "Snow Warning"
+        },
+        {
+          "species": "Froslass",
+          "level": 72,
+          "moves": [
+            "Shadow Ball",
+            "Thunderbolt",
+            "Blizzard",
+            "Destiny Bond"
+          ],
+          "item": "Life Orb",
+          "ability": "Snow Cloak"
+        },
+        {
+          "species": "Jynx",
+          "level": 72,
+          "moves": [
+            "Lovely Kiss",
+            "Blizzard",
+            "Psychic",
+            "Focus Blast"
+          ],
+          "item": "Focus Sash",
+          "ability": "Dry Skin"
+        },
+        {
+          "species": "Mamoswine",
+          "level": 72,
+          "moves": [
+            "Icicle Crash",
+            "Earthquake",
+            "Stone Edge",
+            "Superpower"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Thick Fat"
+        },
+        {
+          "species": "Walrein",
+          "level": 72,
+          "moves": [
+            "Surf",
+            "Blizzard",
+            "Hail",
+            "Protect"
+          ],
+          "item": "Leftovers",
+          "ability": "Ice Body"
+        },
+        {
+          "species": "Glalie",
+          "level": 74,
+          "moves": [
+            "Double-Edge",
+            "Freeze-Dry",
+            "Earthquake",
+            "Ice Shard"
+          ],
+          "item": "Glalitite",
+          "ability": "Moody"
+        }
+      ]
+    },
+    {
+      "id": "drake",
+      "name": "Drake",
+      "kind": "elite-four",
+      "types": [
+        "dragon"
+      ],
+      "aceLevel": 75,
+      "location": "Pokémon League",
+      "team": [
+        {
+          "species": "Hydreigon",
+          "level": 73,
+          "moves": [
+            "Draco Meteor",
+            "Dark Pulse",
+            "Flash Cannon",
+            "Focus Blast"
+          ],
+          "item": "Life Orb",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Flygon",
+          "level": 73,
+          "moves": [
+            "Outrage",
+            "Earthquake",
+            "U-turn",
+            "Iron Tail"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Haxorus",
+          "level": 73,
+          "moves": [
+            "Dragon Dance",
+            "Outrage",
+            "Earthquake",
+            "Poison Jab"
+          ],
+          "item": "Roseli Berry",
+          "ability": "Mold Breaker"
+        },
+        {
+          "species": "Kingdra",
+          "level": 73,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Draco Meteor",
+            "Flash Cannon"
+          ],
+          "item": "Scope Lens",
+          "ability": "Sniper"
+        },
+        {
+          "species": "Dragalge",
+          "level": 73,
+          "moves": [
+            "Sludge Wave",
+            "Draco Meteor",
+            "Focus Blast",
+            "Thunder"
+          ],
+          "item": "Choice Specs",
+          "ability": "Adaptability"
+        },
+        {
+          "species": "Salamence",
+          "level": 75,
+          "moves": [
+            "Dragon Rush",
+            "Body Slam",
+            "Fire Blast",
+            "Earthquake"
+          ],
+          "item": "Salamencite",
+          "ability": "Intimidate"
+        }
+      ]
+    },
+    {
+      "id": "steven",
+      "name": "Steven",
+      "kind": "champion",
+      "types": [
+        "steel"
+      ],
+      "aceLevel": 79,
+      "location": "Pokémon Champion",
+      "team": [
+        {
+          "species": "Skarmory",
+          "level": 77,
+          "moves": [
+            "Sandstorm",
+            "Stealth Rock",
+            "Roost",
+            "Brave Bird"
+          ],
+          "item": "Smooth Rock",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Aggron",
+          "level": 77,
+          "moves": [
+            "Head Smash",
+            "Heavy Slam",
+            "Earthquake",
+            "Thunder Wave"
+          ],
+          "item": "Focus Sash",
+          "ability": "Rock Head"
+        },
+        {
+          "species": "Claydol",
+          "level": 77,
+          "moves": [
+            "Reflect",
+            "Light Screen",
+            "Earthquake",
+            "Psychic"
+          ],
+          "item": "Light Clay",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Aerodactyl",
+          "level": 77,
+          "moves": [
+            "Stone Edge",
+            "Earthquake",
+            "Aqua Tail",
+            "Brave Bird"
+          ],
+          "item": "Life Orb",
+          "ability": "Rock Head"
+        },
+        {
+          "species": "Diancie",
+          "level": 77,
+          "moves": [
+            "Diamond Storm",
+            "Moonblast",
+            "Earth Power",
+            "Reflect"
+          ],
+          "item": "Assault Vest",
+          "ability": "Clear Body"
+        },
+        {
+          "species": "Metagross",
+          "level": 79,
+          "moves": [
+            "Meteor Mash",
+            "Earthquake",
+            "Zen Headbutt",
+            "Hammer Arm"
+          ],
+          "item": "Metagrossite",
+          "ability": "Clear Body"
+        }
+      ]
+    }
+  ]
+}

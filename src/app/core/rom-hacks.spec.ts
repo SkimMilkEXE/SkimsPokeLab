@@ -14,11 +14,81 @@ import rpManifest from '../../../data/games/renegade-platinum/manifest.json';
 import rpSpecies from '../../../data/games/renegade-platinum/species.json';
 import rpMoves from '../../../data/games/renegade-platinum/moves.json';
 import rpEncounters from '../../../data/games/renegade-platinum/encounters.json';
+import runAndBunManifest from '../../../data/games/run-and-bun/manifest.json';
+import runAndBunSpecies from '../../../data/games/run-and-bun/species.json';
+import runAndBunMoves from '../../../data/games/run-and-bun/moves.json';
+import runAndBunEncounters from '../../../data/games/run-and-bun/encounters.json';
+import emeraldKaizoManifest from '../../../data/games/emerald-kaizo/manifest.json';
+import emeraldKaizoSpecies from '../../../data/games/emerald-kaizo/species.json';
+import emeraldKaizoMoves from '../../../data/games/emerald-kaizo/moves.json';
+import emeraldKaizoEncounters from '../../../data/games/emerald-kaizo/encounters.json';
+import inclementEmeraldManifest from '../../../data/games/inclement-emerald/manifest.json';
+import inclementEmeraldSpecies from '../../../data/games/inclement-emerald/species.json';
+import inclementEmeraldMoves from '../../../data/games/inclement-emerald/moves.json';
+import inclementEmeraldEncounters from '../../../data/games/inclement-emerald/encounters.json';
+import risingRubyManifest from '../../../data/games/rising-ruby/manifest.json';
+import risingRubySpecies from '../../../data/games/rising-ruby/species.json';
+import risingRubyMoves from '../../../data/games/rising-ruby/moves.json';
+import risingRubyEncounters from '../../../data/games/rising-ruby/encounters.json';
+import sinkingSapphireManifest from '../../../data/games/sinking-sapphire/manifest.json';
+import sinkingSapphireSpecies from '../../../data/games/sinking-sapphire/species.json';
+import sinkingSapphireMoves from '../../../data/games/sinking-sapphire/moves.json';
+import sinkingSapphireEncounters from '../../../data/games/sinking-sapphire/encounters.json';
+import blazeBlackManifest from '../../../data/games/blaze-black/manifest.json';
+import blazeBlackSpecies from '../../../data/games/blaze-black/species.json';
+import blazeBlackMoves from '../../../data/games/blaze-black/moves.json';
+import blazeBlackEncounters from '../../../data/games/blaze-black/encounters.json';
+import voltWhiteManifest from '../../../data/games/volt-white/manifest.json';
+import voltWhiteSpecies from '../../../data/games/volt-white/species.json';
+import voltWhiteMoves from '../../../data/games/volt-white/moves.json';
+import voltWhiteEncounters from '../../../data/games/volt-white/encounters.json';
+import stormSilverManifest from '../../../data/games/storm-silver/manifest.json';
+import stormSilverSpecies from '../../../data/games/storm-silver/species.json';
+import stormSilverMoves from '../../../data/games/storm-silver/moves.json';
+import stormSilverEncounters from '../../../data/games/storm-silver/encounters.json';
+import sacredGoldManifest from '../../../data/games/sacred-gold/manifest.json';
+import sacredGoldSpecies from '../../../data/games/sacred-gold/species.json';
+import sacredGoldMoves from '../../../data/games/sacred-gold/moves.json';
+import sacredGoldEncounters from '../../../data/games/sacred-gold/encounters.json';
+import radicalRedManifest from '../../../data/games/radical-red/manifest.json';
+import radicalRedSpecies from '../../../data/games/radical-red/species.json';
+import radicalRedMoves from '../../../data/games/radical-red/moves.json';
+import radicalRedEncounters from '../../../data/games/radical-red/encounters.json';
 
 // shortcut: each hack folder's files are imported by hand; switch to a glob if more hacks are added
 const HACK_FILES: Record<string, { manifest: unknown; species?: SpeciesOverrides; moves?: MoveOverrides; encounters?: EncounterOverrides }> = {
   'renegade-platinum': {
     manifest: rpManifest, species: rpSpecies as SpeciesOverrides, moves: rpMoves as MoveOverrides, encounters: rpEncounters,
+  },
+  'run-and-bun': {
+    manifest: runAndBunManifest, species: runAndBunSpecies as SpeciesOverrides, moves: runAndBunMoves as MoveOverrides, encounters: runAndBunEncounters,
+  },
+  'emerald-kaizo': {
+    manifest: emeraldKaizoManifest, species: emeraldKaizoSpecies as SpeciesOverrides, moves: emeraldKaizoMoves as MoveOverrides, encounters: emeraldKaizoEncounters,
+  },
+  'inclement-emerald': {
+    manifest: inclementEmeraldManifest, species: inclementEmeraldSpecies as SpeciesOverrides, moves: inclementEmeraldMoves as MoveOverrides, encounters: inclementEmeraldEncounters,
+  },
+  'rising-ruby': {
+    manifest: risingRubyManifest, species: risingRubySpecies as SpeciesOverrides, moves: risingRubyMoves as MoveOverrides, encounters: risingRubyEncounters,
+  },
+  'sinking-sapphire': {
+    manifest: sinkingSapphireManifest, species: sinkingSapphireSpecies as SpeciesOverrides, moves: sinkingSapphireMoves as MoveOverrides, encounters: sinkingSapphireEncounters,
+  },
+  'blaze-black': {
+    manifest: blazeBlackManifest, species: blazeBlackSpecies as SpeciesOverrides, moves: blazeBlackMoves as MoveOverrides, encounters: blazeBlackEncounters,
+  },
+  'volt-white': {
+    manifest: voltWhiteManifest, species: voltWhiteSpecies as SpeciesOverrides, moves: voltWhiteMoves as MoveOverrides, encounters: voltWhiteEncounters,
+  },
+  'storm-silver': {
+    manifest: stormSilverManifest, species: stormSilverSpecies as SpeciesOverrides, moves: stormSilverMoves as MoveOverrides, encounters: stormSilverEncounters,
+  },
+  'sacred-gold': {
+    manifest: sacredGoldManifest, species: sacredGoldSpecies as SpeciesOverrides, moves: sacredGoldMoves as MoveOverrides, encounters: sacredGoldEncounters,
+  },
+  'radical-red': {
+    manifest: radicalRedManifest, species: radicalRedSpecies as SpeciesOverrides, moves: radicalRedMoves as MoveOverrides, encounters: radicalRedEncounters,
   },
 };
 

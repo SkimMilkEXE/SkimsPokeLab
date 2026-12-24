@@ -4,7 +4,7 @@
   "sources": [
     "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data"
   ],
-  "notes": "From the nuzlocke tracker, not yet checked against the hack's own documentation. Elite Four and Champion have one entry per team the tracker lists (A to D). Rivals and villain teams are not included.",
+  "notes": "From the nuzlocke tracker, not yet checked against the hack's own documentation. Bosses are in the tracker's order; a boss with several possible teams has one entry per team. Rivals and villain teams are not included.",
   "bosses": [
     {
       "id": "roark",

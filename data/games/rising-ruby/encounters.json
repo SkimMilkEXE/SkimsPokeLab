@@ -1,0 +1,7006 @@
+{
+  "source": "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data",
+  "replaceAll": true,
+  "areas": {
+    "Starter": [
+      {
+        "species": "Torchic",
+        "method": "gift",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Treecko",
+        "method": "gift",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mudkip",
+        "method": "gift",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 101": [
+      {
+        "species": "Pidgey",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Rattata",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sentret",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Hoothoot",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Poochyena",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zigzagoon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Starly",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bidoof",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bunnelby",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Fletchling",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Linoone",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Chikorita",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Fennekin",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 102": [
+      {
+        "species": "Caterpie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Weedle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bellsprout",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wurmple",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lotad",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seedot",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ralts",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Surskit",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tympole",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gothita",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Solosis",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Weepinbell",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Charmander",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Chespin",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Masquerain",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corphish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Crawdaunt",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 103": [
+      {
+        "species": "Spearow",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Nidoran-F",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Nidoran-M",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mankey",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shellos",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Riolu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Patrat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lillipup",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Purrloin",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pidove",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zorua",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zoroark",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Squirtle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Piplup",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Buizel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Floatzel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Poliwag",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Poliwhirl",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Petalburg City": [
+      {
+        "species": "Marill",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Azumarill",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Goldeen",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seaking",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 104": [
+      {
+        "species": "Ledyba",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Togepi",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Hoppip",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Snubbull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kricketot",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Budew",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Burmy",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Combee",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Buneary",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Scatterbug",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Flabébé",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Vespiquen",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Turtwig",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Froakie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Basculin",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Psyduck",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Slowpoke",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Exeggcute",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wingull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Taillow",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Azurill",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sewaddle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Venipede",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Scraggy",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Spritzee",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swirlix",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Exeggutor",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Totodile",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Oshawott",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Luvdisc",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Petalburg Woods": [
+      {
+        "species": "Venonat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pichu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shroomish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Slakoth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pansage",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pansear",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Panpour",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cottonee",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Petilil",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Phantump",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pumpkaboo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Breloom",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bulbasaur",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Snivy",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Rustboro City": [
+      {
+        "species": "Omanyte",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kabuto",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Aerodactyl",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Makuhita",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lileep",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Anorith",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cranidos",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shieldon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tirtouga",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Archen",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tyrunt",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Amaura",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 105": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wingull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Frillish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Krabby",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Staryu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kingler",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Starmie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 116": [
+      {
+        "species": "Growlithe",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Doduo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Natu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mareep",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Houndour",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Phanpy",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Skitty",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shinx",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Litleo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pancham",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Furfrou",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Delcatty",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Eevee",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Rusturf Tunnel": [
+      {
+        "species": "Paras",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Machop",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gastly",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Spinarak",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Teddiursa",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Nincada",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Whismur",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Drilbur",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Timburr",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Joltik",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Geodude",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dwebble",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cyndaquil",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Chimchar",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Dewford Town": [
+      {
+        "species": "Wingull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Frillish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shellder",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Clamperl",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cloyster",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Huntail",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 106": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wingull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Frillish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Krabby",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Staryu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kingler",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Starmie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Granite Cave": [
+      {
+        "species": "Kadabra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Graveler",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Marowak",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kangaskhan",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Steelix",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Hariyama",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sableye",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mawile",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lairon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Boldore",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Nosepass",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Probopass",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zubat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Onix",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cubone",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Rhyhorn",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Makuhita",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Aron",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Roggenrola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Axew",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Abra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Geodude",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Woobat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tepig",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 107": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wingull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Frillish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Clauncher",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Skrelp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Clawitzer",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragalge",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seadra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Starmie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lanturn",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Huntail",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gorebyss",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Relicanth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jellicent",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Slateport City": [
+      {
+        "species": "Phione",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wailmer",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Horsea",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dratini",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seadra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragonair",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bagon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Beldum",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ferroseed",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Druddigon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Deino",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Carbink",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Clefable",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cleffa",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Golbat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 110": [
+      {
+        "species": "Oddish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magnemite",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Voltorb",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wooper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Electrike",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gulpin",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Drifloon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Trubbish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Minccino",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Skiddo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cinccino",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Plusle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Minun",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Quagsire",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Remoraid",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Qwilfish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Octillery",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "New Mauville": [
+      {
+        "species": "Pikachu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magneton",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Muk",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Electrode",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Weezing",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Electabuzz",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Porygon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Rotom",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Garbodor",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Klang",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Eelektrik",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Klink",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tynamo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 117": [
+      {
+        "species": "Farfetch’d",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Smeargle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Volbeat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Illumise",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Roselia",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cherubi",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bonsly",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mime Jr.",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Chansey",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ducklett",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Deerling",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sawsbuck",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Happiny",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swanna",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Poliwag",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Poliwhirl",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Verdanturf Town": [
+      {
+        "species": "Pikachu-Libre",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pikachu-Belle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pikachu-PhD",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pikachu-Rock-Star",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pikachu-Pop-Star",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 111": [
+      {
+        "species": "Geodude",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Binacle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Basculin",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magikarp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Barboach",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gyarados",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Whiscash",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sandslash",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Trapinch",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cacnea",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Baltoy",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gible",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Hippopotas",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sandile",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Darumaka",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Maractus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sigilyph",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Helioptile",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Vibrava",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sandshrew",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 112": [
+      {
+        "species": "Ekans",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Vulpix",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pinsir",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Heracross",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Elekid",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magby",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Throh",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sawk",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mienfoo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pawniard",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ninetales",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tyrogue",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Meowth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ponyta",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Scyther",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tauros",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Girafarig",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Stantler",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Miltank",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Blitzle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Heatmor",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Durant",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Scizor",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Fiery Path": [
+      {
+        "species": "Diglett",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Grimer",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Koffing",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dunsparce",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Slugma",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Numel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Torkoal",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shuppet",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Duskull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Litwick",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magcargo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 113": [
+      {
+        "species": "Sandshrew",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Skarmory",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Spinda",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bronzor",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Munchlax",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Golett",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bouffalant",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Espurr",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Honedge",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Klefki",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Snorlax",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Fallarbor Town": [
+      {
+        "species": "Pikachu-Libre",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pikachu-Belle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pikachu-PhD",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pikachu-Rock-Star",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pikachu-Pop-Star",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 114": [
+      {
+        "species": "Drowzee",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lickitung",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Misdreavus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swablu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zangoose",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seviper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Skorupi",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Vanillite",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Karrablast",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shelmet",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Graveler",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Boldore",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lickilicky",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Hoppip",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Skiploom",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Qwilfish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Meteor Falls": [
+      {
+        "species": "Clefairy",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Golbat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pupitar",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lunatone",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Solrock",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shelgon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Metang",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ferrothorn",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Druddigon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zweilous",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Carbink",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Clefable",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dratini",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragonair",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Salamence",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bagon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Crobat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Larvitar",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 115": [
+      {
+        "species": "Jigglypuff",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ditto",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tangela",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sunkern",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Yanma",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swellow",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Munna",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Audino",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Floette",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Hawlucha",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Yanmega",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Igglybuff",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magikarp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gyarados",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Jagged Pass": [
+      {
+        "species": "Primeape",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Aipom",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Murkrow",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pineco",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gligar",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Meditite",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Spoink",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Glameow",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Stunky",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Croagunk",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Grumpig",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mankey",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Lavaridge Town": [
+      {
+        "species": "Togepi",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wynaut",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kecleon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 118": [
+      {
+        "species": "Golduck",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Slowbro",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Linoone",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Manectric",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Luxio",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pachirisu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Chatot",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Emolga",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Inkay",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dedenne",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Malamar",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Slowking",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Marshtomp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wingull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Carvanha",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Feebas",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sharpedo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Southern Island": [
+      {
+        "species": "Latias",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Latios",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 119": [
+      {
+        "species": "Arbok",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gloom",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Weepinbell",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Quagsire",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tropius",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Drapion",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Carnivine",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Foongus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Amoonguss",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sliggoo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Grovyle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Goomy",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Stunfisk",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Feebas",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Milotic",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Weather Institute": [
+      {
+        "species": "Castform",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 120": [
+      {
+        "species": "Altaria",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Absol",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Drifblim",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Purugly",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Skuntank",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Scrafty",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mienshao",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bisharp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Rufflet",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Vullaby",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Combusken",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Buizel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Floatzel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Barboach",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Whiscash",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Braviary",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mandibuzz",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pawniard",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Scorched Slab": [
+      {
+        "species": "Golbat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Rhydon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Steelix",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lairon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swoobat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Excadrill",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gurdurr",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Fraxure",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Volcarona",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Noivern",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Buizel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Floatzel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Barboach",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Whiscash",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zubat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Onix",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Rhyhorn",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Aron",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Woobat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Drilbur",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Timburr",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Axew",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Larvesta",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Noibat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Poliwag",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Poliwhirl",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 121": [
+      {
+        "species": "Meowth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ponyta",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Doduo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Drowzee",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Flaaffy",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mightyena",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shuppet",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Herdier",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Blitzle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Diggersby",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Persian",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Rapidash",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dodrio",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Hypno",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Banette",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zebstrika",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Stoutland",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 122": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Frillish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jellicent",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Finneon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lumineon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Mt. Pyre": [
+      {
+        "species": "Zubat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gastly",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ralts",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shuppet",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Duskull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gothita",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Solosis",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Yamask",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Elgyem",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Litwick",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Golbat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Haunter",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kirlia",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Banette",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dusclops",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gothorita",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Duosion",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cofagrigus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Beheeyem",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lampent",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Spearow",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Vulpix",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Growlithe",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Hoothoot",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Natu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Murkrow",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Misdreavus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Meditite",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bronzor",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Chingling",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mismagius",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Fearow",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Noctowl",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Xatu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Medicham",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Chimecho",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bronzong",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ninetales",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 123": [
+      {
+        "species": "Parasect",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Venomoth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dugtrio",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Primeape",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Machoke",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Forretress",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Granbull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kecleon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Liepard",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pangoro",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Machop",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Marill",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Azumarill",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corphish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Crawdaunt",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Safari Zone": [
+      {
+        "species": "Butterfree",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Beedrill",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ledian",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ariados",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kricketune",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wormadam",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Beautifly",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dustox",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mothim",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swadloon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Whirlipede",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Vivillon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Leavanny",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Masquerain",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Qwilfish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pidgeotto",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Noctowl",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Staravia",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tranquill",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Fletchinder",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Raticate",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Furret",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Vigoroth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bibarel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Watchog",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pidgeot",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swanna",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Finneon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lumineon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Nidorina",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Nidorino",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swalot",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Toxicroak",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Palpitoad",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magmar",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Houndoom",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Camerupt",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Darmanitan",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pyroar",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seismitoad",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Houndour",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gastrodon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Barboach",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Whiscash",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sudowoodo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lombre",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Nuzleaf",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Breloom",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gogoat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mr. Mime",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wobbuffet",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Grumpig",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Meowstic",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Doublade",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shiftry",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wynaut",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Quagsire",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Goldeen",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seaking",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Lilycove City": [
+      {
+        "species": "Shuckle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Crustle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Barbaracle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Staryu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Clamperl",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Starmie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gorebyss",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Team Magma Hideout": [
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Electrode",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Staryu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magikarp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wailmer",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 124": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mantyke",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mantine",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Chinchou",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Relicanth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seadra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Starmie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lanturn",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Huntail",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gorebyss",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jellicent",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragalge",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Mossdeep City": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Carvanha",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sharpedo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 125": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dewgong",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lapras",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shellder",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cloyster",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Shoal Cave": [
+      {
+        "species": "Sneasel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swinub",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Delibird",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Smoochum",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Snorunt",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Spheal",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Snover",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Vanillite",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cubchoo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bergmite",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Weavile",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dewgong",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shellder",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cloyster",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jynx",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Piloswine",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Glalie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sealeo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Abomasnow",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Vanillish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Beartic",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Avalugg",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Graveler",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Boldore",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Froslass",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cryogonal",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 127": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Skrelp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Relicanth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragalge",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 128": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Frillish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jellicent",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Luvdisc",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Relicanth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seadra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Starmie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lanturn",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Huntail",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gorebyss",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragalge",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Seafloor Cavern": [
+      {
+        "species": "Omastar",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kabutops",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Armaldo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cradily",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Rampardos",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bastiodon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Carracosta",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Archeops",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tyrantrum",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Aurorus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shuckle",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Golbat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Omanyte",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kabuto",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Anorith",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lileep",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cranidos",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shieldon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tirtouga",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Archen",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tyrunt",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Amaura",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zubat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Relicanth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 126": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wingull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Clamperl",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Relicanth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seadra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Starmie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lanturn",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Huntail",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gorebyss",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jellicent",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragalge",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Sootopolis City": [
+      {
+        "species": "Magikarp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gyarados",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Cave of Origin": [
+      {
+        "species": "Golbat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Aerodactyl",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sableye",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mawile",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lairon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Metang",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swoobat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Heatmor",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Durant",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Noivern",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Unown",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Soaring": [
+      {
+        "species": "Murkrow",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Taillow",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wingull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swablu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Drifloon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Braviary",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Palkia",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Giratina",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tornadus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Landorus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 129": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wailmer",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wailord",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Relicanth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seadra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Starmie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lanturn",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Huntail",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gorebyss",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jellicent",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragalge",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 130": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Skrelp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Relicanth",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragalge",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seadra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Starmie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lanturn",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Huntail",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Gorebyss",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jellicent",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 131": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wingull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Clauncher",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Clawitzer",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Sky Pillar": [
+      {
+        "species": "Golbat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ariados",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mawile",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Swablu",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Claydol",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Rayquaza",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Deoxys",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Edge of space": [
+      {
+        "species": "Vulpix",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Growlithe",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wingull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Meditite",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shuppet",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Duskull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Chimecho",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Bronzor",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Elgyem",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Pacifidlog Town": [
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Mirage Island": [
+      {
+        "species": "Mew",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Latias",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Latios",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Manaphy",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cresselia",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Darkrai",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Victini",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tornadus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Thundurus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Landorus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Hoopa",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ditto",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 108": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mantyke",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mantine",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jellicent",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Finneon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Chinchou",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lumineon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lanturn",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Sea Mauville": [
+      {
+        "species": "Cryogonal",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shellder",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wailmer",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Spheal",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dewgong",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lapras",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 109": [
+      {
+        "species": "Alomomola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wingull",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Frillish",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Finneon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Chinchou",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lumineon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lanturn",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 132": [
+      {
+        "species": "Kingdra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Phione",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Horsea",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dratini",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seadra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragonair",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 133": [
+      {
+        "species": "Kingdra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Phione",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Horsea",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dratini",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seadra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragonair",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Route 134": [
+      {
+        "species": "Kingdra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Phione",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Horsea",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dratini",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Seadra",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dragonair",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Ever Grande City": [
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jellicent",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Luvdisc",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Corsola",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Victory Road": [
+      {
+        "species": "Zubat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Golbat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Goldeen",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magikarp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Loudred",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Hariyama",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mawile",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Aron",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lairon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Medicham",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wailmer",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Barboach",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Luvdisc",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Battle Resort": [
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mantine",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jellicent",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Luvdisc",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Camerupt",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sharpedo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Nameless Cavern": [
+      {
+        "species": "Zubat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Golbat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Graveler",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dewgong",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magikarp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Delibird",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wailmer",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Snorunt",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Spheal",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sealeo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cubchoo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Fabled Cave": [
+      {
+        "species": "Zubat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Golbat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Graveler",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dewgong",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magikarp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Delibird",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Wailmer",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Snorunt",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Spheal",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Sealeo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cubchoo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Trackless Forest": [
+      {
+        "species": "Tentacool",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Tentacruel",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magikarp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Remoraid",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Octillery",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mantine",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Pelipper",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mantyke",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Crescent Isle": [
+      {
+        "species": "Zubat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Golbat",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Goldeen",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Magikarp",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Barboach",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Heatran",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Mirage Cave": [
+      {
+        "species": "Mewtwo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Kyogre",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Groudon",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Jirachi",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Uxie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Mesprit",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Azelf",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Genesect",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zygarde",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Diancie",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Volcanion",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ditto",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Mirage Forest": [
+      {
+        "species": "Raikou",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Entei",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Suicune",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Celebi",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Shaymin",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Cobalion",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Terrakion",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Virizion",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Keldeo",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Meloetta",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Xerneas",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ditto",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ],
+    "Mirage Mountain": [
+      {
+        "species": "Articuno",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zapdos",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Moltres",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Lugia",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ho-Oh",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Dialga",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Palkia",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Arceus",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Reshiram",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Zekrom",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Yveltal",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      },
+      {
+        "species": "Ditto",
+        "method": "listed",
+        "minLevel": 0,
+        "maxLevel": 0,
+        "rate": 0
+      }
+    ]
+  }
+}

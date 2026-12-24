@@ -1,3 +1,15 @@
 {
-  "hacks": ["renegade-platinum"]
+  "hacks": [
+    "renegade-platinum",
+    "run-and-bun",
+    "emerald-kaizo",
+    "inclement-emerald",
+    "rising-ruby",
+    "sinking-sapphire",
+    "blaze-black",
+    "volt-white",
+    "storm-silver",
+    "sacred-gold",
+    "radical-red"
+  ]
 }

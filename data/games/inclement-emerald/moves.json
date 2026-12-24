@@ -1,0 +1,53 @@
+{
+  "source": "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data",
+  "moves": {
+    "Cut": {
+      "type": "steel",
+      "power": 90
+    },
+    "Strength": {
+      "type": "rock",
+      "power": 100
+    },
+    "Wing Attack": {
+      "power": 80
+    },
+    "Shadow Punch": {
+      "power": 80
+    },
+    "Water Pulse": {
+      "power": 80
+    },
+    "Arm Thrust": {
+      "power": 25
+    },
+    "Mega Drain": {
+      "power": 60
+    },
+    "Mystical Fire": {
+      "power": 85
+    },
+    "Draining Kiss": {
+      "power": 75
+    },
+    "Freeze-Dry": {
+      "power": 95
+    },
+    "Steel Wing": {
+      "power": 90
+    },
+    "Power Gem": {
+      "power": 90
+    },
+    "Needle Arm": {
+      "power": 90
+    },
+    "Cross Poison": {
+      "power": 90
+    },
+    "Hidden Power Fire": {
+      "type": "fire",
+      "power": 60
+    }
+  }
+}

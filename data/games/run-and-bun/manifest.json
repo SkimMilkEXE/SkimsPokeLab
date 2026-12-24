@@ -1,0 +1,22 @@
+{
+  "id": "run-and-bun",
+  "name": "Run & Bun",
+  "base": "emerald",
+  "hackVersion": "1.07",
+  "author": "dekzeh",
+  "url": "https://www.pokecommunity.com/threads/pok%C3%A9mon-run-bun-v1-07.493223/",
+  "sources": [
+    "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data"
+  ],
+  "verified": false,
+  "overrides": [
+    "encounters",
+    "bosses",
+    "species",
+    "moves"
+  ],
+  "mechanicsGen": 8,
+  "flags": {
+    "modernMechanics": true
+  }
+}

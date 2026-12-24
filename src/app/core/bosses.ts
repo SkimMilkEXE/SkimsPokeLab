@@ -34,7 +34,8 @@ export interface BossFile {
 
 const KIND_ORDER: BossKind[] = ['gym', 'elite-four', 'champion'];
 
-// what's wrong with a bosses file, as readable lines; empty when it's fine
+// what's wrong with a bosses file, as readable lines; empty when it's fine. unverified files (imported rom hack
+// data) keep their source's order, which can have gyms after the league (kanto in storm silver), and may lack badges
 export function bossProblems(file: BossFile): string[] {
   const problems: string[] = [];
   if (!file.sources.length || file.sources.some((s) => !s.startsWith('https://'))) problems.push('every file needs https source urls');
@@ -46,11 +47,11 @@ export function bossProblems(file: BossFile): string[] {
     ids.add(boss.id);
     const kind = KIND_ORDER.indexOf(boss.kind);
     if (kind < 0) problems.push(`${boss.id}: unknown kind ${boss.kind}`);
-    else if (kind < lastKind) problems.push(`${boss.id}: ${boss.kind} comes after a later stage`);
+    else if (kind < lastKind && file.verified) problems.push(`${boss.id}: ${boss.kind} comes after a later stage`);
     lastKind = Math.max(lastKind, kind);
     for (const t of boss.types) if (!TYPES.includes(t)) problems.push(`${boss.id}: unknown type ${t}`);
     if (!Number.isInteger(boss.aceLevel) || boss.aceLevel < 1 || boss.aceLevel > 100) problems.push(`${boss.id}: level ${boss.aceLevel} isn't 1-100`);
-    if (boss.kind === 'gym' && !boss.badge) problems.push(`${boss.id}: gym without a badge`);
+    if (boss.kind === 'gym' && !boss.badge && file.verified) problems.push(`${boss.id}: gym without a badge`);
     if (boss.team) {
       if (!boss.team.length) problems.push(`${boss.id}: empty team`);
       for (const p of boss.team) {

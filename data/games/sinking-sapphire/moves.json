@@ -1,0 +1,66 @@
+{
+  "source": "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data",
+  "moves": {
+    "Ancient Power": {
+      "power": 80
+    },
+    "Chatter": {
+      "power": 90
+    },
+    "Cut": {
+      "type": "grass",
+      "power": 70
+    },
+    "Disarming Voice": {
+      "power": 60
+    },
+    "Draining Kiss": {
+      "power": 75
+    },
+    "Fairy Wind": {
+      "power": 50
+    },
+    "Fire Pledge": {
+      "power": 75
+    },
+    "Fly": {
+      "power": 100
+    },
+    "Grass Pledge": {
+      "power": 85
+    },
+    "Mystical Fire": {
+      "power": 80
+    },
+    "Needle Arm": {
+      "power": 80
+    },
+    "Night Daze": {
+      "power": 90
+    },
+    "Pound": {
+      "power": 50
+    },
+    "Power Gem": {
+      "power": 90
+    },
+    "Relic Song": {
+      "power": 90
+    },
+    "Rock Smash": {
+      "power": 65
+    },
+    "Scratch": {
+      "power": 50
+    },
+    "Steamroller": {
+      "power": 85
+    },
+    "Strength": {
+      "power": 100
+    },
+    "Water Pledge": {
+      "power": 85
+    }
+  }
+}

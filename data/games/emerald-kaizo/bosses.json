@@ -1,0 +1,1194 @@
+{
+  "game": "emerald-kaizo",
+  "verified": false,
+  "sources": [
+    "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data"
+  ],
+  "notes": "From the nuzlocke tracker, not yet checked against the hack's own documentation. Bosses are in the tracker's order; a boss with several possible teams has one entry per team. Rivals and villain teams are not included.",
+  "bosses": [
+    {
+      "id": "roxanne",
+      "name": "Roxanne",
+      "kind": "gym",
+      "types": [
+        "rock"
+      ],
+      "aceLevel": 15,
+      "location": "Rustboro Gym",
+      "badge": "Stone Badge",
+      "team": [
+        {
+          "species": "Nosepass",
+          "level": 15,
+          "moves": [
+            "Self-Destruct",
+            "Attract",
+            "Seismic Toss",
+            "Thunder Wave"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Battle Armor"
+        },
+        {
+          "species": "Lileep",
+          "level": 14,
+          "moves": [
+            "Sludge Bomb",
+            "Giga Drain",
+            "Recover",
+            "Ancient Power"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Suction Cups"
+        },
+        {
+          "species": "Anorith",
+          "level": 14,
+          "moves": [
+            "Aerial Ace",
+            "Brick Break",
+            "X-Scissor",
+            "Rock Slide"
+          ],
+          "item": "Lum Berry",
+          "ability": "Battle Armor"
+        },
+        {
+          "species": "Relicanth",
+          "level": 14,
+          "moves": [
+            "Rock Throw",
+            "Secret Power",
+            "Yawn",
+            "Water Pulse"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Rock Head"
+        },
+        {
+          "species": "Shuckle",
+          "level": 14,
+          "moves": [
+            "Toxic",
+            "Curse",
+            "Rollout",
+            "Sunny Day"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Shell Armor"
+        },
+        {
+          "species": "Lunatone",
+          "level": 15,
+          "moves": [
+            "Hypnosis",
+            "Moonlight",
+            "Confusion",
+            "Rock Slide"
+          ],
+          "item": "Lum Berry",
+          "ability": "Levitate"
+        }
+      ]
+    },
+    {
+      "id": "brawly",
+      "name": "Brawly",
+      "kind": "gym",
+      "types": [
+        "fighting"
+      ],
+      "aceLevel": 19,
+      "location": "Dewford Gym",
+      "badge": "Knuckle Badge",
+      "team": [
+        {
+          "species": "Hitmontop",
+          "level": 17,
+          "moves": [
+            "Fake Out",
+            "Mach Punch",
+            "Rock Slide",
+            "Secret Power"
+          ],
+          "item": "Lum Berry",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Hitmonlee",
+          "level": 17,
+          "moves": [
+            "Sleep Talk",
+            "Rolling Kick",
+            "Rock Slide",
+            "Secret Power"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Limber"
+        },
+        {
+          "species": "Hitmonchan",
+          "level": 17,
+          "moves": [
+            "Shadow Punch",
+            "Mach Punch",
+            "Rock Slide",
+            "Facade"
+          ],
+          "item": "Chesto Berry",
+          "ability": "Guts"
+        },
+        {
+          "species": "Meditite",
+          "level": 19,
+          "moves": [
+            "Brick Break",
+            "Shadow Ball",
+            "Rock Slide",
+            "Fake Out"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pure Power"
+        },
+        {
+          "species": "Poliwrath",
+          "level": 17,
+          "moves": [
+            "Hypnosis",
+            "Surf",
+            "Ice Punch",
+            "Brick Break"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Hariyama",
+          "level": 19,
+          "moves": [
+            "Force Palm",
+            "Shadow Punch",
+            "Rock Slide",
+            "Fake Out"
+          ],
+          "item": "Lum Berry",
+          "ability": "Thick Fat"
+        }
+      ]
+    },
+    {
+      "id": "wattson",
+      "name": "Wattson",
+      "kind": "gym",
+      "types": [
+        "electric"
+      ],
+      "aceLevel": 29,
+      "location": "Mauville Gym",
+      "badge": "Dynamo Badge",
+      "team": [
+        {
+          "species": "Jolteon",
+          "level": 28,
+          "moves": [
+            "Thunder Wave",
+            "Thunderbolt",
+            "Hidden Power Grass",
+            "Bite"
+          ],
+          "item": "Lum Berry",
+          "ability": "Static"
+        },
+        {
+          "species": "Lanturn",
+          "level": 28,
+          "moves": [
+            "Thunder Wave",
+            "Thunderbolt",
+            "Ice Beam",
+            "Surf"
+          ],
+          "item": "Leftovers",
+          "ability": "Volt Absorb"
+        },
+        {
+          "species": "Ampharos",
+          "level": 29,
+          "moves": [
+            "Thunder Wave",
+            "Thunderbolt",
+            "Hidden Power Grass",
+            "Fire Punch"
+          ],
+          "item": "Leftovers",
+          "ability": "Static"
+        },
+        {
+          "species": "Raichu",
+          "level": 28,
+          "moves": [
+            "Thunder Wave",
+            "Thunderbolt",
+            "Body Slam",
+            "Body Slam"
+          ],
+          "item": "Lum Berry",
+          "ability": "Static"
+        },
+        {
+          "species": "Electabuzz",
+          "level": 28,
+          "moves": [
+            "Psychic",
+            "Thunderbolt",
+            "Ice Punch",
+            "Fire Punch"
+          ],
+          "item": "Lum Berry",
+          "ability": "Static"
+        },
+        {
+          "species": "Manectric",
+          "level": 29,
+          "moves": [
+            "Thunder Wave",
+            "Thunderbolt",
+            "Crunch",
+            "Flamethrower"
+          ],
+          "item": "Lum Berry",
+          "ability": "Intimidate"
+        }
+      ]
+    },
+    {
+      "id": "flannery",
+      "name": "Flannery",
+      "kind": "gym",
+      "types": [
+        "fire"
+      ],
+      "aceLevel": 42,
+      "location": "Lavaridge Gym",
+      "badge": "Heat Badge",
+      "team": [
+        {
+          "species": "Ninetales",
+          "level": 41,
+          "moves": [
+            "Hidden Power Electric",
+            "Overheat",
+            "Solar Beam",
+            "Hypnosis"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pressure"
+        },
+        {
+          "species": "Charizard",
+          "level": 42,
+          "moves": [
+            "Heat Wave",
+            "Earthquake",
+            "Solar Beam",
+            "Dragon Claw"
+          ],
+          "item": "Lum Berry",
+          "ability": "Blaze"
+        },
+        {
+          "species": "Blaziken",
+          "level": 42,
+          "moves": [
+            "Blaze Kick",
+            "Sky Uppercut",
+            "Solar Beam",
+            "Thunder Punch"
+          ],
+          "item": "Lum Berry",
+          "ability": "Blaze"
+        },
+        {
+          "species": "Arcanine",
+          "level": 41,
+          "moves": [
+            "Wild Charge",
+            "Heat Wave",
+            "Solar Beam",
+            "Extreme Speed"
+          ],
+          "item": "Leftovers",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Typhlosion",
+          "level": 42,
+          "moves": [
+            "Heat Wave",
+            "Earthquake",
+            "Solar Beam",
+            "Wild Charge"
+          ],
+          "item": "Lum Berry",
+          "ability": "Blaze"
+        },
+        {
+          "species": "Castform",
+          "level": 42,
+          "moves": [
+            "Flamethrower",
+            "Ice Beam",
+            "Solar Beam",
+            "Thunderbolt"
+          ],
+          "item": "Lum Berry",
+          "ability": "Forecast"
+        }
+      ]
+    },
+    {
+      "id": "norman",
+      "name": "Norman",
+      "kind": "gym",
+      "types": [
+        "normal"
+      ],
+      "aceLevel": 48,
+      "location": "Petalburg Gym",
+      "badge": "Balance Badge",
+      "team": [
+        {
+          "species": "Slaking",
+          "level": 48,
+          "moves": [
+            "Hyper Beam",
+            "Crush Claw",
+            "Shadow Ball",
+            "Superpower"
+          ],
+          "item": "Lum Berry",
+          "ability": "Truant"
+        },
+        {
+          "species": "Espeon",
+          "level": 48,
+          "moves": [
+            "Psychic",
+            "Light Screen",
+            "Skill Swap",
+            "Sing"
+          ],
+          "item": "Lum Berry",
+          "ability": "Synchronize"
+        },
+        {
+          "species": "Kangaskhan",
+          "level": 48,
+          "moves": [
+            "Fake Out",
+            "Crush Claw",
+            "Shadow Ball",
+            "Superpower"
+          ],
+          "item": "Lum Berry",
+          "ability": "Early Bird"
+        },
+        {
+          "species": "Swellow",
+          "level": 48,
+          "moves": [
+            "Double-Edge",
+            "Sky Attack",
+            "Steel Wing",
+            "Hidden Power Ground"
+          ],
+          "item": "Lum Berry",
+          "ability": "Guts"
+        },
+        {
+          "species": "Tauros",
+          "level": 48,
+          "moves": [
+            "Body Slam",
+            "Iron Tail",
+            "Quick Attack",
+            "Earth Power"
+          ],
+          "item": "Lum Berry",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Snorlax",
+          "level": 48,
+          "moves": [
+            "Curse",
+            "Snore",
+            "Rest",
+            "Stockpile"
+          ],
+          "item": "Leftovers",
+          "ability": "Guts"
+        }
+      ]
+    },
+    {
+      "id": "winona",
+      "name": "Winona",
+      "kind": "gym",
+      "types": [
+        "flying"
+      ],
+      "aceLevel": 55,
+      "location": "Foretree Gym",
+      "badge": "Feather Badge",
+      "team": [
+        {
+          "species": "Aerodactyl",
+          "level": 54,
+          "moves": [
+            "Hidden Power Flying",
+            "Ancient Power",
+            "Double-Edge",
+            "Earthquake"
+          ],
+          "item": "Lum Berry",
+          "ability": "Rock Head"
+        },
+        {
+          "species": "Zapdos",
+          "level": 55,
+          "moves": [
+            "Sky Attack",
+            "Thunderbolt",
+            "Hidden Power Ice",
+            "Return"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pressure"
+        },
+        {
+          "species": "Crobat",
+          "level": 54,
+          "moves": [
+            "Sky Attack",
+            "Poison Fang",
+            "Giga Drain",
+            "Hidden Power Ground"
+          ],
+          "item": "Lum Berry",
+          "ability": "Inner Focus"
+        },
+        {
+          "species": "Articuno",
+          "level": 55,
+          "moves": [
+            "Sky Attack",
+            "Ice Beam",
+            "Hidden Power Grass",
+            "Ice Shard"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pressure"
+        },
+        {
+          "species": "Flygon",
+          "level": 55,
+          "moves": [
+            "Dragon Claw",
+            "Flamethrower",
+            "Earthquake",
+            "Giga Drain"
+          ],
+          "item": "Lum Berry",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Moltres",
+          "level": 55,
+          "moves": [
+            "Sky Attack",
+            "Overheat",
+            "Hidden Power Grass",
+            "Steel Wing"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pressure"
+        }
+      ]
+    },
+    {
+      "id": "tate-liza",
+      "name": "Tate & Liza",
+      "kind": "gym",
+      "types": [
+        "psychic"
+      ],
+      "aceLevel": 70,
+      "location": "Mossdeep Gym",
+      "badge": "Mind Badge",
+      "team": [
+        {
+          "species": "Latias",
+          "level": 70,
+          "moves": [
+            "Dragon Claw",
+            "Mist Ball",
+            "Hidden Power Fire",
+            "Waterfall"
+          ],
+          "item": "Lum Berry",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Latios",
+          "level": 70,
+          "moves": [
+            "Dragon Claw",
+            "Luster Purge",
+            "Hidden Power Fire",
+            "Thunderbolt"
+          ],
+          "item": "Lum Berry",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Gardevoir",
+          "level": 70,
+          "moves": [
+            "Psychic",
+            "Fire Punch",
+            "Hidden Power Grass",
+            "Thunderbolt"
+          ],
+          "item": "Lum Berry",
+          "ability": "Synchronize"
+        },
+        {
+          "species": "Medicham",
+          "level": 70,
+          "moves": [
+            "Fake Out",
+            "Brick Break",
+            "Hidden Power Psychic",
+            "Shadow Ball"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pure Power"
+        },
+        {
+          "species": "Starmie",
+          "level": 70,
+          "moves": [
+            "Psychic",
+            "Hydro Pump",
+            "Hydro Pump",
+            "Thunderbolt"
+          ],
+          "item": "Lum Berry",
+          "ability": "Natural Cure"
+        },
+        {
+          "species": "Jirachi",
+          "level": 70,
+          "moves": [
+            "Meteor Mash",
+            "Signal Beam",
+            "Fire Punch",
+            "Ancient Power"
+          ],
+          "item": "Lum Berry",
+          "ability": "Serene Grace"
+        }
+      ]
+    },
+    {
+      "id": "wallace",
+      "name": "Wallace",
+      "kind": "gym",
+      "types": [
+        "water"
+      ],
+      "aceLevel": 77,
+      "location": "Sootopolis Gym",
+      "team": [
+        {
+          "species": "Kingdra",
+          "level": 76,
+          "moves": [
+            "Octazooka",
+            "Ice Beam",
+            "Draco Meteor",
+            "Hidden Power Ground"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Castform",
+          "level": 76,
+          "moves": [
+            "Thunder",
+            "Ice Beam",
+            "Weather Ball",
+            "Hidden Power Grass"
+          ],
+          "item": "Lum Berry",
+          "ability": "Forecast"
+        },
+        {
+          "species": "Ludicolo",
+          "level": 76,
+          "moves": [
+            "Surf",
+            "Ice Beam",
+            "Grass Whistle",
+            "Giga Drain"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Swampert",
+          "level": 77,
+          "moves": [
+            "Yawn",
+            "Earthquake",
+            "Ancient Power",
+            "Muddy Water"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Lapras",
+          "level": 76,
+          "moves": [
+            "Thunder",
+            "Ice Beam",
+            "Surf",
+            "Hidden Power Bug"
+          ],
+          "item": "Lum Berry",
+          "ability": "Shell Armor"
+        },
+        {
+          "species": "Milotic",
+          "level": 77,
+          "moves": [
+            "Hypnosis",
+            "Ice Beam",
+            "Surf",
+            "Recover"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        }
+      ]
+    },
+    {
+      "id": "juan",
+      "name": "Juan",
+      "kind": "gym",
+      "types": [
+        "water"
+      ],
+      "aceLevel": 77,
+      "location": "Sootopolis Gym",
+      "badge": "Rain Badge",
+      "team": [
+        {
+          "species": "Kingdra",
+          "level": 77,
+          "moves": [
+            "Octazooka",
+            "Ice Beam",
+            "Draco Meteor",
+            "Hidden Power Ground"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Lapras",
+          "level": 76,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Thunder",
+            "Hidden Power Grass"
+          ],
+          "item": "Lum Berry",
+          "ability": "Shell Armor"
+        },
+        {
+          "species": "Castform",
+          "level": 76,
+          "moves": [
+            "Weather Ball",
+            "Ice Beam",
+            "Thunder",
+            "Hidden Power Grass"
+          ],
+          "item": "Lum Berry",
+          "ability": "Forecast"
+        },
+        {
+          "species": "Lanturn",
+          "level": 77,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Thunder",
+            "Hidden Power Grass"
+          ],
+          "item": "Lum Berry",
+          "ability": "Volt Absorb"
+        },
+        {
+          "species": "Ludicolo",
+          "level": 76,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Thunder Punch",
+            "Giga Drain"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Vaporeon",
+          "level": 77,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Sing",
+            "Hidden Power Grass"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        }
+      ]
+    },
+    {
+      "id": "sidney",
+      "name": "Sidney",
+      "kind": "elite-four",
+      "types": [
+        "dark"
+      ],
+      "aceLevel": 100,
+      "location": "Pokémon League",
+      "team": [
+        {
+          "species": "Sableye",
+          "level": 100,
+          "moves": [
+            "Shadow Sneak",
+            "Shadow Ball",
+            "Brick Break",
+            "Hidden Power Rock"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pressure"
+        },
+        {
+          "species": "Jolteon",
+          "level": 100,
+          "moves": [
+            "Thunderbolt",
+            "Bite",
+            "Hidden Power Grass",
+            "Signal Beam"
+          ],
+          "item": "Lum Berry",
+          "ability": "Static"
+        },
+        {
+          "species": "Tauros",
+          "level": 100,
+          "moves": [
+            "Double-Edge",
+            "Earthquake",
+            "Hidden Power Ghost",
+            "Quick Attack"
+          ],
+          "item": "Lum Berry",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Alakazam",
+          "level": 100,
+          "moves": [
+            "Psychic",
+            "Fire Punch",
+            "Hidden Power Water",
+            "Thunder Punch"
+          ],
+          "item": "Lum Berry",
+          "ability": "Synchronize"
+        },
+        {
+          "species": "Machamp",
+          "level": 100,
+          "moves": [
+            "Superpower",
+            "Earthquake",
+            "Hidden Power Ghost",
+            "Rock Slide"
+          ],
+          "item": "Chesto Berry",
+          "ability": "Guts"
+        },
+        {
+          "species": "Houndoom",
+          "level": 100,
+          "moves": [
+            "Heat Wave",
+            "Crunch",
+            "Hidden Power Grass",
+            "Pursuit"
+          ],
+          "item": "Lum Berry",
+          "ability": "Intimidate"
+        }
+      ]
+    },
+    {
+      "id": "phoebe",
+      "name": "Phoebe",
+      "kind": "elite-four",
+      "types": [
+        "ghost"
+      ],
+      "aceLevel": 100,
+      "location": "Pokémon League",
+      "team": [
+        {
+          "species": "Gengar",
+          "level": 100,
+          "moves": [
+            "Hypnosis",
+            "Destiny Bond",
+            "Thunderbolt",
+            "Ice Punch"
+          ],
+          "item": "Lum Berry",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Ludicolo",
+          "level": 100,
+          "moves": [
+            "Grass Whistle",
+            "Giga Drain",
+            "Ice Beam",
+            "Surf"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Crobat",
+          "level": 100,
+          "moves": [
+            "Hypnosis",
+            "Air Slash",
+            "Heat Wave",
+            "Hidden Power Ground"
+          ],
+          "item": "Leftovers",
+          "ability": "Inner Focus"
+        },
+        {
+          "species": "Gardevoir",
+          "level": 100,
+          "moves": [
+            "Thunder Wave",
+            "Psychic",
+            "Thunderbolt",
+            "Fire Punch"
+          ],
+          "item": "Lum Berry",
+          "ability": "Synchronize"
+        },
+        {
+          "species": "Sableye",
+          "level": 100,
+          "moves": [
+            "Double Team",
+            "Recover",
+            "Shadow Ball",
+            "Brick Break"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pressure"
+        },
+        {
+          "species": "Dusclops",
+          "level": 100,
+          "moves": [
+            "Double Team",
+            "Rest",
+            "Shadow Ball",
+            "Brick Break"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pressure"
+        }
+      ]
+    },
+    {
+      "id": "glacia",
+      "name": "Glacia",
+      "kind": "elite-four",
+      "types": [
+        "ice"
+      ],
+      "aceLevel": 100,
+      "location": "Pokémon League",
+      "team": [
+        {
+          "species": "Glalie",
+          "level": 100,
+          "moves": [
+            "Weather Ball",
+            "Ice Beam",
+            "Spikes",
+            "Explosion"
+          ],
+          "item": "Lum Berry",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Wailord",
+          "level": 100,
+          "moves": [
+            "Hyper Voice",
+            "Water Spout",
+            "Amnesia",
+            "Self-Destruct"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pressure"
+        },
+        {
+          "species": "Regice",
+          "level": 100,
+          "moves": [
+            "Counter",
+            "Ice Beam",
+            "Thunder",
+            "Explosion"
+          ],
+          "item": "Lum Berry",
+          "ability": "Clear Body"
+        },
+        {
+          "species": "Dewgong",
+          "level": 100,
+          "moves": [
+            "Drill Run",
+            "Ice Beam",
+            "Hidden Power Grass",
+            "Surf"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Swampert",
+          "level": 100,
+          "moves": [
+            "Yawn",
+            "Ancient Power",
+            "Muddy Water",
+            "Earthquake"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Lapras",
+          "level": 100,
+          "moves": [
+            "Ice Shard",
+            "Ice Beam",
+            "Thunder",
+            "Hydro Pump"
+          ],
+          "item": "Lum Berry",
+          "ability": "Shell Armor"
+        }
+      ]
+    },
+    {
+      "id": "drake",
+      "name": "Drake",
+      "kind": "elite-four",
+      "types": [
+        "dragon"
+      ],
+      "aceLevel": 100,
+      "location": "Pokémon League",
+      "team": [
+        {
+          "species": "Latios",
+          "level": 100,
+          "moves": [
+            "Draco Meteor",
+            "Luster Purge",
+            "Hidden Power Fire",
+            "Recover"
+          ],
+          "item": "Soul Dew",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Tyranitar",
+          "level": 100,
+          "moves": [
+            "Dragon Dance",
+            "Ancient Power",
+            "Earthquake",
+            "Hidden Power Bug"
+          ],
+          "item": "Lum Berry",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Salamence",
+          "level": 100,
+          "moves": [
+            "Draco Meteor",
+            "Air Slash",
+            "Earthquake",
+            "Flamethrower"
+          ],
+          "item": "Lum Berry",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Kingdra",
+          "level": 100,
+          "moves": [
+            "Draco Meteor",
+            "Octazooka",
+            "Ice Beam",
+            "Hidden Power Fighting"
+          ],
+          "item": "Lum Berry",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Dragonite",
+          "level": 100,
+          "moves": [
+            "Dragon Dance",
+            "Extreme Speed",
+            "Earthquake",
+            "Rock Slide"
+          ],
+          "item": "Lum Berry",
+          "ability": "Thick Fat"
+        },
+        {
+          "species": "Latias",
+          "level": 100,
+          "moves": [
+            "Calm Mind",
+            "Dragon Claw",
+            "Recover",
+            "Hidden Power Fire"
+          ],
+          "item": "Soul Dew",
+          "ability": "Levitate"
+        }
+      ]
+    },
+    {
+      "id": "steven",
+      "name": "Steven",
+      "kind": "champion",
+      "types": [
+        "rock"
+      ],
+      "aceLevel": 100,
+      "location": "Pokémon League Champion",
+      "team": [
+        {
+          "species": "Metagross",
+          "level": 100,
+          "moves": [
+            "Agility",
+            "Meteor Mash",
+            "Earthquake",
+            "Explosion"
+          ],
+          "item": "Lum Berry",
+          "ability": "Clear Body"
+        },
+        {
+          "species": "Starmie",
+          "level": 100,
+          "moves": [
+            "Psychic",
+            "Hydro Pump",
+            "Thunderbolt",
+            "Ice Beam"
+          ],
+          "item": "Lum Berry",
+          "ability": "Natural Cure"
+        },
+        {
+          "species": "Jirachi",
+          "level": 100,
+          "moves": [
+            "Meteor Mash",
+            "Extrasensory",
+            "Thunderbolt",
+            "Fire Punch"
+          ],
+          "item": "Lum Berry",
+          "ability": "Serene Grace"
+        },
+        {
+          "species": "Mewtwo",
+          "level": 100,
+          "moves": [
+            "Psychic",
+            "Shadow Ball",
+            "Brick Break",
+            "Flamethrower"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pressure"
+        },
+        {
+          "species": "Aerodactyl",
+          "level": 100,
+          "moves": [
+            "Sky Attack",
+            "Ancient Power",
+            "Earthquake",
+            "Flamethrower"
+          ],
+          "item": "Lum Berry",
+          "ability": "Rock Head"
+        },
+        {
+          "species": "Deoxys-Attack",
+          "level": 100,
+          "moves": [
+            "Psycho Boost",
+            "Superpower",
+            "Shadow Ball",
+            "Fire Punch"
+          ],
+          "item": "Lum Berry",
+          "ability": "Pressure"
+        }
+      ]
+    }
+  ]
+}

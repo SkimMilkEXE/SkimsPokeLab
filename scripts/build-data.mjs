@@ -19,7 +19,11 @@ const TRACKER_DATA = `https://raw.githubusercontent.com/Bassel-T/nuzlocke.app/${
 const TRACKER_URL = `${TRACKER_DATA}/routes.json`;
 const TRACKER_SOURCE = `https://github.com/Bassel-T/nuzlocke.app/tree/${TRACKER_REF}/src/lib/data`;
 // rom hacks built from the tracker: its key -> our data/games folder, whose manifest.json is written by hand
-const TRACKER_HACKS = { renplat: 'renegade-platinum' };
+const TRACKER_HACKS = {
+  renplat: 'renegade-platinum', emrunbun: 'run-and-bun', emkaizo: 'emerald-kaizo', incem: 'inclement-emerald',
+  rrss: 'rising-ruby', ssaph: 'sinking-sapphire', blaze: 'blaze-black', volt: 'volt-white',
+  stormsilv: 'storm-silver', sacredgold: 'sacred-gold', radred: 'radical-red',
+};
 const TRACKER_GAMES = { 'brilliant-diamond': 'bd', 'shining-pearl': 'sp', scarlet: 'sc', violet: 'vi' };
 const LISTED_METHOD = 'listed';
 
@@ -374,8 +378,9 @@ export function hackEncounters(entries, species) {
 }
 
 // gym leaders, elite four and champion teams in story order. rivals and villains are left out, since the app has
-// no boss kind for them. badges come from the base game's sourced bosses file (hacks keep them)
-export function hackBosses(entries, league, names, badges) {
+// no boss kind for them. badges come from the base game's sourced bosses file when it has one (hacks keep them).
+// `ignore` is the tracker's per-version boss prefixes: rising ruby and sinking sapphire share one route list
+export function hackBosses(entries, league, names, badges, ignore = []) {
   const bosses = [];
   const unmatched = new Set();
   const known = (list, lookup) => list.flatMap((n) => {
@@ -383,10 +388,12 @@ export function hackBosses(entries, league, names, badges) {
     if (!name) unmatched.add(n);
     return name ? [name] : [];
   });
+  const ids = new Map();
   for (const entry of entries) {
-    if (entry.type !== 'gym') continue;
+    if (entry.type !== 'gym' || ignore.some((prefix) => entry.value.startsWith(prefix))) continue;
+    // champion values are "c", "ca", "ch2" or "ec"; elite four ones are "e1", "e1a" or "ed1"
     const kind = entry.group === 'gym-leader' ? 'gym'
-      : entry.group === 'elite-four' ? (entry.value.startsWith('c') ? 'champion' : 'elite-four') : null;
+      : entry.group === 'elite-four' ? (/^e?c/.test(entry.value) ? 'champion' : 'elite-four') : null;
     const data = league[entry.value];
     if (!kind || !data?.pokemon?.length) continue;
     const team = data.pokemon.flatMap((p) => {
@@ -398,8 +405,16 @@ export function hackBosses(entries, league, names, badges) {
       return [{ species, level: Number(p.level), ...(moves.length ? { moves } : {}), ...(item ? { item } : {}), ...(ability ? { ability } : {}) }];
     });
     if (!team.length) continue;
-    const id = slug(entry.boss); // the route's label, since a league name can be wrong ("Bertha (Team D)" under team A)
-    const badge = kind === 'gym' ? badges.get(id) : undefined;
+    // levels relative to the player (inclement emerald's "-3") can't be stored, so the boss is reported, not guessed
+    if (team.some((p) => !Number.isInteger(p.level) || p.level < 1)) {
+      unmatched.add(`${entry.boss} (relative levels)`);
+      continue;
+    }
+    const base = slug(entry.boss); // the route's label, since a league name can be wrong ("Bertha (Team D)" under team A)
+    const seen = (ids.get(base) ?? 0) + 1; // a boss fought twice (blaze black's caitlin) gets caitlin-2
+    ids.set(base, seen);
+    const id = seen > 1 ? `${base}-${seen}` : base;
+    const badge = kind === 'gym' ? badges.get(base) : undefined;
     bosses.push({
       id, name: entry.boss, kind, types: TYPE_NAMES.has(data.speciality) ? [data.speciality] : [],
       aceLevel: Math.max(...team.map((p) => p.level)), location: entry.name, ...(badge ? { badge } : {}), team,
@@ -676,27 +691,33 @@ async function showdownLookups(pokemon) {
 async function writeTrackerHacks(pokemon) {
   const dir = path.join(CACHE, `tracker-${TRACKER_REF.slice(0, 7)}`);
   const load = async (file) => JSON.parse((await download(`${TRACKER_DATA}/${file}`, path.join(dir, file))).toString('utf8'));
-  const [routes, league, patches] = await Promise.all(['routes.json', 'league.json', 'patches.json'].map(load));
+  const [routes, league, patches, trackerGames] = await Promise.all(['routes.json', 'league.json', 'patches.json', 'games.json'].map(load));
   const names = await showdownLookups(pokemon);
   const pretty = (folder, file, value) => writeFile(path.join(folder, file), `${JSON.stringify(value, null, 2)}\n`);
 
   for (const [key, folder] of Object.entries(TRACKER_HACKS)) {
     const out = path.join(ROOT, 'data', 'games', folder);
     const manifest = JSON.parse(await readFile(path.join(out, 'manifest.json'), 'utf8'));
-    const baseBosses = JSON.parse(await readFile(path.join(ROOT, 'data', 'games', manifest.base, 'bosses.json'), 'utf8'));
-    const badges = new Map(baseBosses.bosses.flatMap((b) => (b.badge ? [[b.id, b.badge]] : [])));
+    // the tracker's game entry says where its league and patches live; two versions of a hack share them
+    const game = Object.values(trackerGames).find((g) => g.pid === key);
+    assert.ok(game, `tracker has no game ${key}`);
+    const baseFile = path.join(ROOT, 'data', 'games', manifest.base, 'bosses.json');
+    const baseBosses = existsSync(baseFile) ? JSON.parse(await readFile(baseFile, 'utf8')).bosses : [];
+    const badges = new Map(baseBosses.flatMap((b) => (b.badge ? [[b.id, b.badge]] : [])));
 
     const encounters = hackEncounters(routes[key], names.species);
-    const bosses = hackBosses(routes[key], league[key], names, badges);
-    const patch = hackPatch(patches[key], names);
+    // shortcut: only the normal difficulty's bosses (radical red's hardcore teams are skipped); add difficultyModes if wanted
+    const bosses = hackBosses(routes[key], league[game.lid ?? key] ?? {}, names, badges, game.ignoredBossPrefixes ?? []);
+    const patch = hackPatch(patches[game.patchId ?? key] ?? {}, names);
     assert.ok(Object.keys(encounters.file.areas).length > 40, `${folder} areas`);
-    assert.equal(bosses.bosses.filter((b) => b.kind === 'gym').length, 8, `${folder} gyms`);
+    if (manifest.overrides.includes('bosses')) assert.ok(bosses.bosses.filter((b) => b.kind === 'gym').length >= 8, `${folder} gyms`);
 
     await pretty(out, 'encounters.json', { source: TRACKER_SOURCE, ...encounters.file });
-    await pretty(out, 'bosses.json', {
+    // a hack whose bosses can't all be imported leaves "bosses" out of its manifest, so no partial file is written
+    if (manifest.overrides.includes('bosses')) await pretty(out, 'bosses.json', {
       game: folder, verified: false, sources: [TRACKER_SOURCE],
-      notes: 'From the nuzlocke tracker, not yet checked against the hack\'s own documentation. Elite Four and Champion have ' +
-        'one entry per team the tracker lists (A to D). Rivals and villain teams are not included.',
+      notes: 'From the nuzlocke tracker, not yet checked against the hack\'s own documentation. Bosses are in the tracker\'s order; ' +
+        'a boss with several possible teams has one entry per team. Rivals and villain teams are not included.',
       bosses: bosses.bosses,
     });
     await pretty(out, 'species.json', { source: TRACKER_SOURCE, ...patch.species });

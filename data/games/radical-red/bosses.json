@@ -1,0 +1,1348 @@
+{
+  "game": "radical-red",
+  "verified": false,
+  "sources": [
+    "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data"
+  ],
+  "notes": "From the nuzlocke tracker, not yet checked against the hack's own documentation. Bosses are in the tracker's order; a boss with several possible teams has one entry per team. Rivals and villain teams are not included.",
+  "bosses": [
+    {
+      "id": "brock",
+      "name": "Brock",
+      "kind": "gym",
+      "types": [
+        "rock"
+      ],
+      "aceLevel": 14,
+      "location": "Pewter City Gym",
+      "team": [
+        {
+          "species": "Geodude-Alola",
+          "level": 13,
+          "moves": [
+            "Spark",
+            "Rock Tomb",
+            "Self-Destruct",
+            "Bulldoze"
+          ],
+          "item": "Custap Berry",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Vulpix",
+          "level": 14,
+          "moves": [
+            "Incinerate",
+            "Ominous Wind",
+            "Hidden Power Grass",
+            "Sleep Talk"
+          ],
+          "item": "Oran Berry",
+          "ability": "Flash Fire"
+        },
+        {
+          "species": "Archen",
+          "level": 12,
+          "moves": [
+            "Pluck",
+            "Rock Tomb",
+            "Bulldoze",
+            "Roost"
+          ],
+          "item": "Oran Berry",
+          "ability": "Defeatist"
+        },
+        {
+          "species": "Onix",
+          "level": 14,
+          "moves": [
+            "Rock Tomb",
+            "Bulldoze",
+            "Sleep Talk"
+          ],
+          "item": "Berry Juice",
+          "ability": "Sturdy"
+        }
+      ]
+    },
+    {
+      "id": "misty",
+      "name": "Misty",
+      "kind": "gym",
+      "types": [
+        "water"
+      ],
+      "aceLevel": 27,
+      "location": "Cerulean City Gym",
+      "team": [
+        {
+          "species": "Frogadier",
+          "level": 25,
+          "moves": [
+            "Ice Punch",
+            "Rock Tomb",
+            "Flip Turn",
+            "Grass Knot"
+          ],
+          "item": "Eviolite",
+          "ability": "Protean"
+        },
+        {
+          "species": "Floatzel",
+          "level": 25,
+          "moves": [
+            "Water Pulse",
+            "Flip Turn",
+            "Icy Wind",
+            "Hidden Power Grass"
+          ],
+          "item": "Mystic Water",
+          "ability": "Technician"
+        },
+        {
+          "species": "Starmie",
+          "level": 27,
+          "moves": [
+            "Scald",
+            "Recover",
+            "Psyshock",
+            "Aurora Beam"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Analytic"
+        },
+        {
+          "species": "Lanturn",
+          "level": 25,
+          "moves": [
+            "Parabolic Charge",
+            "Scald",
+            "Icy Wind",
+            "Hidden Power Grass"
+          ],
+          "item": "Iapapa Berry",
+          "ability": "Volt Absorb"
+        }
+      ]
+    },
+    {
+      "id": "lt-surge",
+      "name": "Lt. Surge",
+      "kind": "gym",
+      "types": [
+        "electric"
+      ],
+      "aceLevel": 34,
+      "location": "Vermillion City Gym",
+      "team": [
+        {
+          "species": "Pincurchin",
+          "level": 32,
+          "moves": [
+            "Volt Switch",
+            "Scald",
+            "Discharge",
+            "Hidden Power Grass"
+          ],
+          "item": "Electric Seed",
+          "ability": "Electric Surge"
+        },
+        {
+          "species": "Raichu-Alola",
+          "level": 33,
+          "moves": [
+            "Psyshock",
+            "Volt Switch",
+            "Nasty Plot",
+            "Grass Knot"
+          ],
+          "item": "Twisted Spoon",
+          "ability": "Surge Surfer"
+        },
+        {
+          "species": "Vikavolt",
+          "level": 33,
+          "moves": [
+            "Volt Switch",
+            "Bug Buzz",
+            "Energy Ball",
+            "Roost"
+          ],
+          "item": "Occa Berry",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Boltund",
+          "level": 33,
+          "moves": [
+            "Thunder Fang",
+            "Fire Fang",
+            "Ice Fang",
+            "Psychic Fangs"
+          ],
+          "item": "Expert Belt",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Manectric",
+          "level": 34,
+          "moves": [
+            "Charge Beam",
+            "Flame Burst",
+            "Volt Switch",
+            "Hidden Power Grass"
+          ],
+          "item": "Manectite",
+          "ability": "Intimidate"
+        }
+      ]
+    },
+    {
+      "id": "erika",
+      "name": "Erika",
+      "kind": "gym",
+      "types": [
+        "grass"
+      ],
+      "aceLevel": 44,
+      "location": "Celadon City Gym",
+      "team": [
+        {
+          "species": "Rillaboom",
+          "level": 43,
+          "moves": [
+            "U-turn",
+            "High Horsepower",
+            "Drain Punch",
+            "Grassy Glide"
+          ],
+          "item": "Terrain Extender",
+          "ability": "Grassy Surge"
+        },
+        {
+          "species": "Meganium",
+          "level": 44,
+          "moves": [
+            "Giga Drain",
+            "Dazzling Gleam",
+            "Ancient Power",
+            "Hidden Power Fire"
+          ],
+          "item": "Grassy Seed",
+          "ability": "Triage"
+        },
+        {
+          "species": "Serperior",
+          "level": 43,
+          "moves": [
+            "Leaf Storm",
+            "Giga Drain",
+            "Dragon Pulse",
+            "Hidden Power Fire"
+          ],
+          "item": "Focus Sash",
+          "ability": "Contrary"
+        },
+        {
+          "species": "Electrode-Hisui",
+          "level": 44,
+          "moves": [
+            "Thunderbolt",
+            "Chloroblast",
+            "Hidden Power Ice",
+            "Explosion"
+          ],
+          "item": "Life Orb",
+          "ability": "Reckless"
+        },
+        {
+          "species": "Venusaur",
+          "level": 44,
+          "moves": [
+            "Giga Drain",
+            "Sludge Bomb",
+            "Sleep Powder",
+            "Earth Power"
+          ],
+          "item": "Venusaurite",
+          "ability": "Thick Fat"
+        }
+      ]
+    },
+    {
+      "id": "sabrina",
+      "name": "Sabrina",
+      "kind": "gym",
+      "types": [
+        "psychic"
+      ],
+      "aceLevel": 59,
+      "location": "Saffron City Gym",
+      "team": [
+        {
+          "species": "Hatterene",
+          "level": 57,
+          "moves": [
+            "Trick Room",
+            "Expanding Force",
+            "Draining Kiss",
+            "Mystical Fire"
+          ],
+          "item": "Psychic Seed",
+          "ability": "Magic Bounce"
+        },
+        {
+          "species": "Indeedee-F",
+          "level": 57,
+          "moves": [
+            "Expanding Force",
+            "Hyper Voice",
+            "Mystical Fire",
+            "Shadow Ball"
+          ],
+          "item": "Terrain Extender",
+          "ability": "Psychic Surge"
+        },
+        {
+          "species": "Crawdaunt",
+          "level": 58,
+          "moves": [
+            "Knock Off",
+            "Liquidation",
+            "Aqua Jet",
+            "Brick Break"
+          ],
+          "item": "Focus Sash",
+          "ability": "Adaptability"
+        },
+        {
+          "species": "Ursaluna",
+          "level": 59,
+          "moves": [
+            "Protect",
+            "High Horsepower",
+            "Facade",
+            "Crunch"
+          ],
+          "item": "Flame Orb",
+          "ability": "Guts"
+        },
+        {
+          "species": "Porygon2",
+          "level": 58,
+          "moves": [
+            "Trick Room",
+            "Teleport",
+            "Ice Beam",
+            "Thunderbolt"
+          ],
+          "item": "Eviolite",
+          "ability": "Trace"
+        },
+        {
+          "species": "Gardevoir",
+          "level": 59,
+          "moves": [
+            "Hyper Voice",
+            "Expanding Force",
+            "Shadow Ball",
+            "Trick Room"
+          ],
+          "item": "Gardevoirite",
+          "ability": "Pixilate"
+        }
+      ]
+    },
+    {
+      "id": "koga",
+      "name": "Koga",
+      "kind": "gym",
+      "types": [
+        "poison"
+      ],
+      "aceLevel": 68,
+      "location": "Fuschia City Gym",
+      "team": [
+        {
+          "species": "Swellow",
+          "level": 67,
+          "moves": [
+            "Boomburst",
+            "U-turn"
+          ],
+          "item": "Choice Specs",
+          "ability": "Aerilate"
+        },
+        {
+          "species": "Accelgor",
+          "level": 68,
+          "moves": [
+            "Bug Buzz",
+            "U-turn",
+            "Focus Blast",
+            "Sludge Bomb"
+          ],
+          "item": "Life Orb",
+          "ability": "Sheer Force"
+        },
+        {
+          "species": "Drapion",
+          "level": 68,
+          "moves": [
+            "Wicked Blow",
+            "Cross Poison"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Sniper"
+        },
+        {
+          "species": "Greninja",
+          "level": 68,
+          "moves": [
+            "Surf",
+            "Water Shuriken",
+            "Dark Pulse",
+            "Ice Beam"
+          ],
+          "item": "Life Orb",
+          "ability": "Battle Bond"
+        },
+        {
+          "species": "Dragapult",
+          "level": 68,
+          "moves": [
+            "Shadow Ball",
+            "Flamethrower",
+            "Dragon Pulse",
+            "U-turn"
+          ],
+          "item": "Life Orb",
+          "ability": "Infiltrator"
+        },
+        {
+          "species": "Toxtricity-Low-Key",
+          "level": 68,
+          "moves": [
+            "Volt Switch",
+            "Boomburst",
+            "Sludge Bomb",
+            "Overdrive"
+          ],
+          "ability": "Punk Rock"
+        }
+      ]
+    },
+    {
+      "id": "blaine",
+      "name": "Blaine",
+      "kind": "gym",
+      "types": [
+        "fire"
+      ],
+      "aceLevel": 76,
+      "location": "Cinnabar Island Gym",
+      "team": [
+        {
+          "species": "Torkoal",
+          "level": 75,
+          "moves": [
+            "Stealth Rock",
+            "Explosion",
+            "Lava Plume",
+            "Earth Power"
+          ],
+          "item": "Heat Rock",
+          "ability": "Drought"
+        },
+        {
+          "species": "Sunflora",
+          "level": 76,
+          "moves": [
+            "Seed Flare",
+            "Flamethrower",
+            "Earth Power",
+            "Sunny Day"
+          ],
+          "item": "Life Orb",
+          "ability": "Chlorophyll"
+        },
+        {
+          "species": "Cinderace",
+          "level": 75,
+          "moves": [
+            "Pyro Ball",
+            "Sucker Punch",
+            "High Jump Kick",
+            "Zen Headbutt"
+          ],
+          "item": "Life Orb",
+          "ability": "Protean"
+        },
+        {
+          "species": "Typhlosion",
+          "level": 76,
+          "moves": [
+            "Eruption",
+            "Flamethrower",
+            "Hidden Power Ice",
+            "Focus Blast"
+          ],
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Exeggutor",
+          "level": 76,
+          "moves": [
+            "Growth",
+            "Giga Drain",
+            "Psyshock",
+            "Weather Ball"
+          ],
+          "item": "Focus Sash",
+          "ability": "Harvest"
+        },
+        {
+          "species": "Charizard",
+          "level": 76,
+          "moves": [
+            "Flamethrower",
+            "Air Slash",
+            "Solar Beam",
+            "Dragon Pulse"
+          ],
+          "item": "Charizardite Y",
+          "ability": "Drought"
+        }
+      ]
+    },
+    {
+      "id": "clair",
+      "name": "Clair",
+      "kind": "gym",
+      "types": [
+        "dragon"
+      ],
+      "aceLevel": 81,
+      "location": "Viridian City Gym",
+      "team": [
+        {
+          "species": "Aerodactyl",
+          "level": 80,
+          "moves": [
+            "Stealth Rock",
+            "Stone Edge",
+            "Earthquake",
+            "Taunt"
+          ],
+          "item": "Focus Sash",
+          "ability": "Pressure"
+        },
+        {
+          "species": "Magearna",
+          "level": 81,
+          "moves": [
+            "Shift Gear",
+            "Fleur Cannon",
+            "Flash Cannon",
+            "Aura Sphere"
+          ],
+          "item": "Leftovers",
+          "ability": "Soul-Heart"
+        },
+        {
+          "species": "Dracovish",
+          "level": 80,
+          "moves": [
+            "Fishious Rend",
+            "Psychic Fangs",
+            "Outrage",
+            "Crunch"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Dragonite",
+          "level": 80,
+          "moves": [
+            "Extreme Speed",
+            "Dragon Dance",
+            "Fire Punch",
+            "Dual Wingbeat"
+          ],
+          "item": "Weakness Policy",
+          "ability": "Multiscale"
+        },
+        {
+          "species": "Naganadel",
+          "level": 81,
+          "moves": [
+            "Nasty Plot",
+            "Sludge Wave",
+            "Draco Meteor",
+            "Flamethrower"
+          ],
+          "item": "Life Orb",
+          "ability": "Beast Boost"
+        },
+        {
+          "species": "Duraludon",
+          "level": 81,
+          "moves": [
+            "Draco Meteor",
+            "Steel Beam",
+            "Thunderbolt",
+            "Dark Pulse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lorelei-team-a",
+      "name": "Lorelei (Team A)",
+      "kind": "elite-four",
+      "types": [
+        "ice"
+      ],
+      "aceLevel": 85,
+      "location": "Indigo Plateau",
+      "team": [
+        {
+          "species": "Poliwrath",
+          "level": 84,
+          "moves": [
+            "Flip Turn",
+            "Close Combat",
+            "Ice Punch",
+            "Surging Strikes"
+          ],
+          "item": "Focus Sash",
+          "ability": "Water Absorb"
+        },
+        {
+          "species": "Politoed",
+          "level": 84,
+          "moves": [
+            "Scald",
+            "Rain Dance",
+            "Haze",
+            "Flip Turn"
+          ],
+          "item": "Damp Rock",
+          "ability": "Drizzle"
+        },
+        {
+          "species": "Swampert",
+          "level": 85,
+          "moves": [
+            "Power-Up Punch",
+            "Earthquake",
+            "Ice Punch",
+            "Liquidation"
+          ],
+          "item": "Swampertite",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Kingdra",
+          "level": 85,
+          "moves": [
+            "Muddy Water",
+            "Dragon Pulse",
+            "Ice Beam",
+            "Hurricane"
+          ],
+          "item": "Life Orb",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Kyogre-Primal",
+          "level": 85,
+          "moves": [
+            "Water Sport",
+            "Origin Pulse",
+            "Thunder",
+            "Ice Beam"
+          ],
+          "item": "Blue Orb",
+          "ability": "Primordial Sea"
+        },
+        {
+          "species": "Dracovish",
+          "level": 85,
+          "moves": [
+            "Fishious Rend",
+            "Outrage",
+            "Psychic Fangs",
+            "Crunch"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Strong Jaw"
+        }
+      ]
+    },
+    {
+      "id": "lorelei-team-b",
+      "name": "Lorelei (Team B)",
+      "kind": "elite-four",
+      "types": [
+        "ice"
+      ],
+      "aceLevel": 85,
+      "location": "Indigo Plateau",
+      "team": [
+        {
+          "species": "Ninetales-Alola",
+          "level": 84,
+          "moves": [
+            "Blizzard",
+            "Aurora Veil",
+            "Freeze-Dry",
+            "Hail"
+          ],
+          "item": "Light Clay",
+          "ability": "Snow Warning"
+        },
+        {
+          "species": "Glaceon",
+          "level": 84,
+          "moves": [
+            "Blizzard",
+            "Earth Power",
+            "Freeze-Dry",
+            "Hidden Power Fire"
+          ],
+          "item": "Choice Specs",
+          "ability": "Slush Rush"
+        },
+        {
+          "species": "Calyrex-Ice",
+          "level": 85,
+          "moves": [
+            "Glacial Lance",
+            "High Horsepower",
+            "Zen Headbutt",
+            "Seed Bomb"
+          ],
+          "item": "Choice Band"
+        },
+        {
+          "species": "Rotom-Wash",
+          "level": 85,
+          "moves": [
+            "Volt Switch",
+            "Hydro Pump",
+            "Hail",
+            "Thunder Wave"
+          ],
+          "item": "Wiki Berry",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Azumarill",
+          "level": 85,
+          "moves": [
+            "Aqua Jet",
+            "Liquidation",
+            "Play Rough",
+            "Knock Off"
+          ],
+          "item": "Assault Vest",
+          "ability": "Huge Power"
+        },
+        {
+          "species": "Abomasnow",
+          "level": 85,
+          "moves": [
+            "Blizzard",
+            "Focus Blast",
+            "Hidden Power Fire",
+            "Energy Ball"
+          ],
+          "item": "Abomasite",
+          "ability": "Slush Rush"
+        }
+      ]
+    },
+    {
+      "id": "bruno-team-a",
+      "name": "Bruno (Team A)",
+      "kind": "elite-four",
+      "types": [
+        "fighting"
+      ],
+      "aceLevel": 85,
+      "location": "Indigo Plateau",
+      "team": [
+        {
+          "species": "Infernape",
+          "level": 84,
+          "moves": [
+            "Taunt",
+            "Pyro Ball",
+            "Stealth Rock",
+            "Close Combat"
+          ],
+          "item": "Focus Sash",
+          "ability": "Blaze"
+        },
+        {
+          "species": "Conkeldurr",
+          "level": 85,
+          "moves": [
+            "Drain Punch",
+            "Mach Punch",
+            "Knock Off",
+            "Ice Punch"
+          ],
+          "item": "Assault Vest",
+          "ability": "Iron Fist"
+        },
+        {
+          "species": "Urshifu",
+          "level": 85,
+          "moves": [
+            "U-turn",
+            "Close Combat",
+            "Wicked Blow",
+            "Poison Jab"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Unseen Fist"
+        },
+        {
+          "species": "Zacian-Crowned",
+          "level": 85,
+          "moves": [
+            "Swords Dance",
+            "Behemoth Blade",
+            "Close Combat",
+            "Crunch"
+          ],
+          "item": "Rusted Sword",
+          "ability": "Intrepid Sword"
+        },
+        {
+          "species": "Kommo-o",
+          "level": 85,
+          "moves": [
+            "Clanging Scales",
+            "Clangorous Soul",
+            "Aura Sphere",
+            "Flash Cannon"
+          ],
+          "item": "Throat Spray",
+          "ability": "Overcoat"
+        },
+        {
+          "species": "Lucario",
+          "level": 85,
+          "moves": [
+            "Bullet Punch",
+            "Meteor Mash",
+            "Close Combat",
+            "Swords Dance"
+          ],
+          "item": "Lucarionite",
+          "ability": "Adaptability"
+        }
+      ]
+    },
+    {
+      "id": "bruno-team-b",
+      "name": "Bruno (Team B)",
+      "kind": "elite-four",
+      "types": [
+        "fighting"
+      ],
+      "aceLevel": 85,
+      "location": "Indigo Plateau",
+      "team": [
+        {
+          "species": "Urshifu-Rapid-Strike",
+          "level": 84,
+          "moves": [
+            "Surging Strikes",
+            "Close Combat",
+            "Aqua Jet",
+            "U-turn"
+          ],
+          "item": "Focus Sash",
+          "ability": "Unseen Fist"
+        },
+        {
+          "species": "Scizor",
+          "level": 85,
+          "moves": [
+            "Bullet Punch",
+            "Superpower",
+            "U-turn",
+            "Swords Dance"
+          ],
+          "item": "Life Orb",
+          "ability": "Technician"
+        },
+        {
+          "species": "Terrakion",
+          "level": 85,
+          "moves": [
+            "Stone Edge",
+            "Close Combat",
+            "Earthquake",
+            "X-Scissor"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Justified"
+        },
+        {
+          "species": "Zacian-Crowned",
+          "level": 85,
+          "moves": [
+            "Swords Dance",
+            "Behemoth Bash",
+            "Close Combat",
+            "Crunch"
+          ],
+          "item": "Rusted Sword",
+          "ability": "Intrepid Sword"
+        },
+        {
+          "species": "Conkeldurr",
+          "level": 85,
+          "moves": [
+            "Drain Punch",
+            "Ice Punch",
+            "Mach Punch",
+            "Knock Off"
+          ],
+          "item": "Assault Vest",
+          "ability": "Iron Fist"
+        },
+        {
+          "species": "Lucario",
+          "level": 85,
+          "moves": [
+            "Nasty Plot",
+            "Aura Sphere",
+            "Vacuum Wave",
+            "Flash Cannon"
+          ],
+          "item": "Lucarionite",
+          "ability": "Adaptability"
+        }
+      ]
+    },
+    {
+      "id": "agatha-team-a",
+      "name": "Agatha (Team A)",
+      "kind": "elite-four",
+      "types": [
+        "ghost"
+      ],
+      "aceLevel": 85,
+      "location": "Indigo Plateau",
+      "team": [
+        {
+          "species": "Zoroark",
+          "level": 84,
+          "moves": [
+            "Taunt",
+            "Dark Pulse",
+            "Flamethrower",
+            "Sludge Bomb"
+          ],
+          "item": "Focus Sash",
+          "ability": "Illusion"
+        },
+        {
+          "species": "Spectrier",
+          "level": 85,
+          "moves": [
+            "Shadow Ball",
+            "Hidden Power Fighting",
+            "Dark Pulse",
+            "Sleep Talk"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Grim Neigh"
+        },
+        {
+          "species": "Marshadow",
+          "level": 85,
+          "moves": [
+            "Spectral Thief",
+            "Close Combat",
+            "Shadow Sneak",
+            "Bulk Up"
+          ],
+          "item": "Focus Sash",
+          "ability": "Technician"
+        },
+        {
+          "species": "Silvally",
+          "level": 85,
+          "moves": [
+            "Multi-Attack",
+            "Flamethrower",
+            "Thunder Wave",
+            "Parting Shot"
+          ],
+          "item": "Leftovers",
+          "ability": "Battle Armor"
+        },
+        {
+          "species": "Aegislash-Blade",
+          "level": 85,
+          "moves": [
+            "Shadow Ball",
+            "Toxic",
+            "Flash Cannon",
+            "King's Shield"
+          ],
+          "item": "Leftovers",
+          "ability": "Stance Change"
+        },
+        {
+          "species": "Gengar",
+          "level": 85,
+          "moves": [
+            "Shadow Ball",
+            "Sludge Wave",
+            "Nasty Plot",
+            "Thunderbolt"
+          ],
+          "item": "Gengarite",
+          "ability": "Shadow Tag"
+        }
+      ]
+    },
+    {
+      "id": "agatha-team-b",
+      "name": "Agatha (Team B)",
+      "kind": "elite-four",
+      "types": [
+        "ghost"
+      ],
+      "aceLevel": 85,
+      "location": "Indigo Plateau",
+      "team": [
+        {
+          "species": "Grimmsnarl",
+          "level": 84,
+          "moves": [
+            "Spirit Break",
+            "Taunt",
+            "Light Screen",
+            "Reflect"
+          ],
+          "item": "Light Clay",
+          "ability": "Prankster"
+        },
+        {
+          "species": "Spectrier",
+          "level": 85,
+          "moves": [
+            "Shadow Ball",
+            "Dark Pulse",
+            "Hidden Power Fighting",
+            "Sleep Talk"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Grim Neigh"
+        },
+        {
+          "species": "Marshadow",
+          "level": 85,
+          "moves": [
+            "Drain Punch",
+            "Bulk Up",
+            "Spectral Thief",
+            "Shadow Sneak"
+          ],
+          "item": "Focus Sash",
+          "ability": "Technician"
+        },
+        {
+          "species": "Dragapult",
+          "level": 85,
+          "moves": [
+            "Dragon Dance",
+            "Dragon Darts",
+            "Steel Wing",
+            "Phantom Force"
+          ],
+          "item": "Life Orb",
+          "ability": "Cursed Body"
+        },
+        {
+          "species": "Hydreigon",
+          "level": 85,
+          "moves": [
+            "Dark Pulse",
+            "Thunder Wave",
+            "Dragon Pulse",
+            "Flamethrower"
+          ],
+          "item": "Leftovers",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Gengar",
+          "level": 85,
+          "moves": [
+            "Sludge Wave",
+            "Shadow Ball",
+            "Nasty Plot",
+            "Thunderbolt"
+          ],
+          "item": "Gengarite",
+          "ability": "Shadow Tag"
+        }
+      ]
+    },
+    {
+      "id": "lance-team-a",
+      "name": "Lance (Team A)",
+      "kind": "elite-four",
+      "types": [
+        "dragon"
+      ],
+      "aceLevel": 85,
+      "location": "Indigo Plateau",
+      "team": [
+        {
+          "species": "Garchomp",
+          "level": 85,
+          "moves": [
+            "Stealth Rock",
+            "Earthquake",
+            "Stone Edge",
+            "Roar"
+          ],
+          "item": "Focus Sash",
+          "ability": "Rough Skin"
+        },
+        {
+          "species": "Dragonite",
+          "level": 85,
+          "moves": [
+            "Dragon Dance",
+            "Extreme Speed",
+            "Earthquake",
+            "Dual Wingbeat"
+          ],
+          "item": "Lum Berry",
+          "ability": "Multiscale"
+        },
+        {
+          "species": "Dracozolt",
+          "level": 85,
+          "moves": [
+            "Bolt Beak",
+            "Dragon Claw",
+            "Earthquake",
+            "Flamethrower"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Hustle"
+        },
+        {
+          "species": "Melmetal",
+          "level": 85,
+          "moves": [
+            "Double Iron Bash",
+            "Earthquake",
+            "Thunder Punch",
+            "Ice Punch"
+          ],
+          "item": "Assault Vest",
+          "ability": "Iron Fist"
+        },
+        {
+          "species": "Dialga-Origin",
+          "level": 85,
+          "moves": [
+            "Roar of Time",
+            "Rest",
+            "Sleep Talk",
+            "Flamethrower"
+          ],
+          "item": "Adamant Orb"
+        },
+        {
+          "species": "Salamence",
+          "level": 85,
+          "moves": [
+            "Dragon Dance",
+            "Double-Edge",
+            "Fire Fang",
+            "Earthquake"
+          ],
+          "item": "Salamencite",
+          "ability": "Aerilate"
+        }
+      ]
+    },
+    {
+      "id": "lance-team-b",
+      "name": "Lance (Team B)",
+      "kind": "elite-four",
+      "types": [
+        "dragon"
+      ],
+      "aceLevel": 85,
+      "location": "Indigo Plateau",
+      "team": [
+        {
+          "species": "Aerodactyl",
+          "level": 85,
+          "moves": [
+            "Stealth Rock",
+            "Earthquake",
+            "Taunt",
+            "Stone Edge"
+          ],
+          "item": "Focus Sash",
+          "ability": "Rock Head"
+        },
+        {
+          "species": "Dracovish",
+          "level": 85,
+          "moves": [
+            "Fishious Rend",
+            "Outrage",
+            "Psychic Fangs",
+            "Crunch"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Dragonite",
+          "level": 85,
+          "moves": [
+            "Extreme Speed",
+            "Outrage",
+            "Dual Wingbeat",
+            "Earthquake"
+          ],
+          "item": "Choice Band",
+          "ability": "Multiscale"
+        },
+        {
+          "species": "Melmetal",
+          "level": 85,
+          "moves": [
+            "Double Iron Bash",
+            "Earthquake",
+            "Thunder Punch",
+            "Ice Punch"
+          ],
+          "item": "Assault Vest",
+          "ability": "Clear Body"
+        },
+        {
+          "species": "Dialga-Origin",
+          "level": 85,
+          "moves": [
+            "Roar of Time",
+            "Flamethrower",
+            "Rest",
+            "Sleep Talk"
+          ],
+          "item": "Adamant Orb"
+        },
+        {
+          "species": "Salamence",
+          "level": 85,
+          "moves": [
+            "Dragon Dance",
+            "Double-Edge",
+            "Earthquake",
+            "Fire Fang"
+          ],
+          "item": "Salamencite",
+          "ability": "Aerilate"
+        }
+      ]
+    },
+    {
+      "id": "gary",
+      "name": "Gary",
+      "kind": "champion",
+      "types": [],
+      "aceLevel": 85,
+      "location": "Champion",
+      "team": [
+        {
+          "species": "Pheromosa",
+          "level": 85,
+          "moves": [
+            "Triple Axel",
+            "Close Combat",
+            "Poison Jab",
+            "U-turn"
+          ],
+          "item": "Focus Sash",
+          "ability": "Beast Boost"
+        },
+        {
+          "species": "Metagross",
+          "level": 85,
+          "moves": [
+            "Fire Punch",
+            "Zen Headbutt",
+            "Meteor Mash",
+            "Bullet Punch"
+          ],
+          "item": "Metagrossite",
+          "ability": "Clear Body"
+        },
+        {
+          "species": "Groudon-Primal",
+          "level": 85,
+          "moves": [
+            "Thunder Wave",
+            "Precipice Blades",
+            "Stone Edge",
+            "Fire Punch"
+          ],
+          "item": "Red Orb",
+          "ability": "Drought"
+        },
+        {
+          "species": "Yveltal",
+          "level": 85,
+          "moves": [
+            "Heat Wave",
+            "Sucker Punch",
+            "Oblivion Wing"
+          ],
+          "item": "Assault Vest",
+          "ability": "Dark Aura"
+        },
+        {
+          "species": "Eternatus",
+          "level": 85,
+          "moves": [
+            "Flamethrower",
+            "Sludge Bomb",
+            "Dynamax Cannon",
+            "Meteor Beam"
+          ],
+          "item": "Power Herb",
+          "ability": "Pressure"
+        },
+        {
+          "species": "Ditto",
+          "level": 85,
+          "moves": [
+            "Transform"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Imposter"
+        }
+      ]
+    }
+  ]
+}

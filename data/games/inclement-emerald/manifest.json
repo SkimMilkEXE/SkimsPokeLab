@@ -1,0 +1,21 @@
+{
+  "id": "inclement-emerald",
+  "name": "Inclement Emerald",
+  "base": "emerald",
+  "hackVersion": "1.13",
+  "author": "Buffel Saft",
+  "url": "https://www.pokecommunity.com/threads/pok%C3%A9mon-inclement-emerald-a-decomp-difficulty-hack-version-1-13.457039/",
+  "sources": [
+    "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data"
+  ],
+  "verified": false,
+  "overrides": [
+    "encounters",
+    "species",
+    "moves"
+  ],
+  "mechanicsGen": 7,
+  "flags": {
+    "modernMechanics": true
+  }
+}

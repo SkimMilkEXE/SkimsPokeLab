@@ -1,0 +1,73 @@
+{
+  "source": "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data",
+  "moves": {
+    "Triple Kick": {
+      "power": 20
+    },
+    "Self-Destruct": {
+      "power": 100
+    },
+    "Explosion": {
+      "power": 100
+    },
+    "Poison Fang": {
+      "power": 75
+    },
+    "Shadow Claw": {
+      "power": 80
+    },
+    "Parabolic Charge": {
+      "power": 75
+    },
+    "Rock Smash": {
+      "power": 60
+    },
+    "Roar of Time": {
+      "power": 80
+    },
+    "Chloroblast": {
+      "type": "grass",
+      "power": 150
+    },
+    "Infernal Parade": {
+      "type": "ghost",
+      "power": 60
+    },
+    "Hidden Power Grass": {
+      "type": "grass",
+      "power": 60
+    },
+    "Hidden Power Ground": {
+      "type": "ground",
+      "power": 60
+    },
+    "Hidden Power Rock": {
+      "type": "rock",
+      "power": 60
+    },
+    "Hidden Power Bug": {
+      "type": "bug",
+      "power": 60
+    },
+    "Hidden Power Electric": {
+      "type": "electric",
+      "power": 60
+    },
+    "Hidden Power Fire": {
+      "type": "fire",
+      "power": 60
+    },
+    "Hidden Power Fighting": {
+      "type": "fighting",
+      "power": 60
+    },
+    "Hidden Power Dark": {
+      "type": "dark",
+      "power": 60
+    },
+    "Hidden Power Ice": {
+      "type": "ice",
+      "power": 60
+    }
+  }
+}

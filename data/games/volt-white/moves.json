@@ -1,0 +1,145 @@
+{
+  "source": "https://github.com/Bassel-T/nuzlocke.app/tree/2b4f2ec8e0bf4d7112a210b4ac922feedb49662e/src/lib/data",
+  "moves": {
+    "Pin Missile": {
+      "power": 25
+    },
+    "Spike Cannon": {
+      "power": 25
+    },
+    "Comet Punch": {
+      "power": 25
+    },
+    "Arm Thrust": {
+      "power": 25
+    },
+    "Absorb": {
+      "power": 50
+    },
+    "Mega Drain": {
+      "power": 50
+    },
+    "Incinerate": {
+      "power": 50
+    },
+    "Struggle Bug": {
+      "power": 50
+    },
+    "Twister": {
+      "power": 50
+    },
+    "Snarl": {
+      "power": 60
+    },
+    "Cut": {
+      "type": "grass",
+      "power": 60
+    },
+    "Shadow Punch": {
+      "power": 70
+    },
+    "Magnet Bomb": {
+      "power": 70
+    },
+    "Shock Wave": {
+      "power": 70
+    },
+    "Wing Attack": {
+      "power": 75
+    },
+    "Flame Wheel": {
+      "power": 75
+    },
+    "Ice Fang": {
+      "power": 75
+    },
+    "Fire Fang": {
+      "power": 75
+    },
+    "Thunder Fang": {
+      "power": 75
+    },
+    "Bulldoze": {
+      "power": 80
+    },
+    "Shadow Claw": {
+      "power": 80
+    },
+    "Rock Slide": {
+      "power": 80
+    },
+    "Sky Drop": {
+      "power": 80
+    },
+    "Steamroller": {
+      "power": 80
+    },
+    "Fire Punch": {
+      "power": 80
+    },
+    "Thunder Punch": {
+      "power": 80
+    },
+    "Ice Punch": {
+      "power": 80
+    },
+    "Strength": {
+      "type": "rock",
+      "power": 85
+    },
+    "Waterfall": {
+      "power": 85
+    },
+    "Energy Ball": {
+      "power": 90
+    },
+    "Dark Pulse": {
+      "power": 90
+    },
+    "Shadow Ball": {
+      "power": 90
+    },
+    "Horn Leech": {
+      "power": 90
+    },
+    "Needle Arm": {
+      "power": 90
+    },
+    "Power Gem": {
+      "power": 90
+    },
+    "Icicle Crash": {
+      "power": 90
+    },
+    "Dig": {
+      "power": 100
+    },
+    "Dive": {
+      "power": 100
+    },
+    "Fly": {
+      "power": 100
+    },
+    "Fire Pledge": {
+      "power": 100
+    },
+    "Water Pledge": {
+      "power": 100
+    },
+    "Grass Pledge": {
+      "power": 100
+    },
+    "Night Daze": {
+      "power": 100
+    },
+    "Glaciate": {
+      "power": 100
+    },
+    "Freeze Shock": {
+      "power": 180
+    },
+    "Ice Burn": {
+      "power": 180
+    }
+  }
+}

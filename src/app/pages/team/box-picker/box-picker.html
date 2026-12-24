@@ -1,0 +1,33 @@
+<dialog #dialog class="picker" aria-labelledby="box-picker-title" (cancel)="$event.preventDefault(); close()" (close)="closed.emit()">
+  <header class="picker-head">
+    <h2 id="box-picker-title">Add from your box</h2>
+    <button type="button" class="quiet" (click)="close()">Close</button>
+  </header>
+
+  @if (!options().length) {
+    <p class="muted empty">Your box is empty. Log catches on the run screen under Encounters and they land here.</p>
+  }
+  <ul class="options">
+    @for (o of options(); track o.pokemon.id) {
+      <li>
+        <button type="button" class="option" [disabled]="!!o.blocked" (click)="picked.emit(o.pokemon)">
+          <app-sprite [index]="o.sprite" [label]="o.pokemon.species" [size]="40" [shiny]="o.pokemon.shiny" />
+          <span class="text">
+            <strong>{{ o.pokemon.nickname || o.pokemon.species }}</strong>
+            <span class="muted small">
+              {{ o.pokemon.species }}@if (o.pokemon.level) {, Lv {{ o.pokemon.level }}}, caught@if (o.caughtAs) { as {{ o.caughtAs }}} on {{ o.pokemon.area }}
+            </span>
+            @if (o.blocked) {
+              <span class="blocked small">{{ o.blocked }}</span>
+            }
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <footer class="picker-foot">
+    <span class="muted small">Not in your box? Games without encounter data can't log catches.</span>
+    <button type="button" class="quiet" (click)="byHand.emit()">Add by hand from the Pokédex</button>
+  </footer>
+</dialog>

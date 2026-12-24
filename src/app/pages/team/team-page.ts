@@ -6,13 +6,15 @@ import { Boss } from '../../core/bosses';
 import { DexList, DexPokemon, inGame } from '../../core/dex';
 import { problemsByMember } from '../../core/legality';
 import { changeSpecies, formatEvs, newMember, removeMember, setMember } from '../../core/members';
-import { Team, TeamMember } from '../../core/models';
+import { RunPokemon, RunRules, Team, TeamMember } from '../../core/models';
+import { catchFromMember, caughtAs, joinParty, leaveParty, partyBlock } from '../../core/nuzlocke';
 import { toID } from '../../core/names';
 import { Suggestion, Swap } from '../../core/suggest';
 import { teamIssues } from '../../core/team-issues';
 import { UsageSource } from '../../core/usage';
 import { exportTeam } from '../../core/showdown-text';
 import { GameVersion, MODES, playthroughGames, teamGeneration } from '../../core/team-list';
+import { RunRepository } from '../../data/run-repository';
 import { TeamRepository } from '../../data/team-repository';
 import { AutoBuildService } from '../../services/auto-build.service';
 import { HelperService } from '../../services/helper.service';
@@ -26,6 +28,8 @@ import { Icon } from '../../shared/icon/icon';
 import { Sprite } from '../../shared/sprite/sprite';
 import { TypeChip } from '../../shared/type-chip/type-chip';
 import { DexPicker } from '../dex/dex-picker';
+import { RunStore } from '../run/run-store';
+import { BoxOption, BoxPicker } from './box-picker/box-picker';
 
 const SLOTS = [0, 1, 2, 3, 4, 5];
 
@@ -47,7 +51,8 @@ const SHOWN_ISSUES = 3;
 // one team: six cards, name, format or game, and the pokedex picker for filling slots
 @Component({
   selector: 'app-team-page',
-  imports: [DatePipe, RouterLink, Sprite, TypeChip, DexPicker, FormatSelect, Icon],
+  imports: [DatePipe, RouterLink, Sprite, TypeChip, DexPicker, BoxPicker, FormatSelect, Icon],
+  providers: [RunStore], // a nuzlocke party's run: its box fills the slots
   templateUrl: './team-page.html',
   styleUrl: './team-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,6 +66,8 @@ export class TeamPage implements OnInit {
   private readonly helper = inject(HelperService);
   private readonly run = inject(RunService);
   private readonly statsUpdates = inject(StatsUpdateService);
+  private readonly runs = inject(RunRepository);
+  private readonly runStore = inject(RunStore);
   private readonly teamId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly moveSlots = MOVE_SLOTS;
@@ -76,6 +83,8 @@ export class TeamPage implements OnInit {
 
   protected readonly showAdvanced = signal(false);
   protected readonly pickerSlot = signal<number | null>(null);
+  protected readonly byHand = signal(false); // a run's party picked from the pokedex instead of its box
+  private readonly runRules = signal<RunRules | null>(null);
   protected readonly confirmRemoveSlot = signal<number | null>(null);
   protected readonly showExport = signal(false);
   protected readonly copyStatus = signal('');
@@ -117,6 +126,18 @@ export class TeamPage implements OnInit {
   });
 
   protected readonly game = computed(() => this.games().find((g) => g.key === this.team()?.game) ?? null);
+
+  // a nuzlocke party's choices: the run's living boxed catches, with why the rules stop any of them
+  protected readonly boxOptions = computed<BoxOption[]>(() => {
+    const rules = this.runRules();
+    const all = this.runStore.caught();
+    return this.runStore.current().filter((p) => p.status === 'box').map((p) => ({
+      pokemon: p,
+      sprite: this.byShowdownId().get(toID(p.species))?.sprite ?? null,
+      caughtAs: caughtAs(p, this.runStore.encounters()),
+      blocked: (rules ? this.runStore.soulLinkBlock(rules, p.id) : null) ?? partyBlock(p, all),
+    }));
+  });
 
   protected readonly memberCount = computed(() => this.team()?.members.length ?? 0);
   protected readonly slots = SLOTS;
@@ -364,6 +385,10 @@ export class TeamPage implements OnInit {
   async ngOnInit(): Promise<void> {
     try {
       const team = await this.repo.getTeam(this.teamId);
+      if (team?.runId) {
+        const [run] = await Promise.all([this.runs.getRun(team.runId), this.runStore.load(team.runId)]);
+        this.runRules.set(run?.rules ?? null);
+      }
       this.team.set(team);
       this.state.set(team ? 'ready' : 'missing');
     } catch (err) {
@@ -498,6 +523,49 @@ export class TeamPage implements OnInit {
     const member = existing ? changeSpecies(existing, entry.showdown, ability) : newMember(slot, entry.showdown, ability, team.mode);
     this.pickerSlot.set(null);
     await this.save(setMember(team, member));
+  }
+
+  protected openSlot(slot: number): void {
+    this.byHand.set(false);
+    this.pickerSlot.set(slot);
+  }
+
+  // ---------- a nuzlocke party: members come from and go back to the run's box ----------
+
+  protected async pickFromBox(pokemon: RunPokemon): Promise<void> {
+    const slot = this.pickerSlot();
+    this.pickerSlot.set(null);
+    if (slot !== null) await this.addFromBox(pokemon, slot);
+  }
+
+  // joins the party in `slot`, or the first free slot (the side box panel)
+  protected async addFromBox(pokemon: RunPokemon, slot?: number): Promise<void> {
+    const team = this.team();
+    if (!team) return;
+    const result = joinParty(pokemon, this.runStore.caught(), team, slot);
+    if (typeof result === 'string') return this.error.set(result);
+    await this.moveCatch(result);
+  }
+
+  // boxes a member, keeping its set; one added by hand becomes a tracked catch, as on the run screen
+  protected async boxMember(slot: number): Promise<void> {
+    const team = this.team();
+    const member = team?.members.find((m) => m.slot === slot);
+    if (!team?.runId || !member) return;
+    const pokemon = this.runStore.caught().find((p) => p.status === 'party' && p.partySlot === slot)
+      ?? catchFromMember(member, team.runId, crypto.randomUUID(), Date.now());
+    await this.moveCatch(leaveParty(pokemon, team, { status: 'box' }));
+  }
+
+  private async moveCatch(result: { pokemon: RunPokemon; team: Team }): Promise<void> {
+    try {
+      this.error.set(null);
+      await this.runStore.move(result.pokemon, result.team);
+      this.team.set(this.runStore.party());
+    } catch (err) {
+      console.error(err);
+      this.error.set("That couldn't be saved. Open the run to see what's saved.");
+    }
   }
 
   protected async remove(slot: number): Promise<void> {

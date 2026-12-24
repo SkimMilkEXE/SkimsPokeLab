@@ -136,9 +136,14 @@
           } @else if (busy(); as action) {
             <span class="muted">{{ action === 'random' ? 'Picking a random team…' : 'Building sets…' }}</span>
           } @else {
-            <button type="button" class="quiet" (click)="teamAction('random')" [disabled]="!pokemon().length"><app-icon name="dice" />Random team</button>
+            <!-- a run's party comes from its box, so random and clear would leave the catches out of step -->
+            @if (!team.runId) {
+              <button type="button" class="quiet" (click)="teamAction('random')" [disabled]="!pokemon().length"><app-icon name="dice" />Random team</button>
+            }
             <button type="button" class="quiet" (click)="teamAction('build')" [disabled]="!pokemon().length || !team.members.length"><app-icon name="sparkles" />Auto-build everyone</button>
-            <button type="button" class="quiet" (click)="teamAction('clear')" [disabled]="!team.members.length"><app-icon name="x" />Clear</button>
+            @if (!team.runId) {
+              <button type="button" class="quiet" (click)="teamAction('clear')" [disabled]="!team.members.length"><app-icon name="x" />Clear</button>
+            }
           }
         </div>
 
@@ -209,7 +214,12 @@
                   }
                 </ul>
 
-                @if (confirmRemoveSlot() === card.slot) {
+                @if (team.runId) {
+                  <div class="tools" role="group" [attr.aria-label]="name">
+                    <a [routerLink]="['/team', team.id, 'member', card.slot]"><app-icon name="pencil" />Edit</a>
+                    <button type="button" (click)="boxMember(card.slot)">Box</button>
+                  </div>
+                } @else if (confirmRemoveSlot() === card.slot) {
                   <div class="card-actions" role="group" [attr.aria-label]="'Remove ' + name">
                     <span>Remove {{ name }}?</span>
                     <button type="button" class="danger" (click)="remove(card.slot)">Remove</button>
@@ -226,7 +236,7 @@
             } @else {
               <li class="card empty-slot">
                 <span class="slot-number" aria-hidden="true">0{{ card.slot + 1 }}</span>
-                <button type="button" class="add" (click)="pickerSlot.set(card.slot)" [disabled]="!pokemon().length"><app-icon name="plus" />Add Pokémon</button>
+                <button type="button" class="add" (click)="openSlot(card.slot)" [disabled]="!pokemon().length"><app-icon name="plus" />Add Pokémon</button>
               </li>
             }
           }
@@ -286,6 +296,33 @@
             <p class="muted small">Checking types…</p>
           }
         </section>
+
+        @if (team.runId) {
+          <section class="panel issues box" aria-labelledby="box-title">
+            <header class="panel-head">
+              <span class="icon-badge"><app-icon name="users" /></span>
+              <div>
+                <h2 id="box-title">Box</h2>
+                <p class="eyebrow">{{ boxOptions().length }} waiting</p>
+              </div>
+            </header>
+            @if (!boxOptions().length) {
+              <p class="muted small">Nobody in the box. Catches logged on the run screen land here.</p>
+            }
+            <ul class="box-list">
+              @for (o of boxOptions(); track o.pokemon.id) {
+                <li [class.blocked]="!!o.blocked" [title]="o.blocked ?? ''">
+                  <app-sprite [index]="o.sprite" [label]="o.pokemon.species" [size]="32" [shiny]="o.pokemon.shiny" />
+                  <span class="box-name">
+                    <strong>{{ o.pokemon.nickname || o.pokemon.species }}</strong>
+                    <span class="muted small">{{ o.pokemon.species }}@if (o.pokemon.level) {, Lv {{ o.pokemon.level }}}@if (o.blocked) {. {{ o.blocked }}}</span>
+                  </span>
+                  <button type="button" class="quiet" [disabled]="!!o.blocked || memberCount() >= 6" (click)="addFromBox(o.pokemon)" [attr.aria-label]="'Add ' + (o.pokemon.nickname || o.pokemon.species) + ' to the party'">Add</button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
 
         @if (helperState(); as helper) {
           <aside class="helper" aria-labelledby="helper-title" aria-live="polite">
@@ -520,7 +557,9 @@
         </div>
         </div>
 
-        @if (pickerSlot() !== null) {
+        @if (pickerSlot() !== null && team.runId && !byHand()) {
+          <app-box-picker [options]="boxOptions()" (picked)="pickFromBox($event)" (byHand)="byHand.set(true)" (closed)="pickerSlot.set(null)" />
+        } @else if (pickerSlot() !== null) {
           <app-dex-picker
             [pokemon]="pokemon()"
             [allowed]="allowed()"

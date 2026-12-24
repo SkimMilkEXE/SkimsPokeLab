@@ -373,7 +373,7 @@ export class TeamPage implements OnInit {
     }
     try {
       const [pokemon, dexes, versions] = await Promise.all([
-        this.gameData.getPokemon(), this.gameData.getDexes(), this.gameData.getVersions(),
+        this.gameData.getPokemon(this.team()?.game), this.gameData.getDexes(), this.gameData.getVersions(),
       ]);
       this.pokemon.set(pokemon);
       this.dexes.set(dexes);

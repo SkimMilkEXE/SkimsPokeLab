@@ -87,7 +87,7 @@ export class ThreatsPage implements OnInit {
     this.state.set(team ? 'ready' : 'missing');
     if (!team) return;
     try {
-      const [pokemon, versions] = await Promise.all([this.gameData.getPokemon(), this.gameData.getVersions()]);
+      const [pokemon, versions] = await Promise.all([this.gameData.getPokemon(this.team()?.game), this.gameData.getVersions()]);
       this.pokemon.set(pokemon);
       this.games.set(versions);
     } catch (err) {

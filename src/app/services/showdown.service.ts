@@ -7,6 +7,7 @@ import { GameMove, learnLabels, newestGenWithData } from '../core/learnsets';
 import { validatorName } from '../core/legality';
 import { TeamMember } from '../core/models';
 import { toID } from '../core/names';
+import { HackPatch } from '../core/rom-hacks';
 import { NameLookup } from '../core/showdown-text';
 
 // the move fields the editor needs, from a @pkmn/sim move
@@ -240,11 +241,13 @@ export class ShowdownService {
   }
 
   // each known move's type (lowercase), category and priority, for move chips, attack coverage and roles
-  async moveInfo(names: string[], gen: number): Promise<Map<string, { type: string; category: MoveOption['category']; priority: number }>> {
+  // a rom hack's patch swaps in its changed move types
+  async moveInfo(names: string[], gen: number, patch?: HackPatch | null): Promise<Map<string, { type: string; category: MoveOption['category']; priority: number }>> {
     const dex = await this.dex(gen);
     return new Map(names.flatMap((name) => {
       const move = dex.moves.get(name);
-      return move.exists ? [[name, { type: move.type.toLowerCase(), category: move.category, priority: move.priority }] as const] : [];
+      const type = patch?.moves.get(toID(name))?.type ?? move.type;
+      return move.exists ? [[name, { type: type.toLowerCase(), category: move.category, priority: move.priority }] as const] : [];
     }));
   }
 

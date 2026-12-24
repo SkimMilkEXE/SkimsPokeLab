@@ -149,12 +149,12 @@ export class AnalysisPage implements OnInit {
     if (!team) return;
 
     try {
-      const [pokemon, versions] = await Promise.all([this.gameData.getPokemon(), this.gameData.getVersions()]);
+      const [pokemon, versions] = await Promise.all([this.gameData.getPokemon(this.team()?.game), this.gameData.getVersions()]);
       this.pokemon.set(pokemon);
       this.games.set(versions);
       const moves = [...new Set(team.members.flatMap((m) => m.moves))];
       const [chart, info, doubles] = await Promise.all([
-        this.showdown.typeChart(this.gen()), this.showdown.moveInfo(moves, this.gen()),
+        this.showdown.typeChart(this.gen()), this.showdown.moveInfo(moves, this.gen(), await this.gameData.getPatch(team.game)),
         team.mode === 'competitive' ? this.showdown.isDoubles(team.format) : Promise.resolve(null),
       ]);
       this.chart.set(chart);

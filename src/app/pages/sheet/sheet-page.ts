@@ -113,7 +113,7 @@ export class SheetPage implements OnInit {
     this.layout.set(defaultLayout(team));
 
     try {
-      const [pokemon, versions] = await Promise.all([this.gameData.getPokemon(), this.gameData.getVersions()]);
+      const [pokemon, versions] = await Promise.all([this.gameData.getPokemon(this.team()?.game), this.gameData.getVersions()]);
       this.pokemon.set(pokemon);
       this.games.set(versions);
     } catch (err) {
@@ -131,7 +131,7 @@ export class SheetPage implements OnInit {
     // move colors are a nice-to-have; the sheet still works without them
     try {
       const moves = [...new Set(team.members.flatMap((m) => m.moves))];
-      this.moveTypes.set(await this.showdown.moveInfo(moves, teamGeneration(team, this.games())));
+      this.moveTypes.set(await this.showdown.moveInfo(moves, teamGeneration(team, this.games()), await this.gameData.getPatch(team.game)));
     } catch (err) {
       console.error(err);
     }

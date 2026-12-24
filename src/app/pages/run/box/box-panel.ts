@@ -34,7 +34,7 @@ export class BoxPanel {
   protected readonly diedTo = signal('');
 
   private readonly sprites = resource({
-    loader: async () => new Map((await this.gameData.getPokemon()).flatMap((p) => (p.showdown ? [[toID(p.showdown), p.sprite] as const] : []))),
+    loader: async () => new Map((await this.gameData.getPokemon(this.run().game)).flatMap((p) => (p.showdown ? [[toID(p.showdown), p.sprite] as const] : []))),
   });
 
   private readonly byStatus = (status: RunPokemon['status']) =>

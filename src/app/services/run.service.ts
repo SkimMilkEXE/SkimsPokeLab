@@ -45,7 +45,7 @@ export class RunService {
   // partner version or either version lacks encounter data
   async exclusives(game: string): Promise<((p: DexPokemon) => ExclusiveMark | null) | null> {
     const [versions, pokemon, evolutions] = await Promise.all([
-      this.gameData.getVersions(), this.gameData.getPokemon(), this.gameData.getEvolutions(),
+      this.gameData.getVersions(), this.gameData.getPokemon(game), this.gameData.getEvolutions(),
     ]);
     const mine = versions.find((v) => v.key === game);
     const partner = versions.find((v) => v.versionGroup === mine?.versionGroup && v.key !== game);
@@ -61,7 +61,7 @@ export class RunService {
   async whereToCatch(game: string, entry: DexPokemon): Promise<{ via: DexPokemon | null; rows: CatchRow[]; hasData: boolean }> {
     const versions = await this.gameData.getVersions();
     const [rows, pokemon, evolutions, methods, conditions] = await Promise.all([
-      this.encounters(versions, game), this.gameData.getPokemon(), this.gameData.getEvolutions(),
+      this.encounters(versions, game), this.gameData.getPokemon(game), this.gameData.getEvolutions(),
       this.gameData.getEncounterMethods(), this.gameData.getEncounterConditions(),
     ]);
     const defaults = new Map(pokemon.filter((p) => p.isDefault).map((p) => [p.speciesId, p]));
@@ -78,7 +78,7 @@ export class RunService {
   // every evolution still ahead of `entry` in one version, in chain order (charmander: charmeleon, then charizard)
   async evolutions(game: string, entry: DexPokemon): Promise<EvolutionStep[]> {
     const [versions, pokemon, dexes, rows] = await Promise.all([
-      this.gameData.getVersions(), this.gameData.getPokemon(), this.gameData.getDexes(), this.gameData.getEvolutions(),
+      this.gameData.getVersions(), this.gameData.getPokemon(game), this.gameData.getDexes(), this.gameData.getEvolutions(),
     ]);
     const version = versions.find((v) => v.key === game);
     if (!version) return [];
@@ -114,9 +114,9 @@ export class RunService {
     const versions = await this.gameData.getVersions();
     const [chart, moves, encounters, pokemon, evolutions, learnset] = await Promise.all([
       this.showdown.typeChart(gen),
-      this.showdown.moveInfo(members.flatMap((m) => m.member.moves), gen),
+      this.showdown.moveInfo(members.flatMap((m) => m.member.moves), gen, await this.gameData.getPatch(game.key)),
       this.encounters(versions, game.key),
-      this.gameData.getPokemon(),
+      this.gameData.getPokemon(game.key),
       this.gameData.getEvolutions(),
       this.gameData.getLearnset(game.versionGroup),
     ]);
@@ -162,7 +162,7 @@ export class RunService {
   async nuzlocke(game: string): Promise<{ areas: RunArea[]; byId: Map<number, DexPokemon>; family: (species: string) => string }> {
     const versions = await this.gameData.getVersions();
     const [rows, pokemon, evolutions, dexes] = await Promise.all([
-      this.encounters(versions, game), this.gameData.getPokemon(), this.gameData.getEvolutions(), this.gameData.getDexes(),
+      this.encounters(versions, game), this.gameData.getPokemon(game), this.gameData.getEvolutions(), this.gameData.getDexes(),
     ]);
     const chain = familyOf(evolutions);
     const regional = dexes.find((d) => d.key === versions.find((v) => v.key === game)?.pokedexes[0]);
@@ -218,8 +218,9 @@ export class RunService {
     const game = (await this.gameData.getVersions()).find((v) => v.key === gameKey);
     if (!game || !boss.team?.length) return null;
     const gen = game.generation;
-    const [chart, pokemon, learnset] = await Promise.all([
-      this.showdown.typeChart(gen), this.gameData.getPokemon(), this.gameData.getLearnset(game.versionGroup),
+    const [chart, pokemon, learnset, patch] = await Promise.all([
+      this.showdown.typeChart(gen), this.gameData.getPokemon(gameKey), this.gameData.getLearnset(game.versionGroup),
+      this.gameData.getPatch(gameKey),
     ]);
     // shortcut: types are today's (a gen 3 mr. mime counts as fairy); use per-generation types if estimates look off
     const byName = new Map(pokemon.flatMap((p) => (p.showdown ? [[toID(p.showdown), p] as const] : [])));
@@ -236,7 +237,7 @@ export class RunService {
       };
     };
     const request: Omit<BossPrepRequest, 'candidates'> = {
-      kind: 'boss-prep', gen, boss: boss.name, cap, chart,
+      kind: 'boss-prep', gen, boss: boss.name, cap, chart, patch,
       team: boss.team.map((p) => ({ ...p, types: byName.get(toID(p.species))?.types ?? [] })),
     };
     return { request, candidate };

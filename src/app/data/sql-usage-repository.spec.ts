@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { parseChaos } from '../core/usage';
-import { CHAOS } from '../core/usage.spec';
+import { CHAOS } from '../core/test-usage';
 import { MemoryUsageRepository } from './memory-usage-repository';
 import { runMigrations, SqlDb } from './migrations/migrations';
 import { SqlUsageRepository } from './sql-usage-repository';

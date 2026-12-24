@@ -2,7 +2,7 @@ import { Boss } from './bosses';
 import { makeCatch } from '../data/test-runs';
 import { newMember } from './members';
 import { RunEncounter } from './models';
-import { catchFromMember, checkEncounter, fallenText, starterSpecies, upcomingFinds, DEFAULT_RULES, EncounterCheck, joinParty, leaveParty, levelCap, newRun, nextBoss, partyBlock, runAreas } from './nuzlocke';
+import { catchFromMember, caughtAs, checkEncounter, currentForm, evolveCatch, evolvedAbility, fallenText, starterSpecies, upcomingFinds, DEFAULT_RULES, EncounterCheck, joinParty, leaveParty, levelCap, newRun, nextBoss, partyBlock, runAreas } from './nuzlocke';
 
 const boss = (id: string, aceLevel: number): Boss => ({ id, name: id, kind: 'gym', types: ['rock'], aceLevel, badge: 'x' });
 const bosses = [boss('roxanne', 15), boss('brawly', 19), boss('wattson', 24)];
@@ -146,6 +146,13 @@ describe('joinParty and leaveParty', () => {
     expect(joined.team.members).toEqual([expect.objectContaining({ slot: 0, species: 'Mudkip', nickname: 'Mud', level: 7, moves: [] })]);
   });
 
+  it('uses the slot asked for when it is free', () => {
+    const joined = joinParty(mud, [mud], team, 3) as Exclude<ReturnType<typeof joinParty>, string>;
+    expect(joined.pokemon.partySlot).toBe(3);
+    const taken = joinParty(mud, [mud], joined.team, 3) as Exclude<ReturnType<typeof joinParty>, string>;
+    expect(taken.pokemon.partySlot).toBe(0); // slot 3 is used, so the first free one
+  });
+
   it('keeps the party set when boxed, and brings it back', () => {
     const joined = joinParty(mud, [mud], team) as Exclude<ReturnType<typeof joinParty>, string>;
     const trained = { ...joined.team, members: [{ ...joined.team.members[0], level: 16, moves: ['Water Gun'] }] };
@@ -236,5 +243,52 @@ describe('upcomingFinds', () => {
     ];
     const finds = upcomingFinds(runAreas(rows), [], new Set(), (id) => names[id], (s) => families[s], 1);
     expect(finds).toEqual([{ area: 'Route 104', species: 'Lotad' }]);
+  });
+});
+
+describe('evolving', () => {
+  const { team } = newRun({ id: 'r', teamId: 't', name: 'Run', game: 'emerald', rules: DEFAULT_RULES, now: 1 });
+  const duo = makeCatch('d', 'r', { species: 'Doduo', level: 2 });
+  const joined = joinParty(duo, [duo], team) as Exclude<ReturnType<typeof joinParty>, string>;
+  const withMoves = { ...joined.team, members: [{ ...joined.team.members[0], moves: ['Peck', 'Growl'], ability: 'Run Away' }] };
+
+  it('shows a party catch as its member on the team', () => {
+    const evolved = { ...withMoves, members: [{ ...withMoves.members[0], species: 'Dodrio', level: 31, nickname: 'Zoom' }] };
+    expect(currentForm(joined.pokemon, evolved)).toMatchObject({ species: 'Dodrio', level: 31, nickname: 'Zoom' });
+    expect(currentForm(duo, evolved)).toBe(duo); // boxed: its own record
+  });
+
+  it('keeps an evolution made in the editor through the box and back', () => {
+    const evolved = { ...withMoves, members: [{ ...withMoves.members[0], species: 'Dodrio' }] };
+    const boxed = leaveParty(joined.pokemon, evolved, { status: 'box' });
+    expect(boxed.pokemon.species).toBe('Dodrio');
+    const back = joinParty(boxed.pokemon, [boxed.pokemon], boxed.team) as Exclude<ReturnType<typeof joinParty>, string>;
+    expect(back.team.members[0]).toMatchObject({ species: 'Dodrio', moves: ['Peck', 'Growl'] });
+  });
+
+  it('evolves a party member on the team, keeping its moves', () => {
+    const result = evolveCatch(joined.pokemon, withMoves, 'Dodrio', () => 'Run Away');
+    expect(result.team.members[0]).toMatchObject({ species: 'Dodrio', moves: ['Peck', 'Growl'], ability: 'Run Away' });
+    expect(result.pokemon.species).toBe('Dodrio');
+  });
+
+  it('evolves a boxed catch and the set it keeps', () => {
+    const boxed = leaveParty(joined.pokemon, withMoves, { status: 'box' });
+    const result = evolveCatch(boxed.pokemon, boxed.team, 'Dodrio', (a) => a);
+    expect(result.pokemon).toMatchObject({ species: 'Dodrio', set: expect.objectContaining({ species: 'Dodrio', moves: ['Peck', 'Growl'] }) });
+    expect(result.team).toBe(boxed.team);
+  });
+
+  it('keeps the ability slot', () => {
+    expect(evolvedAbility('Run Away', ['Run Away', 'Early Bird'], ['Run Away', 'Early Bird'])).toBe('Run Away');
+    expect(evolvedAbility('Torrent', ['Torrent', 'Damp'], ['Blaze', 'Flash Fire'])).toBe('Blaze');
+    expect(evolvedAbility('Damp', ['Torrent', 'Damp'], ['Blaze'])).toBe('Blaze');
+    expect(evolvedAbility(null, [], [])).toBeNull();
+  });
+
+  it('remembers what was first caught', () => {
+    const enc: RunEncounter[] = [{ runId: 'r', area: 'Route 201', species: 'Doduo', outcome: 'caught', runPokemonId: 'd' }];
+    expect(caughtAs({ ...duo, species: 'Dodrio' }, enc)).toBe('Doduo');
+    expect(caughtAs(duo, enc)).toBeNull();
   });
 });

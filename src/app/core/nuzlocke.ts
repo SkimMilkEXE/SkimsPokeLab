@@ -2,7 +2,7 @@ import { Boss } from './bosses';
 import { Encounter } from './encounters';
 import { plainCatch } from './run-helper';
 import { newMember, removeMember, setMember } from './members';
-import { Run, RunEncounter, RunPokemon, RunRules, Team, TeamMember } from './models';
+import { BooleanRule, Run, RunEncounter, RunPokemon, RunRules, Team, TeamMember } from './models';
 import { createTeam } from './team-list';
 
 // nuzlocke rules as plain functions (plan 4.3, milestone 8)
@@ -10,7 +10,7 @@ import { createTeam } from './team-list';
 export const DEFAULT_RULES: RunRules = { dupes: true, shiny: true, species: false, setMode: false };
 
 // what each optional clause means, for the new run form
-export const RULE_INFO: { key: keyof RunRules; label: string; note: string }[] = [
+export const RULE_INFO: { key: BooleanRule; label: string; note: string }[] = [
   { key: 'dupes', label: 'Dupes clause', note: "If the first Pokémon in an area is one you've already caught (or its evolution family), you can try again." },
   { key: 'shiny', label: 'Shiny clause', note: "A shiny can always be caught, and it doesn't use up the area's encounter." },
   { key: 'species', label: 'Species clause', note: 'Never more than one Pokémon from the same evolution family in the whole run.' },
@@ -87,15 +87,15 @@ export function partyBlock(pokemon: RunPokemon, all: RunPokemon[]): string | nul
   return party >= 6 ? 'Your party is full. Box someone first.' : null;
 }
 
-// moves a catch into the party's first free slot, with the set it had when it left (or a fresh one).
-// returns why it can't join instead when the rules or a full party say no
-export function joinParty(pokemon: RunPokemon, all: RunPokemon[], team: Team): { pokemon: RunPokemon; team: Team } | string {
+// moves a catch into the party, in `preferred` if that slot is free or else the first free one, with the set it
+// had when it left (or a fresh one). returns why it can't join instead when the rules or a full party say no
+export function joinParty(pokemon: RunPokemon, all: RunPokemon[], team: Team, preferred?: number): { pokemon: RunPokemon; team: Team } | string {
   const blocked = partyBlock(pokemon, all);
   if (blocked) return blocked;
   if (pokemon.status === 'party') return `${nameOf(pokemon)} is already in your party.`;
   // a catch keeps its party slot even if its member was removed on the team screen, and the database allows one per slot
   const used = new Set([...team.members.map((m) => m.slot), ...all.flatMap((p) => (p.status === 'party' ? [p.partySlot] : []))]);
-  const slot = [0, 1, 2, 3, 4, 5].find((s) => !used.has(s));
+  const slot = preferred !== undefined && !used.has(preferred) ? preferred : [0, 1, 2, 3, 4, 5].find((s) => !used.has(s));
   if (slot === undefined) return 'Your party is full. Box someone first.';
   const set = pokemon.set ?? newMember(slot, pokemon.species, null, 'nuzlocke');
   const member = { ...set, slot, species: pokemon.species, nickname: pokemon.nickname, level: pokemon.level ?? set.level, shiny: pokemon.shiny };
@@ -130,6 +130,7 @@ export function leaveParty(pokemon: RunPokemon, team: Team, to: LeaveParty): { p
       status: to.status,
       partySlot: null,
       set: member ?? pokemon.set,
+      species: member?.species ?? pokemon.species, // evolved in the editor while in the party
       level: member?.level ?? pokemon.level,
       nickname: member ? member.nickname : pokemon.nickname,
       shiny: member ? member.shiny : pokemon.shiny, // the editor's shiny toggle carries over
@@ -249,4 +250,37 @@ export function runAreas(rows: Encounter[], starters: number[] = []): RunArea[] 
       : Infinity;
   }
   return [...byName.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+}
+
+// a catch as it is now. while in the party its member on the team is the truth: evolved, levelled or renamed there
+export function currentForm(pokemon: RunPokemon, team: Team | null): RunPokemon {
+  const member = pokemon.status === 'party' ? team?.members.find((m) => m.slot === pokemon.partySlot) : undefined;
+  return member ? { ...pokemon, species: member.species, level: member.level, nickname: member.nickname, shiny: member.shiny } : pokemon;
+}
+
+// what you first caught, when it has evolved or changed form since; null when it hasn't
+export function caughtAs(pokemon: RunPokemon, encounters: RunEncounter[]): string | null {
+  const first = encounters.find((e) => e.runPokemonId === pokemon.id)?.species;
+  return first && first !== pokemon.species ? first : null;
+}
+
+// the ability after evolving: the same one if the new species has it, else the one in the same slot
+// (evolution keeps the ability slot), else its first
+export function evolvedAbility(ability: string | null, from: string[], into: string[]): string | null {
+  if (ability && into.includes(ability)) return ability;
+  const slot = ability ? from.indexOf(ability) : -1;
+  return into[slot] ?? into[0] ?? ability;
+}
+
+// evolves a catch, keeping its moves, nickname, level and the rest of its set. a party member changes on the
+// team; a boxed catch changes its record and the set it keeps for the party
+export function evolveCatch(
+  pokemon: RunPokemon, team: Team, into: string, ability: (current: string | null) => string | null,
+): { pokemon: RunPokemon; team: Team } {
+  const member = pokemon.status === 'party' ? team.members.find((m) => m.slot === pokemon.partySlot) : undefined;
+  const evolve = (m: TeamMember): TeamMember => ({ ...m, species: into, ability: ability(m.ability) });
+  return {
+    pokemon: { ...pokemon, species: into, set: pokemon.set ? evolve(pokemon.set) : null },
+    team: member ? setMember(team, evolve(member)) : team,
+  };
 }

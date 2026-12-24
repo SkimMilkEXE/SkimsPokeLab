@@ -66,6 +66,7 @@ There's no account and no tracking. Your teams stay on your computer.
 
 - **Pokédex, encounters, evolutions, learnsets and sprites:** [PokéAPI](https://pokeapi.co/), built into the app.
 - **Encounters for Brilliant Diamond, Shining Pearl, Scarlet and Violet:** the open-source [Pokémon Nuzlocke Tracker](https://github.com/Bassel-T/nuzlocke.app) (BSD 3-Clause), since PokéAPI has none for those games.
+- **Renegade Platinum:** areas, boss teams and Pokémon and move changes from the same tracker. The hack is made by [Drayano](https://projectpokemon.org/home/profile/5596-drayano/content/).
 - **Format rules and legality:** [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), through [`@pkmn/sim`](https://github.com/pkmn/ps).
 - **Damage calcs:** [`@smogon/calc`](https://github.com/smogon/damage-calc), the same calculator Showdown uses.
 - **Usage stats:** [Smogon](https://www.smogon.com/stats/) monthly statistics. Only the numbers are used, never Smogon's written sets.

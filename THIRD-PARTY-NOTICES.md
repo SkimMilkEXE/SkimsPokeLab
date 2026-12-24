@@ -48,6 +48,8 @@ Gym leader, Elite Four and champion teams and levels in `data/games/*/bosses.jso
 
 The areas and species for Brilliant Diamond, Shining Pearl, Scarlet and Violet (`src/assets/data/encounters/`), which PokéAPI has no encounters for, come from `src/lib/data/routes.json` in the open-source Pokémon Nuzlocke Tracker ([github.com/Bassel-T/nuzlocke.app](https://github.com/Bassel-T/nuzlocke.app), forked from domtronn/nuzlocke.app), pinned to commit `2b4f2ec`. Converted by `scripts/build-data.mjs`; only species per area and the story order are used.
 
+The Renegade Platinum files in `data/games/renegade-platinum/` (areas, gym leader, Elite Four and Champion teams, and Pokémon and move changes) come from the same tracker's `routes.json`, `league.json` and `patches.json` at the same commit, converted by `scripts/build-data.mjs`. Renegade Platinum is made by [Drayano](https://projectpokemon.org/home/profile/5596-drayano/content/); the app links only to his page and never to the hack itself.
+
 ```text
 BSD 3-Clause License
 

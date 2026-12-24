@@ -1,8 +1,7 @@
 import { isDevMode, signal } from '@angular/core';
 
-// the soul link relay (relay/ folder). `npm run dev` there serves it on port 8787 for testing.
-// shortcut: the deployed address is set here by hand after `npm run deploy`; move it to settings if others host relays
-export const RELAY_URL = isDevMode() ? 'ws://localhost:8787' : '';
+// the soul link relay (relay/ folder). dev builds use `npm run dev` there (port 8787), release builds the deployed one
+export const RELAY_URL = isDevMode() ? 'ws://localhost:8787' : 'wss://skims-pokelab-relay.richardhurley374.workers.dev';
 
 export type LiveStatus = 'off' | 'connecting' | 'live' | 'offline';
 

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
 import { EncounterOutcome, Run, RunEncounter, RunPokemon } from '../../../core/models';
 import { checkEncounter, RunArea } from '../../../core/nuzlocke';
+import { toID } from '../../../core/names';
 import { RunStore } from '../run-store';
 import { RunService } from '../../../services/run.service';
 import { Icon } from '../../../shared/icon/icon';
@@ -43,6 +44,16 @@ export class EncountersPanel {
 
   protected readonly encounters = this.store.encounters;
   protected readonly caught = this.store.caught;
+
+  // soul link: what your partner found in each area, by area id (manual links aren't followed here)
+  protected readonly partnerFinds = computed(() => {
+    const partner = this.store.partner();
+    if (!this.run().rules.soulLink || !partner) return new Map<string, string>();
+    const name = new Map(partner.snapshot.pokemon.map((p) => [p.id, p.nickname || p.species]));
+    return new Map(partner.snapshot.encounters.filter((e) => e.outcome !== 'dupe').map((e) => [toID(e.area), e.pokemonId ? name.get(e.pokemonId) ?? 'caught' : 'nothing']));
+  });
+  protected readonly partnerName = computed(() => this.store.partner()?.trainer ?? '');
+  protected readonly toID = toID;
   protected readonly error = signal<string | null>(null);
   protected readonly saving = signal(false);
 
@@ -59,7 +70,7 @@ export class EncountersPanel {
     return (found?.areas ?? []).map((area) => ({
       area,
       encounter: byArea.get(area.name) ?? null,
-      catches: this.caught().filter((p) => p.area === area.name),
+      catches: this.store.current().filter((p) => p.area === area.name), // as they are now, evolved or levelled
     }));
   });
 

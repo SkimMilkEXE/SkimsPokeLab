@@ -2,6 +2,13 @@ import { SqlDb } from './migrations/migrations';
 import { SqlRunRepository } from './sql-run-repository';
 import { makeCatch, makeRun } from './test-runs';
 import { makeMember } from './test-teams';
+import { RunPartner } from '../core/soul-link';
+
+const partner = (runId: string): RunPartner => ({
+  runId, partnerRunId: 'theirs', trainer: 'May', changedAt: 10, importedAt: 20,
+  snapshot: { runId: 'theirs', trainer: 'May', game: 'sapphire', rules: makeRun('x').rules, sentAt: 10, pokemon: [], encounters: [], bosses: [] },
+});
+
 
 // records queries and answers selects with canned rows
 function fakeDb(rows: unknown[] = []) {
@@ -52,5 +59,20 @@ describe('SqlRunRepository', () => {
       party_slot: 2, died_at: null, died_to: null, set_json: JSON.stringify(caught.set), caught_at: 1000,
     }]);
     expect(await new SqlRunRepository(Promise.resolve(db)).listPokemon('r1')).toEqual([caught]);
+  });
+
+  it('saves and reads a soul link partner and its area links', async () => {
+    const { db, executed } = fakeDb();
+    const repo = new SqlRunRepository(Promise.resolve(db));
+    await repo.savePartner(partner('r1'));
+    await repo.saveLink('r1', { myArea: 'A', partnerArea: 'B' });
+    await repo.deleteLink('r1', 'A');
+    await repo.removePartner('r1');
+    expect(executed.every(bindsMatch)).toBe(true);
+    const p = partner('r1');
+    const { db: read } = fakeDb([{
+      run_id: 'r1', partner_run_id: 'theirs', trainer: 'May', snapshot_json: JSON.stringify(p.snapshot), changed_at: 10, imported_at: 20,
+    }]);
+    expect(await new SqlRunRepository(Promise.resolve(read)).getPartner('r1')).toEqual(p);
   });
 });

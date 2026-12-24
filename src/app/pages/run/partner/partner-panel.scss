@@ -1,0 +1,205 @@
+.panel {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+}
+
+h3 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--text-s);
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.small {
+  font-size: var(--text-xs);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.note {
+  color: var(--good-ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+}
+
+// your code and theirs side by side, stacked on narrow screens
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-3);
+}
+
+.code-box {
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--sunken);
+
+  h3 {
+    margin-top: 0;
+  }
+
+  p {
+    margin: 0 0 var(--space-2);
+  }
+}
+
+// live sync status and the room code box
+.live {
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .pill.online {
+    background: var(--good-bg);
+    color: var(--good-ink);
+  }
+
+  .pill.offline {
+    background: var(--bad-bg);
+    color: var(--bad-ink);
+  }
+
+  .room {
+    font-family: Consolas, 'Cascadia Mono', monospace;
+    letter-spacing: 0.08em;
+  }
+}
+
+.join {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    text-transform: uppercase;
+  }
+}
+
+.paste textarea {
+  width: 100%;
+  margin-bottom: var(--space-2);
+  font: 0.8rem/1.4 Consolas, 'Cascadia Mono', monospace; // codes are one long word
+  word-break: break-all;
+  resize: vertical;
+}
+
+.issues {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border-left: 3px solid var(--danger);
+    border-radius: var(--radius-control);
+    background: var(--sunken);
+
+    span {
+      flex: 1;
+      min-width: 12rem;
+    }
+  }
+}
+
+.pairs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pairs {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// area, your catch, theirs, state
+.pair {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--sunken);
+
+  &.dead app-sprite,
+  &.broken app-sprite {
+    filter: grayscale(1);
+    opacity: 0.7;
+  }
+
+  &.dead .pill,
+  &.broken .pill {
+    background: var(--bad-bg);
+    color: var(--bad-ink);
+  }
+
+  &.alive .pill {
+    background: var(--good-bg);
+    color: var(--good-ink);
+  }
+
+  @media (width < 40rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.area,
+.side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.area {
+  flex-direction: column;
+  align-items: start;
+}
+
+.link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+}
+
+.unlink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

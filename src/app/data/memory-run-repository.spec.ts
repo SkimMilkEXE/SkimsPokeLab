@@ -2,6 +2,13 @@ import { MemoryRunRepository } from './memory-run-repository';
 import { MemoryTeamRepository } from './memory-team-repository';
 import { makeTeam } from './test-teams';
 import { makeCatch, makeRun } from './test-runs';
+import { RunPartner } from '../core/soul-link';
+
+const partner = (runId: string): RunPartner => ({
+  runId, partnerRunId: 'theirs', trainer: 'May', changedAt: 10, importedAt: 20,
+  snapshot: { runId: 'theirs', trainer: 'May', game: 'sapphire', rules: makeRun('x').rules, sentAt: 10, pokemon: [], encounters: [], bosses: [] },
+});
+
 
 async function setup() {
   const teams = new MemoryTeamRepository();
@@ -70,5 +77,21 @@ describe('MemoryRunRepository', () => {
     expect(await repo.listBosses('r1')).toEqual([]);
     expect((await repo.listPokemon('r2')).length).toBe(1);
     expect((await teams.listTeams()).map((t) => t.id)).toEqual(['other']);
+  });
+
+  it('keeps one soul link partner and manual area links per run, removed together and with the run', async () => {
+    const { repo } = await setup();
+    await repo.savePartner(partner('r1'));
+    await repo.saveLink('r1', { myArea: 'Mt. Pyre', partnerArea: 'Mount Pyre' });
+    await repo.saveLink('r1', { myArea: 'Mt. Pyre', partnerArea: 'Pyre' });
+    expect((await repo.getPartner('r1'))?.trainer).toBe('May');
+    expect(await repo.listLinks('r1')).toEqual([{ myArea: 'Mt. Pyre', partnerArea: 'Pyre' }]);
+    await repo.removePartner('r1');
+    expect(await repo.getPartner('r1')).toBeNull();
+    expect(await repo.listLinks('r1')).toEqual([]);
+    await repo.savePartner(partner('r1'));
+    await repo.deleteRun('r1');
+    expect(await repo.getPartner('r1')).toBeNull();
+    await expect(repo.savePartner(partner('nope'))).rejects.toThrow();
   });
 });

@@ -1,4 +1,5 @@
 import { Run, RunBoss, RunEncounter, RunPokemon } from '../core/models';
+import { AreaLink, RunPartner } from '../core/soul-link';
 import { RunRepository } from './run-repository';
 import { TeamRepository } from './team-repository';
 
@@ -9,6 +10,8 @@ export class MemoryRunRepository extends RunRepository {
   private pokemon = new Map<string, RunPokemon>();
   private encounters = new Map<string, RunEncounter>(); // key: run id + area
   private bosses = new Map<string, RunBoss>(); // key: run id + boss id
+  private partners = new Map<string, RunPartner>(); // key: run id
+  private links = new Map<string, AreaLink[]>(); // key: run id
 
   constructor(private readonly teams: TeamRepository) {
     super();
@@ -32,6 +35,7 @@ export class MemoryRunRepository extends RunRepository {
     for (const [key, p] of this.pokemon) if (p.runId === id) this.pokemon.delete(key);
     for (const [key, e] of this.encounters) if (e.runId === id) this.encounters.delete(key);
     for (const [key, b] of this.bosses) if (b.runId === id) this.bosses.delete(key);
+    await this.removePartner(id);
     for (const team of await this.teams.listTeams()) if (team.runId === id) await this.teams.deleteTeam(team.id);
   }
 
@@ -85,6 +89,34 @@ export class MemoryRunRepository extends RunRepository {
     }
     this.requireRun(runId);
     this.bosses.set(key, { runId, bossId, beatenAt });
+  }
+
+  async getPartner(runId: string): Promise<RunPartner | null> {
+    const partner = this.partners.get(runId);
+    return partner ? structuredClone(partner) : null;
+  }
+
+  async savePartner(partner: RunPartner): Promise<void> {
+    this.requireRun(partner.runId);
+    this.partners.set(partner.runId, structuredClone(partner));
+  }
+
+  async removePartner(runId: string): Promise<void> {
+    this.partners.delete(runId);
+    this.links.delete(runId);
+  }
+
+  async listLinks(runId: string): Promise<AreaLink[]> {
+    return (this.links.get(runId) ?? []).map((l) => ({ ...l }));
+  }
+
+  async saveLink(runId: string, link: AreaLink): Promise<void> {
+    this.requireRun(runId);
+    this.links.set(runId, [...(this.links.get(runId) ?? []).filter((l) => l.myArea !== link.myArea), { ...link }]);
+  }
+
+  async deleteLink(runId: string, myArea: string): Promise<void> {
+    this.links.set(runId, (this.links.get(runId) ?? []).filter((l) => l.myArea !== myArea));
   }
 
   // same as the sql foreign key

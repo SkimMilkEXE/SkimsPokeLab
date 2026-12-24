@@ -17,6 +17,9 @@
     <div class="layout">
       <div class="main">
         <app-boss-prep-panel [run]="run" [boss]="next()" [cap]="next()?.aceLevel ?? null" />
+        @if (run.rules.soulLink) {
+          <app-partner-panel [run]="run" [beaten]="beaten()" (runChange)="runSaved($event)" />
+        }
         <app-encounters-panel [run]="run" />
 
         <section class="panel" aria-labelledby="bosses-title">
@@ -84,6 +87,12 @@
             @for (rule of ruleInfo; track rule.key) {
               @if (run.rules[rule.key]) {
                 <li>{{ rule.label }}</li>
+              }
+            }
+            @if (run.rules.soulLink) {
+              <li>Soul Link@if (run.rules.linkStarters) {, starters linked}</li>
+              @if (run.rules.typeClause && run.rules.typeClause !== 'off') {
+                <li>{{ soulLinkInfo.typeClause[run.rules.typeClause] }}</li>
               }
             }
           </ul>

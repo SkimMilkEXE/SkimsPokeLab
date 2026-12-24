@@ -1,0 +1,151 @@
+<section class="panel" aria-labelledby="partner-title">
+  <header class="panel-head">
+    <span class="icon-badge"><app-icon name="users" /></span>
+    <div>
+      <p class="eyebrow">Soul Link</p>
+      <h2 id="partner-title">@if (partner(); as p) {Linked with {{ p.trainer }}} @else {Partner}</h2>
+    </div>
+  </header>
+
+  @if (message(); as m) {
+    <p [class.error]="m.error" [class.note]="!m.error" role="status">{{ m.text }}</p>
+  }
+  @if (askSwitch()) {
+    <div class="actions">
+      <button type="button" class="danger" [disabled]="busy()" (click)="readPaste(true)">Replace partner</button>
+      <button type="button" class="quiet" (click)="askSwitch.set(false); message.set(null)">Keep current partner</button>
+    </div>
+  }
+
+  <div class="codes">
+    @if (relayReady) {
+      <div class="code-box live">
+        <h3>Live sync <span class="pill" [class]="liveState()" role="status">{{ liveLabel() }}</span></h3>
+        @if (roomLabel(); as room) {
+          <p class="muted small">Room <strong class="room">{{ room }}</strong>. Your code is sent to your partner whenever your run changes, and theirs comes back the same way while you're both online. @if (!partnerOnline()) {Send your partner this room code so they can join.}</p>
+          <div class="actions">
+            <button type="button" [disabled]="busy()" (click)="copyRoom()"><app-icon name="copy" />Copy room code</button>
+            <button type="button" class="quiet" [disabled]="busy()" (click)="stopLive()">Stop live sync</button>
+          </div>
+        } @else {
+          <p class="muted small">Swap codes automatically while you both play. One of you starts a room, the other enters its code. Codes pass through the relay and aren't kept there.</p>
+          <div class="actions">
+            <button type="button" [disabled]="busy()" (click)="startLive()">Start a room</button>
+          </div>
+          <label class="join">
+            <span class="visually-hidden">Partner's room code</span>
+            <input type="text" placeholder="ABCDE-FGH23" maxlength="20" [value]="joinText()" (input)="joinText.set($any($event.target).value)" (keydown.enter)="joinLive()" />
+            <button type="button" class="quiet" [disabled]="busy() || !joinText().trim()" (click)="joinLive()">Join</button>
+          </label>
+        }
+      </div>
+    }
+
+    <div class="code-box">
+      <h3>Share your code</h3>
+      <p class="muted small">
+        Send it to your partner after each session. It holds your catches, encounters and beaten bosses, shown as
+        <strong>{{ settings.value().trainerName || 'Trainer' }}</strong> (change the name in Settings). Without live sync, nothing goes online.
+      </p>
+      <div class="actions">
+        <button type="button" [disabled]="busy()" (click)="copyCode()"><app-icon name="copy" />Copy code</button>
+        <button type="button" class="quiet" [disabled]="busy()" (click)="saveCode()"><app-icon name="download" />Save as file</button>
+      </div>
+    </div>
+
+    <div class="code-box">
+      <h3>Update partner</h3>
+      @if (partner(); as p) {
+        <p class="muted small">{{ p.trainer }}'s code from {{ p.changedAt | date: 'd MMM, HH:mm' }}. Paste a newer one to update.</p>
+      } @else {
+        <p class="muted small">Paste your partner's code to link your runs.</p>
+      }
+      <label class="paste">
+        <span class="visually-hidden">Partner's code</span>
+        <textarea rows="3" placeholder="PKL1-…" [value]="paste()" (input)="paste.set($any($event.target).value)"></textarea>
+      </label>
+      <div class="actions">
+        <button type="button" [disabled]="busy() || !paste().trim()" (click)="readPaste()">Read code</button>
+        <button type="button" class="quiet" [disabled]="busy()" (click)="openFile()"><app-icon name="upload" />Open file</button>
+      </div>
+    </div>
+  </div>
+
+  @if (partner(); as p) {
+    @if (issues().length) {
+      <h3>To fix</h3>
+      <ul class="issues">
+        @for (issue of issues(); track issue.pokemonId + issue.kind) {
+          <li>
+            <app-icon name="alert" />
+            <span>{{ issue.text }}</span>
+            @if (issue.kind === 'bury') {
+              <button type="button" class="danger" [disabled]="busy()" (click)="buryToMatch(issue)">Bury to match</button>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="pairs-head">
+      <h3>Pairs</h3>
+      <label class="filter">
+        <span class="visually-hidden">Show</span>
+        <select [value]="filter()" (change)="filter.set($any($event.target).value)">
+          <option value="all">All pairs</option>
+          <option value="party">In a party</option>
+          <option value="box">In a box</option>
+          <option value="graveyard">Graveyard</option>
+        </select>
+      </label>
+    </div>
+    @if (!shown().length) {
+      <p class="muted small">No pairs here yet.</p>
+    }
+    <ul class="pairs">
+      @for (pair of shown(); track pair.area + (pair.mine?.id ?? '')) {
+        <li class="pair" [class]="pair.state">
+          <span class="area"><strong>{{ pair.area }}</strong>@if (pair.partnerArea && pair.partnerArea !== pair.area) {<span class="muted small">{{ p.trainer }}: {{ pair.partnerArea }}</span>}</span>
+          <span class="side">
+            @if (pair.mine; as m) {
+              <app-sprite [index]="spriteOf(m.species)" [label]="m.species" [size]="32" [shiny]="m.shiny" />
+              <span>{{ nameOf(m) }}<span class="muted small"> {{ m.status }}</span></span>
+            } @else {
+              <span class="muted small">Not yet</span>
+            }
+          </span>
+          <span class="side">
+            @if (pair.theirs; as t) {
+              <app-sprite [index]="spriteOf(t.species)" [label]="t.species" [size]="32" [shiny]="t.shiny" />
+              <span>{{ nameOf(t) }}<span class="muted small"> {{ t.status }}</span></span>
+            } @else {
+              <span class="muted small">Not yet</span>
+            }
+          </span>
+          <span class="pill" [title]="pair.reason">{{ stateLabels[pair.state] }}</span>
+          @if (pair.mine && pair.state === 'waiting' && openPartnerAreas().length) {
+            <label class="link small">
+              <span>Same area in {{ p.trainer }}'s game:</span>
+              <select (change)="link(pair, $any($event.target).value)">
+                <option value="">Not linked</option>
+                @for (area of openPartnerAreas(); track area) {
+                  <option [value]="area">{{ area }}</option>
+                }
+              </select>
+            </label>
+          }
+        </li>
+      }
+    </ul>
+
+    <div class="unlink">
+      @if (confirmUnlink()) {
+        <span class="small">Unlink {{ p.trainer }}? Their code and your area links are removed. Your own run stays.</span>
+        <button type="button" class="danger" [disabled]="busy()" (click)="unlink()">Unlink</button>
+        <button type="button" class="quiet" (click)="confirmUnlink.set(false)">Keep</button>
+      } @else {
+        <button type="button" class="quiet" (click)="confirmUnlink.set(true)">Unlink partner</button>
+      }
+    </div>
+  }
+</section>

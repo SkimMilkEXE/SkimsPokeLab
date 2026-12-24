@@ -1,8 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Run, RunRules } from '../../core/models';
+import { BooleanRule, Run, RunRules } from '../../core/models';
 import { DEFAULT_RULES, newRun, RULE_INFO } from '../../core/nuzlocke';
+import { SOUL_LINK_INFO } from '../../core/soul-link';
 import { GameVersion, playthroughGames } from '../../core/team-list';
 import { GameSelect } from '../../shared/game-select/game-select';
 import { RunRepository } from '../../data/run-repository';
@@ -27,6 +28,7 @@ export class RunsPage implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly ruleInfo = RULE_INFO;
+  protected readonly soulLinkInfo = SOUL_LINK_INFO;
   protected readonly statusLabels = STATUS_LABELS;
 
   protected readonly list = signal<Run[] | null>(null);
@@ -58,7 +60,15 @@ export class RunsPage implements OnInit {
     return this.gameNames().get(key) ?? key;
   }
 
-  protected setRule(key: keyof RunRules, on: boolean): void {
+  // soul link options only exist while it's on, so a plain run never stores them
+  protected setSoulLink(on: boolean): void {
+    this.rules.update((r) => {
+      const plain: RunRules = { dupes: r.dupes, shiny: r.shiny, species: r.species, setMode: r.setMode };
+      return on ? { ...plain, soulLink: true, linkStarters: false, typeClause: 'off' } : plain;
+    });
+  }
+
+  protected setRule(key: BooleanRule, on: boolean): void {
     this.rules.update((r) => ({ ...r, [key]: on }));
   }
 

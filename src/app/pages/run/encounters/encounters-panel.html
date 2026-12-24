@@ -39,6 +39,9 @@
                 <span class="muted small">gifts and specials</span>
               }
             </span>
+            @if (partnerFinds().get(toID(row.area.name)); as found) {
+              <span class="muted small partner-find">{{ partnerName() }}: {{ found }}</span>
+            }
             @if (e) {
               <span class="outcome" [class]="e.outcome">{{ outcomeLabels[e.outcome] }}@if (e.species) {: {{ e.species }}}</span>
             }

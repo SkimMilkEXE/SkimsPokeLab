@@ -1,4 +1,5 @@
 import { Run, RunBoss, RunEncounter, RunPokemon } from '../core/models';
+import { AreaLink, RunPartner } from '../core/soul-link';
 
 // nuzlocke runs and everything logged in them. the party team itself goes through TeamRepository.
 // abstract class doubles as the angular injection token, see provideRepositories
@@ -18,4 +19,12 @@ export abstract class RunRepository {
 
   abstract listBosses(runId: string): Promise<RunBoss[]>; // the beaten ones
   abstract setBossBeaten(runId: string, bossId: string, beatenAt: number | null): Promise<void>; // null un-marks it
+
+  // soul link
+  abstract getPartner(runId: string): Promise<RunPartner | null>;
+  abstract savePartner(partner: RunPartner): Promise<void>; // replaces
+  abstract removePartner(runId: string): Promise<void>; // with its manual area links
+  abstract listLinks(runId: string): Promise<AreaLink[]>;
+  abstract saveLink(runId: string, link: AreaLink): Promise<void>; // one per area of yours, replaces
+  abstract deleteLink(runId: string, myArea: string): Promise<void>;
 }

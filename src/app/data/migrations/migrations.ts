@@ -143,6 +143,25 @@ export const MIGRATIONS: Migration[] = [
     // shiny team members. one new column with a default, saved members become not shiny
     sql: `ALTER TABLE team_members ADD COLUMN shiny INTEGER NOT NULL DEFAULT 0;`,
   },
+  {
+    version: 5,
+    // soul link (plan 16.3.1). only adds tables: a run's partner (their last share code) and manual area pairs
+    sql: `
+      CREATE TABLE run_partners (
+        run_id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE,
+        partner_run_id TEXT NOT NULL,
+        trainer TEXT NOT NULL,
+        snapshot_json TEXT NOT NULL,
+        changed_at INTEGER NOT NULL,
+        imported_at INTEGER NOT NULL
+      );
+      CREATE TABLE run_links (
+        run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+        my_area TEXT NOT NULL,
+        partner_area TEXT NOT NULL,
+        PRIMARY KEY (run_id, my_area)
+      );`,
+  },
 ];
 
 // applies every migration newer than the stored schema_version, each in its own transaction

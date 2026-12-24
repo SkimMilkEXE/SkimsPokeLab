@@ -3,11 +3,13 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BossFile } from '../../core/bosses';
 import { Run, RunStatus } from '../../core/models';
 import { nextBoss, RULE_INFO } from '../../core/nuzlocke';
+import { SOUL_LINK_INFO } from '../../core/soul-link';
 import { RunRepository } from '../../data/run-repository';
 import { GameDataService } from '../../services/game-data.service';
 import { Icon } from '../../shared/icon/icon';
 import { BoxPanel } from './box/box-panel';
 import { EncountersPanel } from './encounters/encounters-panel';
+import { PartnerPanel } from './partner/partner-panel';
 import { BossPrepPanel } from './prep/boss-prep-panel';
 import { RunStore } from './run-store';
 
@@ -27,7 +29,7 @@ const STATUS_OPTIONS: { value: RunStatus; label: string }[] = [
 // one nuzlocke run: encounters, party, box, graveyard, rules and bosses with level caps (milestone 8)
 @Component({
   selector: 'app-run-page',
-  imports: [RouterLink, Icon, EncountersPanel, BoxPanel, BossPrepPanel],
+  imports: [RouterLink, Icon, EncountersPanel, BoxPanel, BossPrepPanel, PartnerPanel],
   providers: [RunStore],
   templateUrl: './run-page.html',
   styleUrl: './run-page.scss',
@@ -41,6 +43,7 @@ export class RunPage {
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
   protected readonly statusOptions = STATUS_OPTIONS;
   protected readonly ruleInfo = RULE_INFO;
+  protected readonly soulLinkInfo = SOUL_LINK_INFO;
   protected readonly error = signal<string | null>(null);
 
   protected readonly data = resource({
@@ -83,6 +86,10 @@ export class RunPage {
       this.beaten.set(before);
       this.error.set("That couldn't be saved. The boss list shows what's saved.");
     }
+  }
+
+  protected runSaved(run: Run): void {
+    this.data.update((d) => (d ? { ...d, run } : d));
   }
 
   protected async setStatus(run: Run, status: RunStatus): Promise<void> {

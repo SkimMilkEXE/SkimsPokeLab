@@ -45,6 +45,7 @@ const CREDITS: { name: string; use: string; url: string }[] = [
   { name: '@smogon/calc', use: 'Damage calculations. MIT license.', url: 'github.com/smogon/damage-calc' },
   { name: 'Smogon', use: 'Monthly usage statistics for the competitive helpers.', url: 'smogon.com/stats' },
   { name: 'Pokémon Nuzlocke Tracker', use: 'Areas and species for Brilliant Diamond, Shining Pearl, Scarlet and Violet, and ROM hack data. BSD 3-Clause license, © 2021 Diego Ballesteros.', url: 'github.com/Bassel-T/nuzlocke.app' },
+  { name: 'Nuzlocke University and Soullocke', use: 'The Soul Link rules, in their common community versions.', url: 'nuzlockeuniversity.ca' },
   { name: 'Pokémon Database', use: 'Gym leader, Elite Four and champion teams and levels.', url: 'pokemondb.net' },
   { name: 'Rubik and OpenDyslexic', use: 'Fonts, under the SIL Open Font License 1.1.', url: 'fontsource.org' },
 ];

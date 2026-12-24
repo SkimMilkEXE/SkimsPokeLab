@@ -181,7 +181,8 @@ export class RunService {
 
   // nuzlocke boss prep: every living pokemon (party and box) scored against the boss's team in the calc worker.
   // null when the game or boss has no team data
-  async bossPrep(gameKey: string, boss: Boss, cap: number | null, catches: RunPokemon[], party: Team | null): Promise<BossPrepResult | null> {
+  // `skip` holds catch ids the soul link rules make unusable (their pair is dead or broken)
+  async bossPrep(gameKey: string, boss: Boss, cap: number | null, catches: RunPokemon[], party: Team | null, skip: ReadonlySet<string> = new Set()): Promise<BossPrepResult | null> {
     const setup = await this.prepSetup(gameKey, boss, cap);
     if (!setup) return null;
     const held = new Map(catches.filter((p) => p.status === 'party').map((p) => [p.partySlot, p.id]));
@@ -190,7 +191,7 @@ export class RunService {
       const set = p.set ?? newMember(0, p.species, null, 'nuzlocke');
       return setup.candidate(p.id, { ...set, species: p.species, nickname: p.nickname, level: p.level ?? set.level });
     });
-    return runCalcWorker({ ...setup.request, candidates: [...inParty, ...boxed].filter((c): c is PrepCandidate => c !== null) });
+    return runCalcWorker({ ...setup.request, candidates: [...inParty, ...boxed].filter((c): c is PrepCandidate => c !== null && !skip.has(c.id)) });
   }
 
   // encounter tips: the wild pokemon in the next unlogged areas that would do best against the boss, scored by the

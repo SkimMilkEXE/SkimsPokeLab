@@ -6,12 +6,12 @@ describe('readSettings', () => {
     expect(readSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(readSettings('nonsense')).toEqual(DEFAULT_SETTINGS);
     expect(readSettings({ cutoff: 'best', minBattles: 'lots', weights: { synergy: NaN }, theme: 'neon', checkUpdates: 'yes', dyslexiaFont: 1 })).toEqual(DEFAULT_SETTINGS);
-    expect(DEFAULT_SETTINGS).toEqual({ cutoff: 'second', minBattles: 500, weights: { synergy: 1, threats: 1, roles: 1, types: 1, usage: 1 }, theme: 'system', checkUpdates: true, dyslexiaFont: false });
+    expect(DEFAULT_SETTINGS).toEqual({ cutoff: 'second', minBattles: 500, weights: { synergy: 1, threats: 1, roles: 1, types: 1, usage: 1 }, theme: 'system', checkUpdates: true, dyslexiaFont: false, trainerName: '' });
   });
 
   it('keeps valid values and clamps out-of-range ones', () => {
-    const read = readSettings({ cutoff: 'all', minBattles: 120.6, weights: { synergy: 2, usage: 9, roles: -1 }, theme: 'dark', checkUpdates: false, dyslexiaFont: true });
-    expect(read).toEqual({ cutoff: 'all', minBattles: 121, weights: { synergy: 2, threats: 1, roles: 0, types: 1, usage: 3 }, theme: 'dark', checkUpdates: false, dyslexiaFont: true });
+    const read = readSettings({ cutoff: 'all', minBattles: 120.6, weights: { synergy: 2, usage: 9, roles: -1 }, theme: 'dark', checkUpdates: false, dyslexiaFont: true, trainerName: '  Brendan  ' });
+    expect(read).toEqual({ cutoff: 'all', minBattles: 121, weights: { synergy: 2, threats: 1, roles: 0, types: 1, usage: 3 }, theme: 'dark', checkUpdates: false, dyslexiaFont: true, trainerName: 'Brendan' });
   });
 });
 

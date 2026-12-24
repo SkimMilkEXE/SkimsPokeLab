@@ -28,9 +28,11 @@ export class BossPrepPanel {
   protected readonly prep = resource({
     params: () => {
       const boss = this.boss();
-      return boss ? { game: this.run().game, boss, cap: this.cap(), caught: this.store.caught(), party: this.store.party() } : undefined;
+      // soul link: a pokemon whose pair is dead or broken can't be picked
+      const skip = new Set(this.store.pairsFor(this.run().rules).filter((p) => p.state === 'dead' || p.state === 'broken').flatMap((p) => (p.mine ? [p.mine.id] : [])));
+      return boss ? { game: this.run().game, boss, cap: this.cap(), caught: this.store.caught(), party: this.store.party(), skip } : undefined;
     },
-    loader: ({ params: p }) => this.runService.bossPrep(p.game, p.boss, p.cap, p.caught, p.party),
+    loader: ({ params: p }) => this.runService.bossPrep(p.game, p.boss, p.cap, p.caught, p.party, p.skip),
   });
 
   // what to catch next: re-runs when an encounter is logged or a catch changes

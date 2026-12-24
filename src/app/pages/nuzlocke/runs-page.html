@@ -81,6 +81,35 @@
           }
         </fieldset>
 
+        <fieldset>
+          <legend>Soul Link</legend>
+          <label class="rule">
+            <input type="checkbox" [checked]="!!rules().soulLink" (change)="setSoulLink($any($event.target).checked)" />
+            <span>
+              <strong>Soul Link with a partner</strong>
+              <span class="muted small">{{ soulLinkInfo.soulLink }}</span>
+            </span>
+          </label>
+          @if (rules().soulLink) {
+            <label class="rule">
+              <input type="checkbox" [checked]="!!rules().linkStarters" (change)="rules.update((r) => ({ ...r, linkStarters: $any($event.target).checked }))" />
+              <span>
+                <strong>Link starters</strong>
+                <span class="muted small">{{ soulLinkInfo.linkStarters }}</span>
+              </span>
+            </label>
+            <label class="field">
+              <span>Type clause</span>
+              <select [value]="rules().typeClause ?? 'off'" (change)="rules.update((r) => ({ ...r, typeClause: $any($event.target).value }))">
+                <option value="off">Off</option>
+                <option value="party">Within your party</option>
+                <option value="both">Across both parties</option>
+              </select>
+              <span class="muted small">{{ soulLinkInfo.typeClause[rules().typeClause ?? 'off'] }}</span>
+            </label>
+          }
+        </fieldset>
+
         <button type="submit" class="primary" [disabled]="!game() || creating()">
           <app-icon name="plus" />{{ creating() ? 'Starting…' : 'Start run' }}
         </button>

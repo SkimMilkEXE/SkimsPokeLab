@@ -1,6 +1,8 @@
 import {
   EncounterOutcome, Run, RunBoss, RunEncounter, RunPokemon, RunPokemonStatus, RunRules, RunStatus, TeamMember,
 } from '../core/models';
+import { AreaLink, RunPartner } from '../core/soul-link';
+import { ShareSnapshot } from '../core/share-code';
 import { SqlDb } from './migrations/migrations';
 import { RunRepository } from './run-repository';
 
@@ -36,6 +38,15 @@ interface EncounterRow {
   species: string | null;
   outcome: EncounterOutcome;
   run_pokemon_id: string | null;
+}
+
+interface PartnerRow {
+  run_id: string;
+  partner_run_id: string;
+  trainer: string;
+  snapshot_json: string;
+  changed_at: number;
+  imported_at: number;
 }
 
 interface BossRow {
@@ -146,6 +157,54 @@ export class SqlRunRepository extends RunRepository {
        ON CONFLICT(run_id, boss_id) DO UPDATE SET beaten_at = excluded.beaten_at`,
       [runId, bossId, beatenAt],
     );
+  }
+
+  async getPartner(runId: string): Promise<RunPartner | null> {
+    const db = await this.db;
+    const rows = await db.select<PartnerRow[]>('SELECT * FROM run_partners WHERE run_id = $1', [runId]);
+    const r = rows[0];
+    return r ? {
+      runId: r.run_id, partnerRunId: r.partner_run_id, trainer: r.trainer,
+      snapshot: JSON.parse(r.snapshot_json) as ShareSnapshot, // checked when the code was read, before it was saved
+      changedAt: r.changed_at, importedAt: r.imported_at,
+    } : null;
+  }
+
+  async savePartner(p: RunPartner): Promise<void> {
+    const db = await this.db;
+    await db.execute(
+      `INSERT INTO run_partners (run_id, partner_run_id, trainer, snapshot_json, changed_at, imported_at)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT(run_id) DO UPDATE SET partner_run_id = excluded.partner_run_id, trainer = excluded.trainer,
+         snapshot_json = excluded.snapshot_json, changed_at = excluded.changed_at, imported_at = excluded.imported_at`,
+      [p.runId, p.partnerRunId, p.trainer, JSON.stringify(p.snapshot), p.changedAt, p.importedAt],
+    );
+  }
+
+  async removePartner(runId: string): Promise<void> {
+    const db = await this.db;
+    await db.execute('DELETE FROM run_partners WHERE run_id = $1', [runId]);
+    await db.execute('DELETE FROM run_links WHERE run_id = $1', [runId]);
+  }
+
+  async listLinks(runId: string): Promise<AreaLink[]> {
+    const db = await this.db;
+    const rows = await db.select<{ my_area: string; partner_area: string }[]>('SELECT my_area, partner_area FROM run_links WHERE run_id = $1', [runId]);
+    return rows.map((r) => ({ myArea: r.my_area, partnerArea: r.partner_area }));
+  }
+
+  async saveLink(runId: string, link: AreaLink): Promise<void> {
+    const db = await this.db;
+    await db.execute(
+      `INSERT INTO run_links (run_id, my_area, partner_area) VALUES ($1, $2, $3)
+       ON CONFLICT(run_id, my_area) DO UPDATE SET partner_area = excluded.partner_area`,
+      [runId, link.myArea, link.partnerArea],
+    );
+  }
+
+  async deleteLink(runId: string, myArea: string): Promise<void> {
+    const db = await this.db;
+    await db.execute('DELETE FROM run_links WHERE run_id = $1 AND my_area = $2', [runId, myArea]);
   }
 }
 

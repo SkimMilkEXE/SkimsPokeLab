@@ -48,7 +48,17 @@ export interface RunRules {
   shiny: boolean; // shinies can always be caught
   species: boolean; // no two of the same family in the run, even across areas
   setMode: boolean; // no switching after a knockout
+  // soul link (plan 16.3.1). optional so runs saved before it read as off
+  soulLink?: boolean; // linked with a partner's run through share codes
+  linkStarters?: boolean; // the two starters are a linked pair too
+  typeClause?: TypeClause;
+  liveRoom?: string; // live sync room code; kept out of share codes
 }
+
+// soul link type clause: no two pairs share a primary type, in your own party or across both players' parties
+export type TypeClause = 'off' | 'party' | 'both';
+
+export type BooleanRule = 'dupes' | 'shiny' | 'species' | 'setMode';
 
 export interface Run {
   id: string;

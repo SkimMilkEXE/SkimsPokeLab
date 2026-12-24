@@ -22,6 +22,7 @@
 - **Competitive helper:** teammate suggestions, a threat check against the format's most used Pokémon, a role checklist and set auto-fill, all from Smogon's monthly usage stats.
 - **Normal run helper:** where to catch each Pokémon in your game, how it evolves, which gyms your team can't handle and what to catch for them.
 - **Nuzlocke tracker:** log the first encounter in each area, move catches between party, box and graveyard, and follow the level cap for the next boss. Boss prep picks your best six living Pokémon for the next fight from real damage calcs, and suggests what to catch next.
+- **Soul Link:** link a Nuzlocke run with a friend's by swapping share codes, by hand or live while you both play. Your first catches in the same area become a pair, and the app shows both runs side by side and tells you what to fix (a pair to bury, a pair to box together) with the reason. It never changes your run without a click.
 - **Every suggestion shows why:** usage percentages, damage ranges and the data source (format, month, rating cutoff) are listed next to each one. Nothing comes from AI.
 - **Showdown import and export:** paste a team in and copy it back out.
 - **Team sheets:** a full sheet or an open team sheet that hides EVs, IVs and nature, ready to print, save as PDF or save as an image.
@@ -55,12 +56,23 @@ Download the `x64-setup.exe` file from the [latest release](https://github.com/S
 
 ## Does it go online?
 
-Only for two things, and never to send your data anywhere:
+Only for these things:
 
 - **Usage stats:** on launch, at most once a day per format, it checks [Smogon's stats page](https://www.smogon.com/stats/) for a newer month for the formats you have Competitive teams in. A month it already has is never downloaded again.
 - **App updates:** on launch it checks this repository's latest release. You can turn this off in **Settings** under **App updates**.
+- **Soul Link live sync:** only while you have it on for a run. Your share code goes through a small relay to your partner and isn't stored there.
 
 There's no account and no tracking. Your teams stay on your computer.
+
+## How do Soul Link codes work?
+
+Turn on **Soul Link with a partner** when you start a run. On the run screen, the **Partner** panel has **Copy code** and **Save as file**; send the code to your partner however you like (Discord, a message, a file). Paste their code into **Update partner** to see their run next to yours.
+
+- **By hand, nothing goes online.** A code is only as current as the last one your partner sent, so swap codes after each session.
+- **Live sync:** under **Live sync**, one of you clicks **Start a room** and sends the room code (like `ABCDE-FGH23`); the other enters it and clicks **Join**. From then on your code is sent whenever your run changes, and theirs arrives the same way while you're both online. The relay passes codes straight through and keeps nothing. Anyone with the room code can see the codes sent to it, so only give it to your partner. **Stop live sync** leaves the room; your partner's last code stays.
+- **What a code holds:** your trainer name (set in **Settings**), the game, your rules, each catch (species, nickname, level, area, party or box, and where it fainted) and the bosses you've beaten. No moves, EVs or anything else from your computer.
+- **The rules:** a pair faints together, a failed area breaks its pair, and a pair is in the party or box together. Linking starters and a type clause (within your party or across both) are optional. Rules follow the common community versions from [Nuzlocke University](https://nuzlockeuniversity.ca/nuzlocke-variants/soul-link-nuzlocke-rules/).
+- **Different area names:** both players usually play the same game or a paired version, where areas match by name. If an area is spelled differently, link it by hand in the pair list.
 
 ## Where does the data come from?
 
@@ -98,6 +110,11 @@ npm run build-data   # rebuild the bundled dex data and sprite sheet from PokéA
 npm run build-stats  # refresh the bundled usage stats snapshot (before each release)
 npm run test:scripts # tests for the data build script
 npm run tauri build  # build the NSIS installer (needs TAURI_SIGNING_PRIVATE_KEY set)
+
+cd relay             # the soul link live sync relay, a Cloudflare Worker
+npm ci
+npm run dev          # run it locally on port 8787 (dev builds of the app connect here)
+npm run deploy       # deploy it to your Cloudflare account
 ```
 
 Releases are built by GitHub Actions: bump the version in `package.json` and `src-tauri/tauri.conf.json`, then push a tag like `v1.0.0`. The workflow makes a draft release to check and publish.
@@ -109,6 +126,7 @@ Releases are built by GitHub Actions: bump the version in `package.json` and `sr
 - SQLite through [tauri-plugin-sql](https://v2.tauri.app/plugin/sql/), with numbered migrations so saved teams survive every update
 - [`@pkmn/sim`](https://github.com/pkmn/ps) for format rules, validation and Showdown text, and [`@smogon/calc`](https://github.com/smogon/damage-calc) for damage, both lazy-loaded so the app opens fast
 - Bulk damage calcs (threat check, boss prep) run in a Web Worker so the screen never freezes
+- Soul Link live sync through a [Cloudflare Worker](https://developers.cloudflare.com/workers/) with one [Durable Object](https://developers.cloudflare.com/durable-objects/) per room, using WebSocket hibernation; it forwards share codes and stores nothing
 - Dex data from [PokéAPI](https://pokeapi.co/) prebuilt at a pinned commit; sprite sheet packed with [sharp](https://sharp.pixelplumbing.com/)
 - Unit tests with [Vitest](https://vitest.dev/) for all game logic: stat formulas, type charts, legality, Showdown text, helper scoring, threat checks, Nuzlocke rules and boss prep, plus a schema check of every boss file. The data build script is tested with `node:test`
 
@@ -124,6 +142,7 @@ src/assets/   bundled dex data, sprite sheet and usage stats snapshot (generated
 data/games/   curated boss lists per game, with sources
 scripts/      data and usage stats build scripts
 src-tauri/    tauri shell, config and capabilities
+relay/        soul link live sync relay (Cloudflare Worker)
 ```
 
 ## License

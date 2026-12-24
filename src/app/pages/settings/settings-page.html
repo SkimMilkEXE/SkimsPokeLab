@@ -53,6 +53,14 @@
           </span>
           <input type="checkbox" role="switch" class="switch" [checked]="s.dyslexiaFont" (change)="settings.update({ dyslexiaFont: !s.dyslexiaFont })" />
         </label>
+
+        <label class="setting-row">
+          <span>
+            <strong>Trainer name</strong>
+            <span class="muted small">Shown to your Soul Link partner in the codes you share.</span>
+          </span>
+          <input type="text" maxlength="40" placeholder="Trainer" [value]="s.trainerName" (change)="settings.update({ trainerName: $any($event.target).value.trim() })" />
+        </label>
       </section>
 
       <section #usageStats class="panel" aria-labelledby="usage-title">

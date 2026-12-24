@@ -17,6 +17,7 @@ export interface AppSettings {
   theme: Theme;
   checkUpdates: boolean; // look for a new app version on launch
   dyslexiaFont: boolean; // opendyslexic instead of rubik everywhere
+  trainerName: string; // shown to your soul link partner in share codes
 }
 
 export const SETTING_LIMITS = { minBattles: { min: 0, max: 100000 }, weight: { min: 0, max: 3 } };
@@ -28,6 +29,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   checkUpdates: true,
   dyslexiaFont: false,
+  trainerName: '',
 };
 
 const CUTOFFS: CutoffChoice[] = ['second', 'highest', 'all'];
@@ -45,5 +47,6 @@ export function readSettings(raw: unknown): AppSettings {
     theme: THEMES.includes(saved.theme as Theme) ? (saved.theme as Theme) : DEFAULT_SETTINGS.theme,
     checkUpdates: typeof saved.checkUpdates === 'boolean' ? saved.checkUpdates : DEFAULT_SETTINGS.checkUpdates,
     dyslexiaFont: typeof saved.dyslexiaFont === 'boolean' ? saved.dyslexiaFont : DEFAULT_SETTINGS.dyslexiaFont,
+    trainerName: typeof saved.trainerName === 'string' ? saved.trainerName.trim().slice(0, 40) : DEFAULT_SETTINGS.trainerName,
   };
 }

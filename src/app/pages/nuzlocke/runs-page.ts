@@ -3,7 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { Router, RouterLink } from '@angular/router';
 import { Run, RunRules } from '../../core/models';
 import { DEFAULT_RULES, newRun, RULE_INFO } from '../../core/nuzlocke';
-import { GameVersion, groupGames, playthroughGames } from '../../core/team-list';
+import { GameVersion, playthroughGames } from '../../core/team-list';
+import { GameSelect } from '../../shared/game-select/game-select';
 import { RunRepository } from '../../data/run-repository';
 import { TeamRepository } from '../../data/team-repository';
 import { GameDataService } from '../../services/game-data.service';
@@ -14,7 +15,7 @@ const STATUS_LABELS: Record<Run['status'], string> = { active: 'In progress', wo
 // nuzlocke runs: the list, and the form to start a new one
 @Component({
   selector: 'app-runs-page',
-  imports: [DatePipe, RouterLink, Icon],
+  imports: [DatePipe, RouterLink, Icon, GameSelect],
   templateUrl: './runs-page.html',
   styleUrl: './runs-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +40,6 @@ export class RunsPage implements OnInit {
   protected readonly game = signal('');
   protected readonly rules = signal<RunRules>({ ...DEFAULT_RULES });
 
-  protected readonly gameGroups = computed(() => groupGames(this.games()));
   private readonly gameNames = computed(() => new Map(this.games().map((g) => [g.key, g.name])));
 
   async ngOnInit(): Promise<void> {

@@ -119,19 +119,10 @@
               <small>The team is checked against this format's rules.</small>
             </label>
           } @else {
-            <label>
+            <div class="field">
               <span>Game</span>
-              <select [(ngModel)]="draftGame">
-                <option value="">Choose later</option>
-                @for (group of gameGroups(); track group.label) {
-                  <optgroup [label]="group.label">
-                    @for (game of group.games; track game.key) {
-                      <option [value]="game.key">{{ game.name }}</option>
-                    }
-                  </optgroup>
-                }
-              </select>
-            </label>
+              <app-game-select [versions]="games()" [(value)]="draftGame" placeholder="Choose later" />
+            </div>
           }
         </div>
 

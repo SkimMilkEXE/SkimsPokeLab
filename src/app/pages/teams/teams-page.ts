@@ -7,12 +7,13 @@ import { Folder, Team, TeamMember, TeamMode } from '../../core/models';
 import { toID } from '../../core/names';
 import { NameLookup, parseShowdown, toMembers } from '../../core/showdown-text';
 import {
-  createTeam, duplicateTeam, filterTeams, GameVersion, groupGames, groupTeams, MODES, playthroughGames, teamGeneration,
+  createTeam, duplicateTeam, filterTeams, GameVersion, groupTeams, MODES, playthroughGames, teamGeneration,
 } from '../../core/team-list';
 import { TeamRepository } from '../../data/team-repository';
 import { FileFilter, FileService } from '../../services/file.service';
 import { GameDataService } from '../../services/game-data.service';
 import { ShowdownService } from '../../services/showdown.service';
+import { GameSelect } from '../../shared/game-select/game-select';
 import { FormatSelect } from '../../shared/format-select/format-select';
 import { Sprite } from '../../shared/sprite/sprite';
 import { Icon } from '../../shared/icon/icon';
@@ -24,7 +25,7 @@ const OPEN_FILES: FileFilter[] = [{ name: 'Teams and backups', extensions: ['tea
 
 @Component({
   selector: 'app-teams-page',
-  imports: [DatePipe, FormsModule, RouterLink, FormatSelect, Sprite, Icon],
+  imports: [DatePipe, FormsModule, RouterLink, FormatSelect, GameSelect, Sprite, Icon],
   templateUrl: './teams-page.html',
   styleUrl: './teams-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,7 +84,6 @@ export class TeamsPage implements OnInit {
   private readonly formats = resource({ loader: () => this.showdown.formats() });
   private readonly formatNames = computed(() => new Map((this.formats.hasValue() ? this.formats.value() : []).map((f) => [f.id, f.name])));
 
-  protected readonly gameGroups = computed(() => groupGames(this.games()));
 
   protected readonly visible = computed(() =>
     groupTeams(

@@ -256,7 +256,8 @@
   gap: 1rem;
   margin-bottom: 1.25rem;
 
-  label {
+  label,
+  .field {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;

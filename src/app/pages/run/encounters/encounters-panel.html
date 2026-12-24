@@ -30,9 +30,11 @@
             <span class="area-name">
               <strong>{{ row.area.name }}</strong>
               @if (row.area.order === -Infinity) {
-                <span class="muted small">your first Pokémon, Lv {{ row.area.minLevel }}</span>
-              } @else if (row.area.order !== Infinity) {
+                <span class="muted small">your first Pokémon@if (row.area.minLevel) {, Lv {{ row.area.minLevel }}}</span>
+              } @else if (row.area.order !== Infinity && row.area.minLevel) {
                 <span class="muted small">around Lv {{ round(row.area.order) }}</span>
+              } @else if (row.area.order !== Infinity) {
+                <!-- story-order data has no levels -->
               } @else {
                 <span class="muted small">gifts and specials</span>
               }
@@ -65,7 +67,7 @@
                 @for (o of options(); track o.species) {
                   <button type="button" class="found-option" [class.picked]="picked() === o.species" [attr.aria-pressed]="picked() === o.species" (click)="pick(o.species)">
                     <app-sprite [index]="o.sprite" [label]="o.name" [size]="40" />
-                    <span>{{ o.name }}<span class="muted small">Lv {{ o.minLevel }}@if (o.maxLevel !== o.minLevel) {–{{ o.maxLevel }}}</span></span>
+                    <span>{{ o.name }}<span class="muted small">@if (o.minLevel) {Lv {{ o.minLevel }}}@if (o.maxLevel !== o.minLevel) {–{{ o.maxLevel }}}</span></span>
                   </button>
                 }
               </div>

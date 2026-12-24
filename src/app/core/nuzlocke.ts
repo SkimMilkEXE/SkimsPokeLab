@@ -155,7 +155,7 @@ export function fallenText(all: RunPokemon[]): string {
 }
 
 // walking encounters only: fishing, surfing, rock smash and gifts need items, hms or story you may not have yet
-const TIP_METHODS = new Set(['walk', 'dark-grass', 'grass-spots', 'cave-spots', 'bridge-spots']);
+const TIP_METHODS = new Set(['walk', 'dark-grass', 'grass-spots', 'cave-spots', 'bridge-spots', 'listed']);
 
 // who you could find walking through the next `count` areas you haven't had an encounter in yet, one line per
 // species (its first area wins), leaving out families you've already caught. feeds the encounter tips
@@ -214,7 +214,8 @@ const middle = (r: Encounter) => (r.minLevel + r.maxLevel) / 2;
 // areas in rough story order: by their land encounters' levels (middle of each range, so one odd 5-50 slot
 // doesn't pull an area early); water-only areas by their highest level, since surf and rods come late but the
 // old rod finds lv 5 everywhere; places with only gifts, trades, statics or roamers last
-// shortcut: wild levels stand in for route order, switch to sourced data/games/<game>/areas.json once there is a source
+// shortcut: wild levels stand in for route order, switch to sourced data/games/<game>/areas.json once there is a source.
+// rows that carry a story order (from the source) are sorted by it instead
 export const STARTER_AREA = 'Starter';
 
 // `starters` are the game's three starter pokemon ids (see starterIds). when one area gives all three as gifts,
@@ -233,6 +234,12 @@ export function runAreas(rows: Encounter[], starters: number[] = []): RunArea[] 
   for (const area of byName.values()) {
     if (area.name === STARTER_AREA) {
       area.order = -Infinity;
+      continue;
+    }
+    // a source in story order (the tracker data for games pokeapi has no encounters for) is used as is
+    const story = area.rows.flatMap((r) => (r.order === undefined ? [] : [r.order]));
+    if (story.length) {
+      area.order = Math.min(...story);
       continue;
     }
     const land = area.rows.filter((r) => LAND.has(r.method));

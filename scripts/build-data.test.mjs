@@ -1,7 +1,9 @@
 // tests for the pure parts of build-data.mjs. run with: npm run test:scripts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { areaName, attachShowdownNames, buildEncounters, buildEvolutions, buildLearnsets, parseCsv, toLines } from './build-data.mjs';
+import {
+  areaName, attachShowdownNames, buildEncounters, buildEvolutions, buildLearnsets, parseCsv, toLines, trackerEncounters, trackerNameLookup,
+} from './build-data.mjs';
 
 test('parseCsv handles quotes, escaped quotes, commas and newlines', () => {
   const rows = parseCsv('﻿id,text\r\n1,plain\r\n2,"a, ""b""\nc"\n3,\n');
@@ -134,4 +136,35 @@ test('buildLearnsets indexes moves, keeps the lowest level and names the machine
   assert.deepEqual(emerald.moves, ['Absorb', 'Pound', 'Cut']);
   assert.deepEqual(emerald.machines, { 2: 'HM01' });
   assert.deepEqual(emerald.pokemon, [[252, { L: [[1, 1], [0, 6]], M: [2], O: [1] }]]);
+});
+
+test('trackerNameLookup matches the tracker spellings through showdown names, keys and english names', () => {
+  const lookup = trackerNameLookup([
+    { id: 29, key: 'nidoran-f', name: 'Nidoran♀', showdown: 'Nidoran-F', isDefault: true },
+    { id: 32, key: 'nidoran-m', name: 'Nidoran♂', showdown: 'Nidoran-M', isDefault: true },
+    { id: 194, key: 'wooper', name: 'Wooper', showdown: 'Wooper', isDefault: true },
+    { id: 10253, key: 'wooper-paldea', name: 'Wooper', showdown: 'Wooper-Paldea', isDefault: false },
+  ]);
+  assert.equal(lookup('nidoranf'), 29);
+  assert.equal(lookup('nidoran-female'), 29);
+  assert.equal(lookup('nidoran-male'), 32);
+  assert.equal(lookup('wooper'), 194); // the default form wins the shared english name
+  assert.equal(lookup('wooper-paldea'), 10253);
+  assert.equal(lookup('missingno'), null);
+});
+
+test('trackerEncounters keeps story order, turns the starter area into gifts and skips gyms', () => {
+  const ids = { piplup: 393, chimchar: 390, starly: 396, bidoof: 399 };
+  const { rows, unmatched } = trackerEncounters([
+    { type: 'route', name: 'Starter', encounters: ['piplup', 'chimchar'] },
+    { type: 'gym', name: 'Oreburgh Gym', boss: 'Roark' },
+    { type: 'route', name: 'Route 201', encounters: ['starly', 'bidoof', 'starly', 'fakemon'] },
+  ], (name) => ids[name] ?? null);
+  assert.deepEqual(rows, [
+    { pokemon: 393, area: 'Starter', method: 'gift', minLevel: 0, maxLevel: 0, rate: 0, order: 0 },
+    { pokemon: 390, area: 'Starter', method: 'gift', minLevel: 0, maxLevel: 0, rate: 0, order: 0 },
+    { pokemon: 396, area: 'Route 201', method: 'listed', minLevel: 0, maxLevel: 0, rate: 0, order: 2 },
+    { pokemon: 399, area: 'Route 201', method: 'listed', minLevel: 0, maxLevel: 0, rate: 0, order: 2 },
+  ]);
+  assert.deepEqual(unmatched, ['fakemon']);
 });

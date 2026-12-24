@@ -65,6 +65,7 @@ There's no account and no tracking. Your teams stay on your computer.
 ## Where does the data come from?
 
 - **Pokédex, encounters, evolutions, learnsets and sprites:** [PokéAPI](https://pokeapi.co/), built into the app.
+- **Encounters for Brilliant Diamond, Shining Pearl, Scarlet and Violet:** the open-source [Pokémon Nuzlocke Tracker](https://github.com/Bassel-T/nuzlocke.app) (BSD 3-Clause), since PokéAPI has none for those games.
 - **Format rules and legality:** [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), through [`@pkmn/sim`](https://github.com/pkmn/ps).
 - **Damage calcs:** [`@smogon/calc`](https://github.com/smogon/damage-calc), the same calculator Showdown uses.
 - **Usage stats:** [Smogon](https://www.smogon.com/stats/) monthly statistics. Only the numbers are used, never Smogon's written sets.
@@ -75,9 +76,10 @@ The full list, with licenses, is in **Settings** under **About and credits**, an
 ## Notes and limits
 
 - **Windows only:** macOS and Linux may come later.
-- **Missing encounter data:** PokéAPI has no encounters for Brilliant Diamond and Shining Pearl, Legends: Arceus, Scarlet and Violet, or Legends: Z-A. Those games still get their Pokédex and evolutions, but no "where to catch it". You can still add Pokémon to a run by hand on the Team screen.
+- **Encounters without levels:** Brilliant Diamond, Shining Pearl, Scarlet and Violet list which Pokémon are found in each area, in story order, but not their levels, rates or how to find them (grass, surfing and so on).
+- **Missing encounter data:** Legends: Arceus and Legends: Z-A have no encounter data. Those games still get their Pokédex and evolutions, but no "where to catch it". You can still add Pokémon to a run by hand on the Team screen.
 - **Boss lists:** only Emerald, Platinum and Black 2/White 2 have gym leaders, Elite Four and champion teams so far. They list species and levels only, so boss prep estimates a boss's attacks from its types and labels them as estimates.
-- **Area order:** PokéAPI has no route order, so Nuzlocke areas are sorted by their wild Pokémon levels. It's close to story order, but not exact.
+- **Area order:** PokéAPI has no route order, so Nuzlocke areas are sorted by their wild Pokémon levels. It's close to story order, but not exact. Brilliant Diamond, Shining Pearl, Scarlet and Violet use their source's story order.
 - **Usage stats:** Smogon only has stats for ladder formats. Other formats get legality checks and calcs, but no usage-based suggestions. Pokémon on fewer teams than the minimum in **Settings** are flagged as a small sample and left out.
 - **Fonts:** **Settings** has a dyslexia-friendly font (OpenDyslexic) under **Appearance**.
 

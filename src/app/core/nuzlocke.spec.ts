@@ -109,6 +109,15 @@ describe('runAreas', () => {
     expect(areas.map((a) => [a.name, a.rows.length])).toEqual([['Starter', 3], ['Route 101', 1], ['Littleroot Town', 1]]);
   });
 
+  it('keeps story order for data that has it, with its starter pick still on top', () => {
+    const listed = (area: string, pokemon: number, order: number, method = 'listed') => ({ pokemon, area, method, minLevel: 0, maxLevel: 0, rate: 0, order });
+    const areas = runAreas([
+      listed('Starter', 393, 0, 'gift'), listed('Starter', 390, 0, 'gift'), listed('Starter', 387, 0, 'gift'),
+      listed('Route 203', 396, 5), listed('Lake Verity', 54, 3), listed('Route 201', 399, 2),
+    ], [387, 390, 393]);
+    expect(areas.map((a) => a.name)).toEqual(['Starter', 'Route 201', 'Lake Verity', 'Route 203']);
+  });
+
   it('has no starter area when the starters are given in different places', () => {
     const gift = (area: string, pokemon: number) => ({ pokemon, area, method: 'gift', minLevel: 10, maxLevel: 10, rate: 100 });
     const areas = runAreas([gift('Cerulean City', 1), gift('Route 24', 4), gift('Vermilion City', 7)], [1, 4, 7]);

@@ -5,11 +5,15 @@ export interface Encounter {
   pokemon: number; // pokeapi pokemon id
   area: string;
   method: string; // key into games.json encounterMethods
-  minLevel: number;
+  minLevel: number; // 0 when the source has no levels (see levelKnown)
   maxLevel: number;
   rate: number; // % chance in that area and method; 0 for gifts and static encounters
   conditions?: string[]; // time of day, season, story flags...
+  order?: number; // the area's place in story order, when the source lists areas that way
 }
+
+// rows from the nuzlocke tracker data only say which species are in an area, not their levels
+export const levelKnown = (row: Encounter): boolean => row.minLevel > 0;
 
 // one row of assets/data/evolutions.json (only the fields used here)
 export interface Evolution {

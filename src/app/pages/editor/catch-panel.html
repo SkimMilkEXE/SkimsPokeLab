@@ -38,7 +38,7 @@
                       <span class="condition muted small">{{ c }}</span>
                     }
                   </td>
-                  <td class="level">{{ row.minLevel === row.maxLevel ? row.minLevel : row.minLevel + '–' + row.maxLevel }}</td>
+                  <td class="level">{{ !row.minLevel ? '' : row.minLevel === row.maxLevel ? row.minLevel : row.minLevel + '–' + row.maxLevel }}</td>
                   <td>{{ row.rate ? row.rate + '%' : '' }}</td>
                 </tr>
               }

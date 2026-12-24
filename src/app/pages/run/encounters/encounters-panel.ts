@@ -101,13 +101,13 @@ export class EncountersPanel {
     this.picked.set('');
     this.shiny.set(false);
     this.nickname.set('');
-    this.level.set(area.minLevel);
+    this.level.set(area.minLevel || this.level()); // 0: the source has no levels, keep what was typed last
     this.error.set(null);
   }
 
   protected pick(species: string): void {
     this.picked.set(species);
-    this.level.set(this.options().find((o) => o.species === species)?.minLevel ?? this.level());
+    this.level.set(this.options().find((o) => o.species === species)?.minLevel || this.level());
   }
 
   protected async catchIt(): Promise<void> {

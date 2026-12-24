@@ -1,7 +1,7 @@
 // builds the bundled dex data and sprite sheet in src/assets/data from pinned pokeapi csvs and sprites.
 // run with: npm run build-data (downloads are cached in scripts/.cache, so only the first run needs the network)
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
@@ -11,6 +11,13 @@ const POKEAPI_REF = '8ad646541e6b13fd4a51734ea7444bfd4da224be';
 const SPRITES_REF = 'd7b009d97244ac1454f6ef44ed808ad5b9f8edab';
 const CSV_URL = `https://raw.githubusercontent.com/PokeAPI/pokeapi/${POKEAPI_REF}/data/v2/csv`;
 const SPRITE_URL = `https://raw.githubusercontent.com/PokeAPI/sprites/${SPRITES_REF}/sprites/pokemon`;
+
+// species per area, in story order, from the open-source nuzlocke tracker (BSD-3-Clause, see THIRD-PARTY-NOTICES.md).
+// only used for games pokeapi has no encounters for. it has no levels, rates or methods
+const TRACKER_REF = '2b4f2ec8e0bf4d7112a210b4ac922feedb49662e';
+const TRACKER_URL = `https://raw.githubusercontent.com/Bassel-T/nuzlocke.app/${TRACKER_REF}/src/lib/data/routes.json`;
+const TRACKER_GAMES = { 'brilliant-diamond': 'bd', 'shining-pearl': 'sp', scarlet: 'sc', violet: 'vi' };
+const LISTED_METHOD = 'listed';
 
 const ENGLISH = '9'; // pokeapi language id
 const SPRITE_SIZE = 96;
@@ -300,6 +307,42 @@ export function buildEncounters(t) {
   );
 }
 
+// the tracker's routes for one game as encounter rows. levels and rate are 0 (unknown), `order` keeps its story
+// order, and its "Starter" area becomes gifts so the app's starter pick finds it. names the dex doesn't know
+// are returned, never guessed
+export function trackerEncounters(entries, pokemonId) {
+  const rows = [];
+  const unmatched = new Set();
+  const seen = new Set();
+  entries.forEach((entry, order) => {
+    if (entry.type !== 'route' || !Array.isArray(entry.encounters)) return;
+    const method = entry.name === 'Starter' ? 'gift' : LISTED_METHOD;
+    for (const name of entry.encounters) {
+      const pokemon = pokemonId(name);
+      if (pokemon === null) {
+        unmatched.add(name);
+        continue;
+      }
+      const key = `${entry.name}|${pokemon}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      rows.push({ pokemon, area: entry.name, method, minLevel: 0, maxLevel: 0, rate: 0, order });
+    }
+  });
+  return { rows, unmatched: [...unmatched] };
+}
+
+// tracker species names ("nidoranf", "nidoran-female", "wooper-paldea") -> pokeapi pokemon id, through the
+// showdown name, pokeapi key and english name (default forms win a shared name)
+export function trackerNameLookup(pokemon) {
+  const ids = new Map();
+  const id = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  for (const p of [...pokemon].sort((a, b) => Number(b.isDefault) - Number(a.isDefault))) {
+    for (const name of [p.showdown, p.key, p.name]) if (name && !ids.has(id(name))) ids.set(id(name), p.id);
+  }
+  return (name) => ids.get(id(name)) ?? ids.get(id(name.replace(/-?female$/, 'f').replace(/-?male$/, 'm'))) ?? null;
+}
+
 // learn method codes in the learnset files. "reminder", "train" and other rare methods count as other
 const LEARN_CODES = { 'level-up': 'L', machine: 'M', tutor: 'T', egg: 'E' };
 
@@ -501,6 +544,23 @@ async function buildSpriteSheet(pokemon) {
   return { size: SPRITE_SIZE, columns: SHEET_COLUMNS, count: tiles.length, missing, missingShiny };
 }
 
+// fills in encounters for the TRACKER_GAMES pokeapi has none for, and marks them in games.json
+async function addTrackerEncounters(pokemon, games, encounters) {
+  const bytes = await download(TRACKER_URL, path.join(CACHE, `tracker-${TRACKER_REF.slice(0, 7)}`, 'routes.json'));
+  const routes = JSON.parse(bytes.toString('utf8'));
+  const pokemonId = trackerNameLookup(pokemon);
+  games.encounterMethods[LISTED_METHOD] = 'Found here (no level or method in the source)';
+  for (const [version, key] of Object.entries(TRACKER_GAMES)) {
+    if (encounters.get(version)?.length) continue; // pokeapi has real data, which has levels and rates
+    assert.ok(Array.isArray(routes[key]), `tracker has no routes for ${key}`);
+    const { rows, unmatched } = trackerEncounters(routes[key], pokemonId);
+    encounters.set(version, rows);
+    const entry = games.versions.find((v) => v.key === version);
+    if (entry) entry.hasEncounters = true;
+    console.log(`${version}: ${rows.length} tracker encounters${unmatched.length ? `, unmatched: ${unmatched.join(', ')}` : ''}`);
+  }
+}
+
 const write = (file, value) => writeFile(path.join(OUT, file), `${toLines(value)}\n`);
 
 // sanity checks on the real output, so a pokeapi format change fails loudly instead of shipping bad data
@@ -526,6 +586,7 @@ function checkOutput(pokemon, games, dexes, encounters, learnsets) {
   assert.equal(games.encounterConditions['max-den-rating-1-star'], 'Start a max raid with a difficulty of 1 star.');
   assert.ok(encounters.get('red').length > 0);
   assert.ok(encounters.get('emerald').some((e) => e.area === 'Route 101'), 'area names use location names');
+  for (const version of Object.keys(TRACKER_GAMES)) assert.ok(encounters.get(version)?.length > 50, `${version} encounters`);
   // emerald treecko: pound at level 1, cut is hm01
   const emerald = learnsets.get('emerald');
   const treecko = new Map(emerald.pokemon).get(252);
@@ -547,9 +608,14 @@ async function main() {
   const names = attachShowdownNames(pokemon, await loadShowdownSpecies());
   console.log(`no showdown name (${names.unmatchedPokeapi.length}): ${names.unmatchedPokeapi.join(', ')}`);
   console.log(`showdown species not in pokeapi (${names.unmatchedShowdown.length}): ${names.unmatchedShowdown.join(', ')}`);
+  await addTrackerEncounters(pokemon, games, encounters);
   checkOutput(pokemon, games, dexes, encounters, learnsets);
 
-  await rm(OUT, { recursive: true, force: true });
+  // clears old output but keeps usage/, the stats snapshot from build-stats-snapshot.mjs
+  await mkdir(OUT, { recursive: true });
+  for (const entry of await readdir(OUT)) {
+    if (entry !== 'usage') await rm(path.join(OUT, entry), { recursive: true, force: true });
+  }
   await mkdir(path.join(OUT, 'encounters'), { recursive: true });
   await mkdir(path.join(OUT, 'learnsets'), { recursive: true });
   const sprites = await buildSpriteSheet(pokemon);
@@ -561,7 +627,7 @@ async function main() {
   for (const [version, rows] of encounters) await write(`encounters/${version}.json`, rows);
   for (const [group, data] of learnsets) await write(`learnsets/${group}.json`, data);
   await write('meta.json', {
-    sources: { pokeapi: POKEAPI_REF, sprites: SPRITES_REF },
+    sources: { pokeapi: POKEAPI_REF, sprites: SPRITES_REF, tracker: TRACKER_REF },
     sprites: { file: 'sprites.png', size: sprites.size, columns: sprites.columns },
   });
 

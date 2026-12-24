@@ -1,6 +1,6 @@
 import { effectiveness, TypeChart } from './analysis';
 import { Boss } from './bosses';
-import { Encounter } from './encounters';
+import { Encounter, levelKnown } from './encounters';
 
 // the normal run helper (plan 4.2): gym coverage, catch suggestions and a balance check, each with its reasons
 
@@ -111,7 +111,7 @@ export function catchSuggestions(input: {
     if (!helps.length) return [];
     const why = [
       `Strong against ${joinNames(helps.map((b) => `${b.name} (${typeName(b.types)})`))} with its ${typeName(pokemon.types)} type`,
-      `Wild from Lv ${row.minLevel} at ${row.area}`,
+      levelKnown(row) ? `Wild from Lv ${row.minLevel} at ${row.area}` : `Found at ${row.area}`,
     ];
     return [{ suggestion: { pokemon, area: row.area, level: row.minLevel, why }, helps: helps.length }];
   });

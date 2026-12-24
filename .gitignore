@@ -66,3 +66,8 @@ CLAUDE.md
 
 # hand-made update files for attaching to github releases
 release/
+
+# soul link relay (cloudflare worker)
+/relay/node_modules
+/relay/.wrangler
+/relay/worker-configuration.d.ts

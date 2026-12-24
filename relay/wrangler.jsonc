@@ -1,0 +1,12 @@
+// soul link live sync relay. deploy with `npm run deploy` from this folder
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "skims-pokelab-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  // sqlite-backed durable objects are the kind the free plan allows
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

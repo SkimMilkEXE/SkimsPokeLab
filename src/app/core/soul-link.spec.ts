@@ -1,7 +1,8 @@
 import { makeCatch, makeRun } from '../data/test-runs';
 import { RunEncounter, RunPokemon, RunRules } from './models';
 import { buildSnapshot, ShareSnapshot } from './share-code';
-import { newRoomCode, pairRuns, partnerUpdate, readRoomCode, RunPartner, soulLinkIssues } from './soul-link';
+import { BossPrepResult, PrepPick } from './boss-prep';
+import { newRoomCode, pairRuns, partnerUpdate, readRoomCode, RunPartner, soulLinkIssues, soulLinkPrep, SoulPair } from './soul-link';
 
 const RULES: RunRules = { dupes: true, shiny: true, species: false, setMode: false, soulLink: true };
 const caught = (area: string, p: RunPokemon | null, outcome: RunEncounter['outcome'] = 'caught'): RunEncounter =>
@@ -133,5 +134,38 @@ describe('room codes', () => {
     expect(readRoomCode('ABCDEFGH20')).toBeNull(); // 0 isn't used
     expect(readRoomCode('ABCDEFGH2')).toBeNull();
     expect(readRoomCode('')).toBeNull();
+  });
+});
+
+describe('soulLinkPrep', () => {
+  const pick = (id: string, type: string, score: number): PrepPick => ({ id, name: id, score, strengths: [], dangers: [], notes: [], types: [type] });
+  const theirs = (species: string, status: 'party' | 'box') => ({ id: `t-${species}`, species, nickname: null, level: 10, area: 'A', status, partySlot: null, diedAt: null, diedTo: null, shiny: false });
+  const pair = (mineId: string, species: string, status: 'party' | 'box'): SoulPair =>
+    ({ area: mineId, partnerArea: mineId, mine: makeCatch(mineId, 'r', { species: mineId }), theirs: theirs(species, status), state: 'alive', reason: '' });
+  const result = (...picks: PrepPick[]): BossPrepResult => ({ picks, others: [], movesKnown: 0 });
+  const types: Record<string, string> = { Growlithe: 'fire', Mudkip: 'water', Zubat: 'poison' };
+  const typeOf = (s: string) => types[s] ?? null;
+  const soulLink = (typeClause: RunRules['typeClause']): RunRules => ({ dupes: true, shiny: true, species: false, setMode: false, soulLink: true, typeClause });
+
+  it('says what the partner brings, and when it is boxed on their side', () => {
+    const out = soulLinkPrep(result(pick('a', 'water', 5)), [pair('a', 'Growlithe', 'box')], soulLink('off'), 'May', typeOf);
+    expect(out.picks[0].notes).toEqual(["Paired with May's Growlithe: they bring it too (it's in their box now)."]);
+  });
+
+  it('lets the next best through when a pick repeats a primary type in your party', () => {
+    const out = soulLinkPrep(result(pick('a', 'water', 9), pick('b', 'water', 8), pick('c', 'fire', 7)), [], soulLink('party'), 'May', typeOf);
+    expect(out.picks.map((p) => p.id)).toEqual(['a', 'c']);
+    expect(out.others[0]).toMatchObject({ id: 'b', leftOut: 'type clause: a is Water too' });
+  });
+
+  it("counts the partner's half with the both-parties clause", () => {
+    const out = soulLinkPrep(result(pick('a', 'water', 9), pick('b', 'fire', 8)), [pair('a', 'Growlithe', 'party')], soulLink('both'), 'May', typeOf);
+    expect(out.picks.map((p) => p.id)).toEqual(['a']);
+    expect(out.others[0].leftOut).toBe("type clause: May's Growlithe is Fire too");
+  });
+
+  it('changes nothing outside soul link', () => {
+    const plain = result(pick('a', 'water', 9), pick('b', 'water', 8));
+    expect(soulLinkPrep(plain, [], { dupes: true, shiny: true, species: false, setMode: false, typeClause: 'party' }, 'May', typeOf)).toBe(plain);
   });
 });

@@ -59,6 +59,8 @@ export interface PrepPick {
   strengths: string[]; // "2HKOs Nosepass with Water Gun (54-64%)"
   dangers: string[]; // "Nosepass's Rock Tomb can knock it out (up to 110%)", "Weak to Nosepass's Rock type (estimate)"
   notes: string[]; // assumed moves, over the level cap
+  types: string[];
+  leftOut?: string; // why a rule kept it out of the six (soul link type clause)
 }
 
 // a wild pokemon worth catching next, from boss prep run on what the next areas hold
@@ -96,7 +98,7 @@ export function bossPrep(lib: CalcLib, req: BossPrepRequest): BossPrepResult {
   const scored = req.candidates
     .filter((c) => calcKnows(lib, req.gen, c.member.species))
     .map((c): PrepPick => {
-      const pick: PrepPick = { id: c.id, name: c.name, score: 0, strengths: [], dangers: [], notes: [] };
+      const pick: PrepPick = { id: c.id, name: c.name, score: 0, strengths: [], dangers: [], notes: [], types: c.types };
       const speed = calcSpeed(lib, req.gen, side(c.member, req.patch));
       let outsped = 0;
 

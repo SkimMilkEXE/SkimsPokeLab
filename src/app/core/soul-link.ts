@@ -1,3 +1,4 @@
+import { BOSS_PREP_RULES, BossPrepResult, PrepPick } from './boss-prep';
 import { RunEncounter, RunPokemon, RunRules } from './models';
 import { toID } from './names';
 import { STARTER_AREA } from './nuzlocke';
@@ -155,6 +156,36 @@ export function soulLinkIssues(pairs: SoulPair[], rules: RunRules, primaryType: 
     }
   }
   return issues;
+}
+
+// boss prep for a soul link run: a pick brings its pair along, so each pick says what the partner brings, and the
+// type clause decides the six (a pick repeating an earlier pick's primary type, or its partner's with 'both',
+// makes way for the next best). `primaryType` gives a species' first type, for the partner's half
+export function soulLinkPrep(
+  result: BossPrepResult, pairs: SoulPair[], rules: RunRules, partner: string, primaryType: (species: string) => string | null,
+): BossPrepResult {
+  if (!rules.soulLink) return result;
+  const pairOf = new Map(pairs.flatMap((p) => (p.state === 'alive' && p.mine && p.theirs ? [[p.mine.id, p.theirs] as const] : [])));
+  const clause = rules.typeClause ?? 'off';
+  const picks: PrepPick[] = [];
+  const others: PrepPick[] = [];
+  const typeHolder = new Map<string, string>(); // primary type -> the pick (or partner half) that has it
+  for (const pick of [...result.picks, ...result.others]) { // already best first
+    const theirs = pairOf.get(pick.id);
+    const notes = theirs ? [...pick.notes, `Paired with ${partner}'s ${nameOf(theirs)}: they bring it too${theirs.status === 'box' ? " (it's in their box now)" : ''}.`] : pick.notes;
+    const types = clause === 'off' ? [] : [
+      { type: pick.types[0], who: pick.name },
+      ...(clause === 'both' && theirs ? [{ type: primaryType(theirs.species), who: `${partner}'s ${nameOf(theirs)}` }] : []),
+    ].filter((t): t is { type: string; who: string } => !!t.type);
+    const clash = types.find((t) => typeHolder.has(t.type));
+    if (picks.length < BOSS_PREP_RULES.pick && !clash) {
+      picks.push({ ...pick, notes });
+      for (const t of types) typeHolder.set(t.type, t.who);
+    } else {
+      others.push({ ...pick, notes, ...(clash && picks.length < BOSS_PREP_RULES.pick ? { leftOut: `type clause: ${typeHolder.get(clash.type)} is ${clash.type[0].toUpperCase()}${clash.type.slice(1)} too` } : {}) });
+    }
+  }
+  return { ...result, picks, others };
 }
 
 export type PartnerUpdate = 'own' | 'new' | 'newer' | 'older' | 'switch';

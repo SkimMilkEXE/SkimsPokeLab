@@ -13,7 +13,7 @@
     } @else if (prep.isLoading() && !prep.hasValue()) {
       <p class="muted">Running damage calcs…</p>
     } @else if (prep.hasValue()) {
-      @let result = prep.value();
+      @let result = this.result();
       @if (!result) {
         <p class="muted">There's no team data for {{ b.name }}, so there's nothing to calculate.</p>
       } @else if (!result.picks.length) {
@@ -49,7 +49,7 @@
           }
         </ol>
         @if (result.others.length) {
-          <p class="muted small">Left out: @for (o of result.others; track o.id) {{{ o.name }} ({{ o.score }})@if (!$last) {, }}</p>
+          <p class="muted small">Left out: @for (o of result.others; track o.id) {{{ o.name }} ({{ o.score }}@if (o.leftOut) {, {{ o.leftOut }}})@if (!$last) {, }}</p>
         }
       }
     }

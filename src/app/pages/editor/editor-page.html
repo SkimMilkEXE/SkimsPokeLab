@@ -71,8 +71,13 @@
                       <button type="button" class="quiet" (click)="confirmAutoBuild.set(false)">Keep</button>
                     } @else {
                       <button type="button" class="quiet" (click)="autoBuildClick()" [disabled]="!entry() || building()"><app-icon name="sparkles" />{{ building() ? 'Building…' : 'Auto-build' }}</button>
-                      <button type="button" class="quiet" (click)="changingSpecies.set(true)" [disabled]="!pokemon().length"><app-icon name="swap" />Change Pokémon</button>
-                      <button type="button" class="quiet" (click)="confirmRemove.set(true)"><app-icon name="trash" />Remove</button>
+                      @if (team.runId) {
+                        <!-- a run's member is a catch: swapping species would wipe its moves, removing it would leave the catch "in the party" -->
+                        <a class="button-link quiet" [routerLink]="['/nuzlocke', team.runId]" title="Evolve or box it under Party and box"><app-icon name="stone" />Evolve or box on the run</a>
+                      } @else {
+                        <button type="button" class="quiet" (click)="changingSpecies.set(true)" [disabled]="!pokemon().length"><app-icon name="swap" />Change Pokémon</button>
+                        <button type="button" class="quiet" (click)="confirmRemove.set(true)"><app-icon name="trash" />Remove</button>
+                      }
                     }
                   </div>
                   @if (buildNote(); as note) {

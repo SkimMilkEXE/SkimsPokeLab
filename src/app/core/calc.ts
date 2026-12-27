@@ -9,6 +9,12 @@ export type CalcLib = typeof SmogonCalc;
 export type Weather = NonNullable<SmogonCalc.State.Field['weather']>;
 export type Terrain = NonNullable<SmogonCalc.State.Field['terrain']>;
 
+// @smogon/calc is commonjs. release builds give its classes as named exports, but the dev server's prebundled copy
+// only has them under `default`, so every caller unwraps it here
+export function calcLib(mod: CalcLib | { default: CalcLib }): CalcLib {
+  return 'Pokemon' in mod ? mod : mod.default;
+}
+
 export const WEATHERS: Weather[] = ['Sun', 'Rain', 'Sand', 'Snow', 'Hail'];
 export const TERRAINS: Terrain[] = ['Electric', 'Grassy', 'Psychic', 'Misty'];
 

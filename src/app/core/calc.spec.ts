@@ -1,5 +1,5 @@
 import * as lib from '@smogon/calc';
-import { applyPreset, calcKnows, calcMoves, CalcField, CalcSide } from './calc';
+import { applyPreset, calcKnows, calcLib, calcMoves, CalcField, CalcSide } from './calc';
 import { newMember } from './members';
 import { TeamMember } from './models';
 import { HackPatch } from './rom-hacks';
@@ -68,5 +68,12 @@ describe('rom hack changes in the calc', () => {
     expect(hacked[0].kind).toBe('none'); // fairy is immune to dragon
     expect(hacked[1].desc).toContain('Cut');
     expect(hacked[1].max).toBeLessThan(plain[1].max); // grass cut is resisted by dragon, and altaria has more hp
+  });
+});
+
+describe('calcLib', () => {
+  it('takes the classes from named exports or from default', () => {
+    expect(calcLib(lib)).toBe(lib);
+    expect(calcLib({ default: lib })).toBe(lib); // the dev server's prebundled shape
   });
 });

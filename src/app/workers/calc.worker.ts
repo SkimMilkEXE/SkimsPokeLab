@@ -1,7 +1,10 @@
 /// <reference lib="webworker" />
-import * as lib from '@smogon/calc';
+import * as calcModule from '@smogon/calc';
 import { bossPrep, BossPrepRequest } from '../core/boss-prep';
+import { calcLib } from '../core/calc';
 import { threatCheck, ThreatRequest } from '../core/threats';
+
+const lib = calcLib(calcModule);
 
 // the threat check and boss prep run hundreds to thousands of damage calcs, so they stay off the ui thread
 addEventListener('message', ({ data }: MessageEvent<ThreatRequest | BossPrepRequest>) => {
